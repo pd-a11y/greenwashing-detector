@@ -35,3 +35,10 @@
   .p-body { padding: 26px 32px 32px; }
   html.with-panel .page { margin-right: var(--panel); }
 }
+@media (max-width: 699.98px) {
+  .p-top { min-height: 52px; }
+  .p-body { padding-block: 18px 28px; }
+  .p-claim, .p-says p { font-size: var(--t-say); }
+  .p-says { margin-top: 18px; padding-top: 16px; }
+  .p-weight { padding-top: 16px; }
+}

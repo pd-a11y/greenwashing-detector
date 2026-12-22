@@ -14,6 +14,15 @@
 .notes { margin-top: 24px; display: grid; gap: 22px; }
 .notes .which { font-weight: 600; margin-left: 6px; }
 .notes .txt { display: block; margin-top: 6px; }
+@media (max-width: 699.98px) {
+  .hero { padding-top: 20px; }
+  .hero .lead { margin-top: 12px; }
+  .hero .btn { margin-top: 28px; }
+  .copy { margin-top: 32px; }
+  .copy figcaption { margin-top: 2px; }
+  .notes { margin-top: 14px; gap: 16px; }
+  .notes .txt { margin-top: 4px; }
+}
 
 @media (min-width: 900px) {
   .hero { padding-top: 36px; }
@@ -59,6 +68,15 @@
 .strip .num { grid-area: num; font-size: 64px; line-height: 1; font-weight: 850; letter-spacing: -0.05em; }
 .strip a:focus-visible { outline-offset: -8px; }
 .strip-note { margin-top: 18px; color: var(--grey); font-size: var(--t-small); }
+@media (max-width: 699.98px) {
+  .reports-strip { margin-top: 44px; }
+  .strip { gap: 4px; }
+  .strip a { min-height: 72px; padding-block: 11px; }
+  .strip .co { font-size: var(--t-h3); }
+  .strip .risk { font-size: var(--t-small); }
+  .strip .num { font-size: 46px; }
+  .strip-note { margin-top: 14px; }
+}
 @media (min-width: 700px) {
   .reports-strip { margin-top: 72px; }
   .strip { grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -75,6 +93,9 @@
 .steps { display: grid; gap: 0; }
 .steps li { display: grid; grid-template-columns: 36px 1fr; padding-block: 16px; border-top: var(--line); font-size: var(--t-list); line-height: 1.45; }
 .steps .n { font-weight: 800; }
+@media (max-width: 699.98px) {
+  .steps li { grid-template-columns: 28px 1fr; padding-block: 13px; }
+}
 @container page (min-width: 860px) {
   .block .steps { margin-top: 32px; grid-template-columns: repeat(4, 1fr); column-gap: 32px; }
   .steps li { display: block; padding: 18px 0 0; }

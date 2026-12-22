@@ -4,7 +4,7 @@
 .skip:focus { top: 0; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: 8px; }
-.brand { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.3125rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-h3); font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
 .brand:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .top nav { width: 100%; }
 .top nav ul { display: flex; flex-wrap: wrap; column-gap: 20px; }
@@ -43,4 +43,12 @@
 @media (min-width: 900px) {
   .page-head { padding-top: 36px; }
   .lead { font-size: 1.25rem; }
+}
+
+@media (max-width: 699.98px) {
+  .top { padding-block: 4px; }
+  .page-head { padding-top: 20px; }
+  .page-head .lead { margin-top: 12px; }
+  .foot { padding-block: 20px 40px; }
+  .notice { padding: 13px 16px; }
 }
