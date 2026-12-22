@@ -3,7 +3,7 @@
 // Watching is about the company, not one report: the name counts, without
 // regard to spaces around it or capitals. What is stored is the report it was
 // watched from, so a later report can be compared with it.
-import { storedChanges } from "./lib/stored.js";
+import { browserStorage, storedChanges } from "./lib/stored.js";
 
 const KEY = "gwd.watchlist";
 const changes = storedChanges(KEY);
@@ -11,13 +11,10 @@ const changes = storedChanges(KEY);
 /** Run a function whenever the list changes, here or in another tab. */
 export const onWatchlistChange = changes.listen;
 
-const defaultStorage = () =>
-  (typeof localStorage !== "undefined" ? localStorage : null);
-
 const norm = (name) => (name || "").trim().toLowerCase();
 export const sameCompany = (a, b) => norm(a) === norm(b) && norm(a) !== "";
 
-export function loadWatchlist(storage = defaultStorage()) {
+export function loadWatchlist(storage = browserStorage()) {
   if (!storage) return [];
   try {
     const parsed = JSON.parse(storage.getItem(KEY) || "[]");
@@ -27,7 +24,7 @@ export function loadWatchlist(storage = defaultStorage()) {
   }
 }
 
-export function saveWatchlist(list, storage = defaultStorage()) {
+export function saveWatchlist(list, storage = browserStorage()) {
   if (!storage) return list;
   try {
     storage.setItem(KEY, JSON.stringify(list));

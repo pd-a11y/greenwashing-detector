@@ -3,7 +3,7 @@
 // Every check that finishes here is kept as a full copy, so it can be opened,
 // compared and deleted without the server. The five sample reports are not
 // saved: they come with the site.
-import { storedChanges } from "./lib/stored.js";
+import { browserStorage, storedChanges } from "./lib/stored.js";
 
 const KEY = "gwd.analysisHistory.v1";
 export const LOCAL_HISTORY_LIMIT = 20;
@@ -11,9 +11,6 @@ const changes = storedChanges(KEY);
 
 /** Run a function whenever the saved reports change, here or in another tab. */
 export const onLocalHistoryChange = changes.listen;
-
-const defaultStorage = () =>
-  (typeof localStorage !== "undefined" ? localStorage : null);
 
 const timeValue = value => {
   const parsed = Date.parse(value || "");
@@ -31,7 +28,7 @@ const validRow = row => {
   );
 };
 
-export function loadLocalHistory(storage = defaultStorage()) {
+export function loadLocalHistory(storage = browserStorage()) {
   if (!storage) return [];
   try {
     const parsed = JSON.parse(storage.getItem(KEY) || "[]");
@@ -58,7 +55,7 @@ const write = (rows, storage) => {
  */
 export function saveLocalReport(
   report,
-  storage = defaultStorage(),
+  storage = browserStorage(),
   completedAt = report?.completed_at || report?.analyzedAt || new Date().toISOString(),
   input = null,
 ) {
@@ -85,16 +82,16 @@ export function saveLocalReport(
 }
 
 /** One saved report by its id, or null. */
-export const findLocalReport = (id, storage = defaultStorage()) =>
+export const findLocalReport = (id, storage = browserStorage()) =>
   loadLocalHistory(storage).find(row => row.job_id === String(id)) || null;
 
-export function deleteLocalReport(id, storage = defaultStorage()) {
+export function deleteLocalReport(id, storage = browserStorage()) {
   if (!storage) return [];
   return write(loadLocalHistory(storage).filter(row => row.job_id !== String(id)), storage);
 }
 
 /** Put back a row that was just deleted, at the place its date gives it. */
-export function restoreLocalReport(row, storage = defaultStorage()) {
+export function restoreLocalReport(row, storage = browserStorage()) {
   if (!storage || !validRow(row)) return loadLocalHistory(storage);
   const others = loadLocalHistory(storage).filter(existing => existing.job_id !== row.job_id);
   const rows = [...others, row]

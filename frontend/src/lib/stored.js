@@ -2,6 +2,15 @@
 // here or in another tab.
 import { useEffect, useState } from "react";
 
+/** Where lists are kept, or null. A browser that forbids it throws at the mere mention. */
+export function browserStorage() {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /** One per list: `tell` after writing it, `listen` to hear about it. */
 export function storedChanges(key) {
   const listeners = new Set();

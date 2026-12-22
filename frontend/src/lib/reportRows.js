@@ -77,11 +77,11 @@ export const compareAddress = (a, b) =>
 
 const FIRST_PAIR = ["bp", "patagonia"];
 
-/** The two ids in /compare?a=bp&b=patagonia. A side that is missing gets one of the first pair. */
-export function comparedIds(search) {
+/** The two ids in /compare?a=bp&b=patagonia. A side that is missing gets one of the pair compared last. */
+export function comparedIds(search, last = FIRST_PAIR) {
   const query = new URLSearchParams(search);
   const given = [query.get("a"), query.get("b")];
-  return given.map((id, index) => id || (given[1 - index] === FIRST_PAIR[index] ? FIRST_PAIR[1 - index] : FIRST_PAIR[index]));
+  return given.map((id, index) => id || (given[1 - index] === last[index] ? last[1 - index] : last[index]));
 }
 
 /** "BP and Patagonia", or "Example Energy, two reports". */
@@ -132,5 +132,23 @@ export function rowOptions(rows) {
   return rows.map((row, index) => ({
     id: row.id,
     label: short.filter(text => text === short[index]).length > 1 ? label(row, row.when) : short[index],
+  }));
+}
+
+/**
+ * The pairs that can still be opened: both reports are among the rows.
+ * Two pairs with the same name are told apart by score and date.
+ */
+export function pairOptions(pairs, rows) {
+  const options = rowOptions(rows);
+  const found = pairs
+    .map(ids => ids.map(id => rows.findIndex(row => row.id === id)))
+    .filter(places => !places.includes(-1));
+  const names = found.map(places => pickedNames(places.map(place => rows[place])));
+  return found.map((places, index) => ({
+    ids: places.map(place => rows[place].id),
+    label: names.filter(name => name === names[index]).length > 1
+      ? places.map(place => options[place].label).join(" and ")
+      : names[index],
   }));
 }

@@ -52,6 +52,14 @@ a.vs-field:hover .vs-name { text-decoration-thickness: 3px; }
 .vs-findings h2:not(:first-child) { margin-top: var(--gap); }
 .vs-note { margin-top: 16px; font-weight: 700; }
 
+/* ---------- compared before ---------- */
+/* The whole line opens the comparison. */
+.vs-before .lines li { padding-block: 0; }
+.vs-before a { display: block; padding-block: 16px; font-weight: 600; }
+@container page (min-width: 860px) {
+  .vs-before li:first-child a { padding-top: 0; }        /* level with the heading */
+}
+
 @container page (min-width: 760px) {
   .vs-say { text-wrap: balance; }
   .vs-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; margin-top: 40px; }
