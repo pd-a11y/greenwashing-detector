@@ -4,10 +4,7 @@
   "installCommand": "npm ci",
   "framework": "vite",
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "https://greenwashing-detector-production.up.railway.app/api/$1"
-    }
+    { "source": "/((?!api/|assets/|fonts/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

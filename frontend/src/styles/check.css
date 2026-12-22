@@ -1,0 +1,73 @@
+/* Check page: three ways to start, the running check, what was found so far. */
+
+/* ---------- the three ways to start ---------- */
+.ways { margin-top: 20px; }
+.ways ul { display: flex; flex-wrap: wrap; column-gap: 32px; }
+.ways a { display: inline-flex; align-items: center; min-height: 48px; font-size: var(--t-list); font-weight: 600; }
+.ways a[aria-current] { text-decoration-thickness: 3px; }
+
+/* ---------- the forms ---------- */
+.check { margin-top: 44px; }
+.check form, .check-form { max-width: 46em; }
+.check .field .btn { flex: none; }
+.check-form > * + * { margin-top: 32px; }
+.check-hint { margin-top: 10px; }
+.check-privacy { color: var(--grey); font-size: var(--t-small); }
+
+.check-file { border-block: var(--line); padding-block: 22px 24px; }
+.check-file h2 { overflow-wrap: anywhere; }
+.check-file h2:focus { outline: none; }        /* focus lands here by script once the file is read */
+.check-file p { color: var(--grey); }
+.check-file blockquote { margin-top: 16px; font-size: var(--t-list); line-height: 1.45; white-space: pre-line; }
+
+/* ---------- while it runs ---------- */
+.run-time { display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; margin-top: 18px; font-size: var(--t-list); }
+.run-clock { font-weight: 700; font-variant-numeric: tabular-nums; }
+.run-clock span { font-variant-numeric: normal; }
+.run-note.lost { font-weight: 700; }
+.run-free { margin-top: 6px; color: var(--grey); }
+
+/* On every other page meanwhile. */
+.run-line { border-bottom: var(--line); font-size: var(--t-small); }
+.run-line p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+@media (max-width: 699.98px) {
+  .ways { margin-top: 8px; }
+  .ways ul { column-gap: 24px; }
+  .ways a { min-height: 44px; }
+  .check { margin-top: 24px; }
+  .check-form > * + * { margin-top: 20px; }
+  .check-file { padding-block: 14px 16px; }
+  .run-time { margin-top: 8px; }
+}
+
+/* The step it is at is the only bold line. */
+.run { margin-top: 48px; }
+.run-step {
+  display: grid; grid-template-columns: 36px 1fr auto; align-items: baseline;
+  padding-block: 16px; border-top: var(--line); font-size: var(--t-list); line-height: 1.4;
+}
+.run-step.now { font-weight: 750; }
+.run-step.waiting { color: var(--grey); }
+.run-name { padding-right: 16px; }
+.run-found { grid-area: 2 / 2 / auto / -1; font-size: var(--t-body); line-height: 1.5; }
+.run-found:empty { display: none; }
+.run .p-score { width: auto; white-space: nowrap; }
+@media (max-width: 699.98px) {
+  .run { margin-top: 24px; }
+  .run-step { grid-template-columns: 26px 1fr auto; padding-block: 12px; }
+}
+
+@container page (min-width: 760px) {
+  .run-step { grid-template-columns: 40px 5fr 5fr 148px; padding-block: 22px; font-size: 1.3125rem; }
+  .run-name, .run-found { padding-right: 32px; }
+  .run-found { grid-area: auto; font-size: var(--t-list); line-height: 1.4; }
+  .run-found:empty { display: block; }
+  .run .p-score { min-width: 148px; }
+}
+/* A phone at 200% zoom. */
+@container page (max-width: 279px) {
+  .run-step { grid-template-columns: 28px 1fr; }
+  .run-found, .run-state { grid-area: auto / 2; }
+  .run .total { grid-template-columns: 1fr; }
+  .run .p-score { grid-area: auto; justify-self: start; margin-top: 12px; }
+}

@@ -1,0 +1,96 @@
+/* Paper. A report prints as its own paper version; every other page prints as
+   plain text without the controls. */
+
+.print-report { display: none; }
+
+/* PrintReport adds what its margins say. */
+@page {
+  margin: 20mm 16mm 17mm;
+  @top-left { font: 700 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; white-space: nowrap; vertical-align: bottom; padding: 0 6mm 6.5mm 0; }
+  @top-right { font: 400 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; vertical-align: bottom; padding-bottom: 6.5mm; }
+  @bottom-left { font: 400 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; vertical-align: top; padding-top: 6mm; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; white-space: nowrap; vertical-align: top; padding-top: 6mm; }
+}
+
+@media print {
+  /* ---------- every page but a report: its words, without the controls ---------- */
+  :root { --gutter: 0px; --gap: 28pt; font-size: 10pt; }
+  .page { padding-bottom: 0; }
+  .skip, .run-line, .top nav, .foot-links, .notice, .tray, button, .btn, .field, .field-label, .r-pick,
+  .block:has(> .quick-check), .vs-before { display: none !important; }
+  h2, h3 { break-after: avoid; }
+  li, tr, figure { break-inside: avoid; }
+  .r-row { grid-template-columns: 0 9.5rem minmax(0, 1fr); }
+  /* Browsers leave out fills, so words that stood in one line up with the text. */
+  .tag { margin-left: -7px; }
+  .r-score { margin-left: -10px; }
+  .part-scale { margin-left: -12px; }
+  .part-scale .scale-name { margin-left: 12px; }
+  .call { margin-left: -14px; padding-right: 0; }
+  .strip { margin-left: -16px; }
+  .total-scale li { min-height: 0; margin-left: -16px; padding-right: 0; }
+  /* Compare: a bar is only a fill, so its number stands alone. No link needs room for a thumb. */
+  .vs-track { display: none; }
+  .vs-fields { margin-top: 18pt; }
+  .vs-field { min-height: 0; padding-block: 9pt; }
+  .vs-part { row-gap: 3pt; padding-block: 8pt; }
+  .pairs { gap: 26pt; }
+  .srcs { margin-top: 4pt; }
+  .srcs a { min-height: 0; padding-block: 2pt; }
+
+  /* ---------- a report ---------- */
+  html.with-panel { overflow: visible; }
+  #root:has(> .print-report) > :not(.print-report) { display: none !important; }
+
+  .print-report { display: block; color: #000; font-size: 9.5pt; line-height: 1.32; }
+  .print-report h2 { margin: 14pt 0 6pt; font-size: 13pt; line-height: 1.2; font-weight: 750; break-after: avoid; }
+  .print-report li, .pr-top, .pr-bar, .pr-lines, .pr-citation { break-inside: avoid; }
+
+  /* The first part fills its page, so the sources start on the next one. When
+     it needs more than a page, they follow right after it. */
+  .pr-first { min-height: 100vh; }
+
+  /* Three lines everything hangs from: numbers, names, text. */
+  .pr-top, .pr-rows > li { display: grid; column-gap: 8pt; }
+  .pr-top { grid-template-columns: 122pt 1fr; }
+  .pr-rows > li { grid-template-columns: 24pt 90pt 1fr; padding-block: 4.5pt; border-top: 0.5pt solid #000; }
+
+  .pr-score { font-size: 62pt; line-height: 0.76; font-weight: 850; letter-spacing: -0.055em; }
+  .pr-score span { display: block; margin-top: 6pt; font-size: 9.5pt; line-height: 1.32; font-weight: 400; letter-spacing: 0; }
+  .pr-score.none { font-size: 21pt; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin-top: -2pt; }
+  /* Browsers darken white text when they leave out backgrounds. Not here. */
+  .pr-score.outline { color: #fff; print-color-adjust: exact; -webkit-text-stroke: 2pt #000; paint-order: stroke fill; }
+  .pr-score.outline span { color: #000; -webkit-text-stroke: 0; }
+  .pr-title { font-size: 21pt; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; margin-top: -2pt; text-wrap: balance; }
+  .pr-verdict { margin-top: 5pt; font-size: 12pt; line-height: 1.32; font-weight: 500; }
+  .pr-summary { margin-top: 5pt; font-size: 10pt; line-height: 1.36; }
+  .pr-label { margin-top: 6pt; }
+  .pr-even { text-wrap: balance; }
+
+  .pr-track { display: flex; border: 0.75pt solid #000; height: 23pt; }
+  .pr-track b { flex: none; border-right: 0.75pt solid #000; background: var(--c); font-size: 11pt; line-height: 21.5pt; text-align: center; }
+  .pr-limits { display: flex; }
+  .pr-limits p { padding-top: 3pt; }
+  .pr-limits p + p { border-left: 0.75pt solid #000; padding-left: 4pt; }
+
+  .pr-parts { margin-top: 9pt; }
+  .pr-parts .pr-n { font-size: 17pt; line-height: 1.1; font-weight: 850; letter-spacing: -0.03em; }
+
+  .pr-findings > li { grid-template-columns: 24pt 90pt 1fr 1fr; }
+  .pr-note { grid-column: 3 / -1; }
+  .pr-words { font-size: 10pt; font-weight: 500; }
+  .pr-words mark { font-weight: 800; }
+  .pr-origin { display: inline-block; font-size: 9.5pt; font-weight: 400; }
+  .pr-tag { margin-left: -3pt; padding-inline: 3pt; background: var(--c); }
+  .pr-pasted { margin-bottom: 9pt; }
+  .pr-pasted > p { break-after: avoid; }
+  .pr-pasted .pr-words { white-space: pre-line; }
+
+  .pr-intro { margin-bottom: 7pt; break-after: avoid; }
+  .pr-rows.pr-sources > li { grid-template-columns: 24pt 1fr 62pt; }
+  .pr-sources li > :last-child { text-align: right; }
+  /* A line under an address would hide its underscores. */
+  .pr-sources a { text-decoration: none; overflow-wrap: anywhere; }
+  .pr-lines li + li { margin-top: 4pt; }
+  .pr-citation { break-before: avoid; }        /* never alone on the last page */
+}

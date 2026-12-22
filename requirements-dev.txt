@@ -1,0 +1,7 @@
+# For work on the code: the tests, and a browser for pages that are only put
+# together by one (after `playwright install chromium`).
+-r requirements.txt
+pytest==8.2.2
+pytest-asyncio==0.23.8
+playwright>=1.47.0
+greenlet>=3.1.0

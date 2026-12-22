@@ -27,27 +27,27 @@ SCORING RUBRIC
 
 Score each dimension 0–20. Higher = greater greenwashing risk.
 
-1. Claim Specificity (0–20) [TCFD]
+1. Claim Specificity (0–20)
    0  = Clear, time-bound, quantifiable targets with interim milestones
    10 = Goals stated but vague, no defined timeline or baseline
    20 = Slogans only — "committed to", "striving for" — zero measurable commitments
 
-2. Data Consistency (0–20) [GRI 305]
+2. Data Consistency (0–20)
    0  = Claims fully align with CDP, EU ETS, and other external databases
    10 = Minor discrepancies or claims that cannot be independently verified
    20 = Claims directly contradict verified external data
 
-3. Third-Party Verification (0–20) [EU Taxonomy Art. 8]
+3. Third-Party Verification (0–20)
    0  = Multiple credible independent certifications (SBTi, B Corp, ISCC, CDP A-list)
    10 = Single certification or certification from a low-credibility body
    20 = No independent verification of any kind
 
-4. Negative News (0–20) [GRI 2-27]
+4. Negative News (0–20)
    0  = No negative coverage in major media or regulatory records
    10 = Minor controversy or criticism, no formal regulatory action
    20 = Active regulatory investigation or major media scandal in past 12 months
 
-5. Greenwashing Language (0–20) [EU Green Claims Directive 2024]
+5. Greenwashing Language (0–20)
    0  = Precise language backed by specific data, no undefined superlatives
    10 = Some aspirational verbs or vague qualifiers used alongside data
    20 = Heavy use of "committed to", "net-positive", "green future" with no data support

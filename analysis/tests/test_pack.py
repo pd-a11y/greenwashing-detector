@@ -22,7 +22,7 @@ import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from pack import load_pack, pack_path, PackError, PACKS_DIR
+from pack import load_pack, pack_path, PackError, PACKS_DIR, _validate
 
 ALL_PACK_IDS = sorted(
     d for d in os.listdir(PACKS_DIR)
@@ -72,6 +72,19 @@ def test_pack_risk_bands_cover_the_scale(pack_id):
     assert all(b["label"] for b in bands)
 
 
+@pytest.mark.parametrize("name, top", [("risk_bands", 100), ("part_bands", 20)])
+def test_bands_must_ascend_and_cover_the_scale(name, top):
+    gw = load_pack("greenwash")
+    for bad in ([{"max": top - 1, "label": "low"}],
+                [{"max": top, "label": "low"}, {"max": 6, "label": "high"}]):
+        with pytest.raises(PackError, match=f"{name} must ascend and cover {top}"):
+            _validate({**gw, name: bad}, "greenwash")
+
+
+def test_part_bands_are_optional():
+    assert "part_bands" not in load_pack("privacy")
+
+
 @pytest.mark.parametrize("pack_id", ALL_PACK_IDS)
 def test_mock_fixture_is_consistent_with_its_pack(pack_id):
     p = load_pack(pack_id)
@@ -85,6 +98,7 @@ def test_mock_fixture_is_consistent_with_its_pack(pack_id):
     expected = next(b["label"] for b in p["risk_bands"]
                     if mock["score"] <= b["max"])
     assert mock["risk_level"] == expected
+    assert mock["score"] == sum(mock["dimension_scores"].values())
 
 
 @pytest.mark.parametrize("pack_id", ALL_PACK_IDS)
@@ -120,7 +134,14 @@ def test_greenwash_identity():
         "specificity", "data_consistency", "third_party_certification",
         "negative_news", "greenwashing_language",
     ]
-    assert len(GW["flag_types"]) == 5
+    assert [d["label"] for d in GW["dimensions"]] == [
+        "Vague claims", "Conflicting data", "No outside check",
+        "Critical news", "Loaded wording",
+    ]
+    assert GW["flag_types"] == [
+        "Vague Claims", "Data Contradiction", "Lack of Certification",
+        "Negative News", "Greenwashing Language",
+    ]
 
 
 def test_greenwash_weight_calibration_matches_shipped_values():
@@ -136,6 +157,22 @@ def test_greenwash_risk_band_labels():
     assert [b["label"] for b in GW["risk_bands"]] == \
         ["Low Risk", "Medium Risk", "High Risk"]
     assert [b["max"] for b in GW["risk_bands"]] == [30, 60, 100]
+
+
+def test_greenwash_part_bands():
+    assert [(b["max"], b["label"]) for b in GW["part_bands"]] == \
+        [(6, "low"), (12, "medium"), (20, "high")]
+
+
+def test_greenwash_rubric_names_no_standard():
+    """The score applies no rule, so the headings must not claim one."""
+    prompt = open(pack_path(GW["prompt"]), encoding="utf-8").read()
+    for heading in ("1. Claim Specificity (0–20)\n", "2. Data Consistency (0–20)\n",
+                    "3. Third-Party Verification (0–20)\n", "4. Negative News (0–20)\n",
+                    "5. Greenwashing Language (0–20)\n"):
+        assert heading in prompt
+    for standard in ("TCFD", "GRI", "EU Taxonomy", "Green Claims Directive"):
+        assert standard not in prompt
 
 
 def test_greenwash_lexicon_travels_with_the_pack():

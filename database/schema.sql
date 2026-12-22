@@ -1,7 +1,7 @@
 -- ============================================================
 -- GreenCheck · database/schema.sql  (v2 — canonical)
 -- Run this on a fresh Supabase project.
--- For existing tables, use database/migration_v2.sql instead.
+-- For existing tables, use database/migration.sql instead.
 -- ============================================================
 
 -- ── analysis_jobs ─────────────────────────────────────────────────────────────

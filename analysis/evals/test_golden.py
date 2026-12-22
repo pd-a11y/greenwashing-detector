@@ -14,6 +14,10 @@ import os
 import sys
 
 import pytest
+from dotenv import load_dotenv
+
+if os.environ.get("RUN_MODEL_EVALS") == "1":
+    load_dotenv()                              # the keys, and which models to ask
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from relevance import check_relevance          # noqa: E402

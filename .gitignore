@@ -6,5 +6,6 @@ dist/
 .DS_Store
 *.pdf
 venv/
+.venv/
 traces/
 analysis/traces/

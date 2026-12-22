@@ -8,8 +8,8 @@ result. This endpoint is its plural: the web-service merges it into
   * only COMPLETED records are listed (processing/failed jobs are not
     history — they are either still on screen or honestly failed);
   * each row is the THIN public shape — exactly
-    {job_id, company_name, score, risk_level, completed_at} — the relay's
-    full record (events, sources, summary) never leaves this endpoint,
+    {job_id, company_name, score, risk_level, completed_at, provisional} —
+    the relay's full record (events, sources, summary) never leaves this endpoint,
     keeping the "no debug payloads to the browser" red line intact;
   * newest completed_at first, mirroring the Supabase history query.
 """
@@ -28,7 +28,7 @@ from main import _RELAY, _RELAY_ORDER, _relay_put
 
 client = TestClient(analysis_main.app)
 
-THIN_KEYS = {"job_id", "company_name", "score", "risk_level", "completed_at"}
+THIN_KEYS = {"job_id", "company_name", "score", "risk_level", "completed_at", "provisional"}
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +80,7 @@ def test_relay_list_rows_are_thin_and_leak_nothing():
 
     row = client.get("/relay").json()["results"][0]
     assert set(row) == THIN_KEYS, (
-        "list rows must be exactly the 5-field public shape — the relay's "
+        "list rows must be exactly the public shape — the relay's "
         "full record (summary, sources, events) stays server-side"
     )
     assert row["job_id"] == "done-1"
@@ -88,6 +88,13 @@ def test_relay_list_rows_are_thin_and_leak_nothing():
     assert row["score"] == 72
     assert row["risk_level"] == "High Risk"
     assert row["completed_at"] == "2026-07-01T10:00:00+00:00"
+    assert row["provisional"] is False
+
+
+def test_a_score_without_outside_sources_is_listed_as_provisional():
+    _seed_completed("done-1", "Aster Renewables", 72, "2026-07-01T10:00:00+00:00")
+    _relay_put("done-1", {"sources": []})
+    assert client.get("/relay").json()["results"][0]["provisional"] is True
 
 
 def test_relay_list_newest_first():
