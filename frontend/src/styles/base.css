@@ -100,10 +100,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lines + p { margin-top: 16px; }
 
 @media (max-width: 699.98px) {
-  .field input, .field textarea, .field select { padding: 10px 14px; }
-  .block .body, .block .steps { margin-top: 16px; }
-  .body > p + p, .body > p + .acts { margin-top: 12px; }
-  .lines li { padding-block: 14px; }
+  .btn { padding-inline: 20px; }
+  .field input, .field textarea, .field select { padding: 9px 12px; }
+  .block .body, .block .steps { margin-top: 14px; }
+  .body > p + p, .body > p + .acts { margin-top: 10px; }
+  .lines li { padding-block: 12px; }
 }
 @container page (min-width: 700px) {
   h2 { font-size: 1.75rem; }

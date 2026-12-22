@@ -10,6 +10,6 @@
 .state-details summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
 .state-details p { font-size: var(--t-small); color: var(--grey); overflow-wrap: anywhere; }
 @media (max-width: 699.98px) {
-  .state-text { margin-top: 10px; }
-  .state-acts { margin-top: 20px; }
+  .state-text { margin-top: 8px; }
+  .state-acts { margin-top: 18px; }
 }
