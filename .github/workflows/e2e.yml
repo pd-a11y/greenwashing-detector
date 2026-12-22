@@ -8,7 +8,8 @@ on:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: this version of Playwright doesn't know Ubuntu 26.04 yet
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
