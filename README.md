@@ -59,18 +59,16 @@ They describe real companies. If you find a mistake, please [open an issue](http
 
 ```mermaid
 flowchart LR
-    browser["Browser<br/>React"] --> web["Web service<br/>FastAPI :8000"]
-    web -- "starts a check" --> analysis["Scoring service<br/>FastAPI :8001"]
-    analysis --> outside["Serper, The Guardian<br/>Gemini, Groq, Claude"]
-    analysis -- "saves the result" --> db[("Supabase")]
-    web -- "reads it" --> db
-    web -. "asks for the copy in memory" .-> analysis
+    storage[("localStorage")] <-- "keeps the reports" --> browser["Browser<br/>React"]
+    browser --> web["Web service<br/>FastAPI :8000"]
+    web -- "starts a check, asks for the result" --> analysis["Scoring service<br/>FastAPI :8001"]
+    analysis --> outside["Serper<br/>Gemini, Groq, Claude"]
 ```
 
 1. **Find the company's page** with a web search (Serper).
 2. **Read it.** A plain request is enough for most pages. Some are only put together by a browser: those are opened in one when Playwright is installed. A pasted claim or a PDF skips these two steps.
 3. **Make sure it is about sustainability.** This is a word check, not a model.
-4. **Collect news** from Serper News and The Guardian.
+4. **Collect news** with the same search (Serper News).
 5. **Score the five parts.** Gemini is asked first, then Groq, then Claude, whichever has a key. The code checks the answer before anyone sees it.
 
 Both services run in one process, `server.py`.
@@ -91,7 +89,7 @@ Both services run in one process, `server.py`.
 
 **The topic is data, not code.** Parts, limits, weights, search terms and the prompt live in `analysis/packs/greenwash/`. A second, small pack for privacy policies runs through the same code to prove it: `DOMAIN_PACK=privacy USE_MOCK=true pytest analysis/evals/ -q`.
 
-**A database outage doesn't lose a report.** Results are kept in memory as well, and the web service falls back to that copy.
+**No account and no database.** The browser keeps the last 20 reports you ran, the companies you watch and the pairs you compared last, all in `localStorage`. The server has a report in memory only, until it restarts. So there is nothing to sign up for, and a report can still be opened and compared when the server has long forgotten it. The price: it stays on one device, clearing the site's data deletes it, and Safari does that by itself [after seven days without a visit](https://webkit.org/tracking-prevention/). The code can also write to Supabase. That is switched off, and it was made for the kind of key that new Supabase projects no longer have.
 
 ## Setup
 
@@ -114,6 +112,7 @@ cd frontend && npm install
 **With live checks:** fill in `.env`, then start two terminals.
 
 ```bash
+python scripts/try_keys.py   # says which keys work
 python server.py
 cd frontend && npm run dev   # http://localhost:5173
 ```
@@ -122,10 +121,10 @@ cd frontend && npm run dev   # http://localhost:5173
 |---|---|---|
 | `SERPER_API_KEY` | finding the company's page and news | serper.dev |
 | one of `GEMINI_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY` | scoring | aistudio.google.com, console.groq.com, platform.claude.com |
-| `GUARDIAN_API_KEY` | more news, optional | open-platform.theguardian.com |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | keeping reports, optional. Run `database/schema.sql` first | supabase.com |
 
 Without a Serper key you can still paste a claim or upload a PDF. `USE_MOCK=true` answers every check with the same made-up result, to try the site without any key.
+
+The code can also ask The Guardian for news (`GUARDIAN_API_KEY`). Leave that out: with the free key, [no AI may be used on the articles](https://groups.google.com/g/guardian-api-talk/c/38ssHppSjMA).
 
 Providers retire their models a few times a year. The names in use are in `analysis/analyzer.py`, and `GEMINI_MODELS`, `GROQ_MODELS` and `CLAUDE_MODELS` in `.env` replace them.
 
@@ -149,7 +148,7 @@ The browser tests start the real server and switch off everything outside: a sta
 
 ## Known limits
 
-- It reads the first 8,000 characters of one page, or the first 20,000 of a text you give it, and up to five news articles as short excerpts.
+- It reads the first 8,000 characters of one page, or the first 20,000 of a text you give it, and up to five news articles as short excerpts. A free model can take less than that at once. Then the text is cut further, and the report says how much was read.
 - It does not query registries such as CDP or the EU emissions registry.
 - The topic check knows English and German terms. Spanish and French texts can be turned away by mistake; a test case records this.
 - Two checks of the same company can give different scores.
@@ -180,7 +179,7 @@ frontend/src/
 backend/
   routes/analyze.py   /api/analyze, /api/report, /api/history
   limits.py           how many checks an open server allows
-  db/supabase.py      stored reports, and what happens when the database is down
+  db/supabase.py      the bundled reports, and the database that is switched off
   pdf/generator.py    the PDF endpoint
 
 analysis/
@@ -196,7 +195,7 @@ analysis/
   local_cache.json  the five sample reports
 
 e2e/tests/          journeys in a real browser
-database/           schema.sql for a new database, migration.sql for an old one
+database/           the tables for that database
 ```
 
 ## License
