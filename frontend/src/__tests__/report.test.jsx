@@ -84,6 +84,17 @@ describe("liveReport", () => {
     expect(first({}, { type: "pdf", length: 90000 })).toBe("Only the first 20,000 characters of the text you gave us were read.");
   });
 
+  it("says how much was read when the model's plan did not take all of it", () => {
+    const events = name => [{ name }, { name: "model_used", data: { model: "openai/gpt-oss-120b", shortened_to: 13372 } }];
+    const first = (name, input) => liveReport({ ...answer, events: events(name) }, input).notChecked[0];
+    expect(first("page_found")).toBe("Only the first 13,372 characters of the company’s page were read.");
+    expect(first("manual_content", { type: "claim", length: 25000 }))
+      .toBe("Only the first 13,372 characters of the text you gave us were read.");
+    expect(first("manual_content", { type: "pdf", length: 90000, pages: 80, pagesRead: 9 }))
+      .toBe("Only the first 13,372 characters of the PDF’s text were read.");
+    expect(first("manual_content")).toBe("Only the first 13,372 characters of the text that someone gave the tool were read.");
+  });
+
   it("shows a pasted claim again, but not the text of a whole PDF", () => {
     expect(liveReport(answer, { type: "claim", text: " Net zero by 2040. ", length: 19 }).pasted).toBe("Net zero by 2040.");
     expect(liveReport(answer, { type: "pdf", text: "Annual report…", length: 9000 }).pasted).toBeNull();

@@ -212,8 +212,18 @@ function materialOf({ events }, input, snippetsOnly) {
   return input?.type === "company" || happened.includes("page_found") ? "page" : null;
 }
 
-/** The same as a sentence that also says what was left out. */
-function readingOf(material, input) {
+const NAMES = {
+  page: "the company’s page", claim: "the text you gave us", pdf: "the PDF’s text", text: "the text that someone gave the tool",
+};
+
+/**
+ * The same as a sentence that also says what was left out. `shortenedTo` is
+ * how many characters the model got when its plan did not take them all.
+ */
+function readingOf(material, input, shortenedTo) {
+  if (isNumber(shortenedTo) && NAMES[material]) {
+    return `Only the first ${thousands(shortenedTo)} characters of ${NAMES[material]} were read.`;
+  }
   switch (material) {
     case "page": return `Only the first ${thousands(PAGE_LIMIT)} characters of the company’s page were read.`;
     case "previews": return "The company’s page could not be opened. Only search previews of it were read.";
@@ -266,11 +276,12 @@ export function liveReport(payload, input = null) {
   const when = formatDateTime(ranAt);
   const snippetsOnly = (payload.fail_reason || payload.failReason) === "scraping_snippet_fallback";
   const material = materialOf(payload, input, snippetsOnly);
+  const scoring = list(payload.events).findLast(event => event?.name === "model_used");
   const model = modelName(payload.model_used || payload.modelUsed);
   const rubricVersion = payload.rubric_version || payload.rubricVersion || null;
 
   const notChecked = [
-    readingOf(material, input),
+    readingOf(material, input, scoring?.data?.shortened_to),
     sources.length > 0
       ? "News articles were read as short excerpts."
       : "No news article was found or read.",

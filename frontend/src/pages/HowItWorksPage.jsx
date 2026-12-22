@@ -13,7 +13,7 @@ import { SourceWeight } from "../components/how/SourceWeight.jsx";
 import { Page } from "../components/Shell.jsx";
 
 const LEFT_OUT = [
-  `It reads only the first ${thousands(PAGE_LIMIT)} characters of a page, or the first ${thousands(TEXT_LIMIT)} of a text someone gives it.`,
+  `It reads only the first ${thousands(PAGE_LIMIT)} characters of a page, or the first ${thousands(TEXT_LIMIT)} of a text someone gives it. When it was less, the report says so.`,
   "It reads up to five news articles, as short excerpts.",
   "It does not query company registries such as CDP or the EU emissions registry.",
   "Its topic check is built for English and German. Scores for other languages are untested.",

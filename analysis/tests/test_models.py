@@ -27,7 +27,8 @@ ANSWERS = {
 
 @pytest.fixture
 def provider(monkeypatch):
-    """Records every request. `refuse` maps a host to the status it answers with."""
+    """Records every request. `refuse` maps a host to its status, body and, when
+    there are any, headers, or to a function that makes them from the request."""
     monkeypatch.setenv("USE_MOCK", "false")
     for name, value in KEYS.items():
         monkeypatch.setenv(name, value)
@@ -36,8 +37,9 @@ def provider(monkeypatch):
     def post(url, headers, json, timeout):
         request = httpx.Request("POST", url, headers=headers)
         calls.append({"host": request.url.host, "url": url, "headers": headers, "body": json})
-        status, body = refuse.get(request.url.host, (200, ANSWERS[request.url.host]))
-        return httpx.Response(status, json=body, request=request)
+        reply = refuse.get(request.url.host, (200, ANSWERS[request.url.host]))
+        status, body, *more = reply(json) if callable(reply) else reply
+        return httpx.Response(status, json=body, headers=more[0] if more else None, request=request)
 
     monkeypatch.setattr(analyzer.httpx, "post", post)
     return calls, refuse
@@ -98,3 +100,126 @@ def test_a_setting_replaces_the_list_of_models(monkeypatch):
     assert analyzer._models("GEMINI_MODELS", "old") == ["gemini-x", "gemini-y"]
     monkeypatch.setenv("GEMINI_MODELS", "")
     assert analyzer._models("GEMINI_MODELS", "old") == ["old"]
+
+
+# ── A small plan, such as Groq's free one ────────────────────────────────────
+
+NEWS = [{"id": f"E-0{i}", "kind": "News", "title": "Example Energy misses its target", "org": "Reuters",
+         "date": "2026-11-03", "url": f"https://example.com/news/{i}", "quote": "It said so. " * 20}
+        for i in range(1, 6)]
+LIMIT = 8000   # tokens a minute
+
+
+@pytest.fixture
+def groq(provider, monkeypatch):
+    """Only Groq has a key, as on the public site. Waiting takes no time and is noted down."""
+    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    waited = []
+    monkeypatch.setattr(analyzer.time, "sleep", waited.append)
+    calls, refuse = provider
+
+    def reply_with(function):
+        refuse["api.groq.com"] = function
+        return calls, waited
+    return reply_with
+
+
+def _text_of(call) -> str:
+    """The company's text in a request."""
+    prompt = call["body"]["messages"][1]["content"]
+    return prompt.split("<<<UNTRUSTED COMPANY CONTENT>>>\n")[1].split("\n<<<END UNTRUSTED")[0]
+
+
+def _tokens(body, characters_per_token, counts_the_answer=True) -> int:
+    """Our own words have about 4.3 characters a token, the company's text as many as its language."""
+    text = _text_of({"body": body})
+    ours = sum(len(message["content"]) for message in body["messages"]) - len(text)
+    return round(ours / 4.3 + len(text) / characters_per_token) + counts_the_answer * body["max_completion_tokens"]
+
+
+def _too_large(requested) -> tuple:
+    return 413, {"error": {"type": "tokens", "code": "rate_limit_exceeded", "message": (
+        "Request too large for model `openai/gpt-oss-120b` in organization `org_example` service tier `on_demand` "
+        f"on tokens per minute (TPM): Limit {LIMIT}, Requested {requested}, please reduce your message size and "
+        "try again.")}}
+
+
+def _run(content):
+    events = []
+    result = analyzer.analyze("Example Energy", content, NEWS, "No data",
+                              emit=lambda type_, name, **data: events.append((name, data)))
+    return result, dict(events)
+
+
+@pytest.mark.parametrize("characters_per_token, counts_the_answer", [
+    (4.6, True), (3.2, True), (3.2, False), (2.2, True), (1.5, True), (1.5, False),
+], ids=["English", "German", "German, answer not counted", "dense", "Chinese", "Chinese, answer not counted"])
+def test_a_text_that_is_too_long_for_the_plan_is_cut_for_the_same_model(groq, characters_per_token, counts_the_answer):
+    def plan(body):
+        requested = _tokens(body, characters_per_token, counts_the_answer)
+        return _too_large(requested) if requested > LIMIT else (200, ANSWERS["api.groq.com"])
+
+    calls, waited = groq(plan)
+    text = "".join(f"{i:04d} net zero by 2045. " for i in range(1000))[:20_000]
+    result, events = _run(text)
+
+    assert result["model_used"] == analyzer.GROQ_MODELS[0]
+    assert len(calls) == 2 and not waited
+    read = _text_of(calls[1])
+    assert text.startswith(read)
+    # The page says how much was read. A good part of what the plan has room for is used.
+    assert events["model_used"]["shortened_to"] == len(read)
+    assert _tokens(calls[1]["body"], characters_per_token, counts_the_answer) > LIMIT / 2
+
+
+def test_a_text_that_fits_is_not_called_shortened(groq):
+    groq(lambda body: (200, ANSWERS["api.groq.com"]))
+    _, events = _run("Net zero by 2045. " * 400)
+    assert "shortened_to" not in events["model_used"]
+
+
+def test_a_refusal_without_numbers_halves_the_text_twice_at_most(groq):
+    calls, _ = groq(lambda body: (413, {"error": {"message": "Payload Too Large"}}))
+    result, _ = _run("x" * 8000)
+    assert result is None
+    assert [len(_text_of(call)) for call in calls] == [8000, 4000, 2000] * len(analyzer.GROQ_MODELS)
+
+
+def test_a_text_is_never_cut_to_almost_nothing(groq):
+    calls, _ = groq(lambda body: _too_large(30_000))
+    assert _run("x" * 8000)[0] is None
+    assert len(calls) == len(analyzer.GROQ_MODELS)
+
+
+def _busy(seconds) -> tuple:
+    return 429, {"error": {"message": "Rate limit reached"}}, {"retry-after": str(seconds)}
+
+
+def test_when_every_model_is_busy_the_first_one_free_is_asked_once_more(groq):
+    waits = {analyzer.GROQ_MODELS[0]: 34, analyzer.GROQ_MODELS[1]: 12}
+
+    def plan(body):
+        # pop: the second time it isn't busy any more
+        seconds = waits.pop(body["model"], None)
+        return _busy(seconds) if seconds else (200, ANSWERS["api.groq.com"])
+
+    calls, waited = groq(plan)
+    result, _ = _run("Net zero by 2045.")
+    assert result["model_used"] == analyzer.GROQ_MODELS[1]
+    assert waited == [13] and len(calls) == 3
+
+
+@pytest.mark.parametrize("seconds, waited_for", [(20, [21]), (3456, []), ("soon", [])])
+def test_nobody_waits_twice_or_for_an_hour(groq, seconds, waited_for):
+    calls, waited = groq(lambda body: _busy(seconds))
+    assert _run("Net zero by 2045.")[0] is None
+    assert waited == waited_for
+    assert len(calls) == len(analyzer.GROQ_MODELS) + len(waited_for)
+
+
+def test_groq_models_leave_room_for_the_answer(groq):
+    calls, _ = groq(lambda body: (200, ANSWERS["api.groq.com"]))
+    for model in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "another/model"):
+        analyzer.analyze_with_groq("Example Energy", "Net zero.", [], "No data", model)
+    assert [call["body"].get("reasoning_effort") for call in calls] == ["low", "none", None]
