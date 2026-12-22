@@ -76,8 +76,10 @@ Providers switch off old models a few times a year. Checks then fail with "The c
 
 ```bash
 docker build -t greencheck .
-docker run -p 8000:8000 --env-file .env greencheck
+docker run -p 8000:8000 --env-file .env -e ALLOWED_ORIGINS=https://YOUR-SITE greencheck
 ```
+
+The other three settings in the table under "What protects an open server" are built into the image with the same values.
 
 Then set `VITE_SERVER_URL` to the new address and deploy the site again. The host has to serve the server over https, because browsers don't let an https page call an http address.
 

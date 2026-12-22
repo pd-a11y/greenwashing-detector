@@ -22,5 +22,8 @@ RUN useradd --create-home greencheck
 USER greencheck
 
 ENV PYTHONUNBUFFERED=1 HOST=0.0.0.0 PORT=8000 TRACE_DIR=/tmp/traces
+# A container is mostly run where everybody can reach it, so it starts with
+# limits. DEPLOYMENT.md says what they do. An empty value switches one off.
+ENV CHECKS_PER_VISITOR_PER_HOUR=5 CHECKS_PER_DAY=50 LIST_REPORTS=false
 EXPOSE 8000
 CMD ["python", "server.py"]

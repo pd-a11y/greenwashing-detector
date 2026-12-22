@@ -141,7 +141,7 @@ None of them calls a live API or needs a key.
 | Site | `cd frontend && npm test` | the scale matches the server's, the sample data adds up and has a source for everything, live reports, comparing, storage |
 | Web service | `pytest backend/tests/` | routes, the bundled reports, the copy in memory, the PDF, the limits of an open server |
 | Scoring service | `pytest analysis/tests/` | searching, reading, asking the models and checking their answers, weights, events |
-| Scoring cases | `pytest analysis/evals/` | 23 texts with an expected result: clear greenwashing, clean reports, off-topic texts, attempts to trick the model. With `RUN_MODEL_EVALS=1` and real keys it also checks the scores |
+| Scoring cases | `pytest analysis/evals/` | 23 texts with an expected result: clear greenwashing, clean reports, off-topic texts, attempts to trick the model. With `RUN_MODEL_EVALS=1` and real keys in `.env` it also checks the scores |
 | Real browser | `cd e2e && npm ci && npx playwright install chromium && npx playwright test` | the site and the server together, from the first click to the finished report |
 
 The browser tests start the real server and switch off everything outside: a stand-in for the model, no search key, and a database address where nobody answers. So they also show that the fallbacks work. GitHub also builds the Docker image and runs one check in it.
@@ -156,7 +156,7 @@ The browser tests start the real server and switch off everything outside: a sta
 
 ## The PDF endpoint
 
-`/api/report/<id>/pdf` draws a report as a PDF with WeasyPrint. The site doesn't use it, it prints from the browser. WeasyPrint needs system libraries that pip doesn't install. The Docker image has them; on Ubuntu it is:
+`/api/report/<id>/pdf` draws a report as a PDF with WeasyPrint. The site doesn't use it, it prints from the browser. The server draws one at a time and answers 503 while it is busy. WeasyPrint needs system libraries that pip doesn't install. The Docker image has them; on Ubuntu it is:
 
 ```bash
 sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
