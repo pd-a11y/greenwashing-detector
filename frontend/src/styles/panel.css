@@ -1,0 +1,37 @@
+/* The source panel: beside the report on a wide screen, over it on a phone. */
+
+.panel {
+  position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--white); display: flex; flex-direction: column;
+}
+.p-top, .p-foot { position: sticky; z-index: 1; background: var(--white); display: flex; align-items: center; padding-inline: 20px; flex: none; }
+.p-top { top: 0; justify-content: space-between; min-height: 56px; border-bottom: var(--line); font-weight: 700; }
+.p-foot { bottom: 0; flex-wrap: wrap; gap: 8px; border-top: var(--line); padding-block: 12px; }
+.p-foot .btn { min-height: 48px; padding-inline: 18px; }
+.p-foot .quiet-btn { margin-left: auto; font-weight: 600; }
+.p-body { flex: 1; padding: 24px 20px 32px; }
+.p-use + .p-use { margin-top: 24px; }
+.p-claim { margin-top: 4px; font-size: 1.25rem; line-height: 1.4; font-weight: 500; }
+.p-rel { margin-top: 12px; }
+.p-says { margin-top: 24px; padding-top: 22px; border-top: var(--line); }
+.p-says:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.p-says h2 { font-size: var(--t-body); line-height: 1.4; font-weight: 700; letter-spacing: 0; }
+.p-says p { margin-top: 6px; font-size: 1.25rem; line-height: 1.4; }
+.p-pub { margin-top: 18px; }
+.p-weight { margin-top: 18px; padding-top: 20px; border-top: var(--line); }
+.p-weight h3 { font-size: var(--t-body); }
+.p-weight table { margin-top: 8px; border-collapse: collapse; }
+.p-weight th { font-weight: 400; text-align: left; padding: 3px 24px 3px 0; }
+.p-weight td { padding: 3px 12px 3px 0; }
+.p-weight p { margin-top: 10px; }
+.p-small { color: var(--grey); }
+
+@media (max-width: 1023px) {
+  html.with-panel { overflow: hidden; }
+}
+@media (min-width: 1024px) {
+  .panel { left: auto; width: var(--panel); border-left: var(--line); }
+  .p-top, .p-foot { padding-inline: 32px; }
+  .p-body { padding: 26px 32px 32px; }
+  html.with-panel .page { margin-right: var(--panel); }
+}

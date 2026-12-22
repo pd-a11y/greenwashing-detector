@@ -1,0 +1,82 @@
+/* Home: the marked quote, the five sample reports, the check box, the steps. */
+
+.hero { container-type: inline-size; padding-top: 32px; }
+.hero h1 { max-width: 16em; }
+.hero .lead { margin-top: 18px; }
+.hero .btn { margin-top: 36px; }
+
+/* ---------- the marked quote ---------- */
+.copy { margin-top: 44px; }
+.copy blockquote { font-size: var(--t-quote); line-height: 1.36; font-weight: 500; letter-spacing: -0.018em; }
+.copy .stroke { white-space: nowrap; }
+.copy figcaption { margin-top: 6px; color: var(--grey); }
+.copy figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+.notes { margin-top: 24px; display: grid; gap: 22px; }
+.notes .which { font-weight: 600; margin-left: 6px; }
+.notes .txt { display: block; margin-top: 6px; }
+
+@media (min-width: 900px) {
+  .hero { padding-top: 36px; }
+  .hero h1 { max-width: 15.4em; }
+
+  /* The quote is typed with room between its lines, and every note hangs
+     from its own stroke. MarkedQuote measures where the strokes start. */
+  .copy { display: grid; grid-template-columns: 100%; margin-top: 52px; }
+  .copy blockquote, .copy blockquote p, .copy .notes { display: contents; }
+  .copy .ln { grid-column: 1; font-size: min(2.75rem, 3.93cqi); line-height: 1.24; font-weight: 500; letter-spacing: -0.022em; white-space: nowrap; }
+  .copy .ln1 { grid-row: 1; }
+  .copy .n1 { grid-area: 2 / 1; margin-left: var(--x1, 91px); width: calc(var(--x2, 455px) - var(--x1, 91px) - 28px); }
+  .copy .n2 { grid-area: 2 / 1; margin-left: var(--x2, 455px); width: 42%; padding-bottom: 34px; }
+  .copy .ln2 { grid-row: 3; }
+  .copy .n3 { grid-area: 4 / 1; margin-left: var(--x3, 495px); width: 32%; }
+  .copy figcaption { grid-area: 4 / 1; justify-self: end; margin-top: 0; }
+  .copy .notes li::before { content: ""; display: block; width: 1px; height: 18px; background: var(--black); }
+  .copy .which { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .copy .txt { display: inline; margin-left: 4px; }
+  .hero .btn { margin-top: 40px; }
+}
+
+/* The one moment of motion: the strokes draw once, left to right. */
+@media (prefers-reduced-motion: no-preference) {
+  .copy.draw .stroke { background-size: 0 100%; animation: draw 0.24s linear forwards; }
+  .copy.draw .stroke[data-stroke="1"] { animation-delay: 0.05s; }
+  .copy.draw .stroke[data-stroke="2"] { animation-delay: 0.29s; animation-duration: 0.32s; }
+  .copy.draw .stroke[data-stroke="3"] { animation-delay: 0.61s; animation-duration: 0.26s; }
+}
+@keyframes draw { to { background-size: 100% 100%; } }
+
+/* ---------- the five sample reports ---------- */
+.reports-strip { margin-top: 64px; }
+.strip { display: grid; gap: 6px; }
+.strip a {
+  display: grid; grid-template: "co num" auto "risk num" auto / 1fr auto; align-items: center;
+  min-height: 92px; padding: 14px var(--gutter);
+  background: var(--c); text-decoration: none;
+}
+.strip .co { grid-area: co; align-self: end; font-size: 1.25rem; line-height: 1.25; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.strip a:hover .co { text-decoration-thickness: 3px; }
+.strip .risk { grid-area: risk; align-self: start; }
+.strip .num { grid-area: num; font-size: 64px; line-height: 1; font-weight: 850; letter-spacing: -0.05em; }
+.strip a:focus-visible { outline-offset: -8px; }
+.strip-note { margin-top: 18px; color: var(--grey); font-size: var(--t-small); }
+@media (min-width: 700px) {
+  .reports-strip { margin-top: 72px; }
+  .strip { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .strip a { display: flex; flex-direction: column; align-items: flex-start; padding: 24px clamp(16px, 2vw, 28px) 26px; }
+  .strip .co { align-self: auto; }
+  .strip .num { font-size: clamp(76px, 10.4vw, 156px); line-height: 0.8; margin: clamp(48px, 5.4vw, 84px) 0 22px -0.03em; }
+}
+
+/* ---------- check another company, switched on ---------- */
+.quick-check .btn { flex: none; }
+.quick-check-other { display: flex; flex-wrap: wrap; column-gap: 28px; margin-top: 10px; }
+
+/* ---------- how a report is made ---------- */
+.steps { display: grid; gap: 0; }
+.steps li { display: grid; grid-template-columns: 36px 1fr; padding-block: 16px; border-top: var(--line); font-size: var(--t-list); line-height: 1.45; }
+.steps .n { font-weight: 800; }
+@container page (min-width: 860px) {
+  .block .steps { margin-top: 32px; grid-template-columns: repeat(4, 1fr); column-gap: 32px; }
+  .steps li { display: block; padding: 18px 0 0; }
+  .steps p { margin-top: 10px; }
+}

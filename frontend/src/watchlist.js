@@ -1,18 +1,21 @@
-// watchlist.js — the local-first watchlist (PROD-1 L3).
+// Watched companies, kept in this browser only.
 //
-// Deliberately localStorage, deliberately honest about it: the list lives
-// in THIS browser, the UI says so, and nothing here pretends to be synced.
-// Identity is the company (trimmed, case-insensitive) — watching "Shell"
-// means caring about the NEXT analysis of Shell, whichever job_id it gets.
-// The stored snapshot is the baseline for "change since last analysis".
+// Watching is about the company, not one report: the name counts, without
+// regard to spaces around it or capitals. What is stored is the report it was
+// watched from, so a later report can be compared with it.
+import { storedChanges } from "./lib/stored.js";
 
 const KEY = "gwd.watchlist";
+const changes = storedChanges(KEY);
+
+/** Run a function whenever the list changes, here or in another tab. */
+export const onWatchlistChange = changes.listen;
 
 const defaultStorage = () =>
   (typeof localStorage !== "undefined" ? localStorage : null);
 
 const norm = (name) => (name || "").trim().toLowerCase();
-const sameCompany = (a, b) => norm(a) === norm(b) && norm(a) !== "";
+export const sameCompany = (a, b) => norm(a) === norm(b) && norm(a) !== "";
 
 export function loadWatchlist(storage = defaultStorage()) {
   if (!storage) return [];
@@ -31,16 +34,17 @@ export function saveWatchlist(list, storage = defaultStorage()) {
   } catch {
     // quota / privacy mode — the in-memory list still works this session
   }
+  changes.tell();
   return list;
 }
 
-/** The baseline snapshot taken at star time, from a normalised report. */
-export function watchSnapshot(claim) {
+/** What to remember about the report a company is watched from. */
+export function watchSnapshot(report) {
   return {
-    company_name: claim.company_name || claim.headline || "Unknown",
-    job_id:       claim.id ?? null,
-    score:        claim.score ?? 0,
-    completed_at: claim.analyzedAt || null,
+    company_name: report.company,
+    job_id:       report.id,
+    score:        report.score,
+    completed_at: report.ranAt || null,
     watched_at:   new Date().toISOString(),
   };
 }
@@ -58,17 +62,21 @@ export function toggleWatch(list, snap) {
 }
 
 /**
- * Change since the baseline, against merged /api/history rows (newest
- * first, per the endpoint's contract).
- *   no_new  — no row for the company, or the newest row IS the baseline job
- *   same    — a new run landed on the same score (delta 0)
- *   changed — delta = latest.score − baseline.score (▲ worse, ▼ better)
+ * What changed since the report a company was watched from. `rows` are newest
+ * first.
+ *   no_new   there is no newer report
+ *   same     a newer report has the same score
+ *   changed  delta is the newer score minus the old one; above 0 is worse
+ *   unknown  a newer report exists, but one of the two has no score
  */
 export function watchDelta(entry, rows) {
   const latest = (rows || []).find(r => sameCompany(r.company_name, entry.company_name)) || null;
   if (!latest || latest.job_id === entry.job_id) {
     return { status: "no_new", delta: 0, latest };
   }
-  const delta = (latest.score ?? 0) - (entry.score ?? 0);
+  if (typeof latest.score !== "number" || typeof entry.score !== "number") {
+    return { status: "unknown", delta: null, latest };
+  }
+  const delta = latest.score - entry.score;
   return { status: delta === 0 ? "same" : "changed", delta, latest };
 }
