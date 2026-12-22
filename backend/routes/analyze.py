@@ -1,17 +1,25 @@
 import uuid
 import httpx
 import os
-from fastapi import APIRouter
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Request
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, model_validator
 from db.supabase import (
     get_job, create_job, get_history,
     get_cached_company, get_job_with_local_fallback,
-    coerce_evidence_objects,
+    coerce_evidence_objects, SAMPLE_FIELDS,
 )
+from limits import CheckLimit, number_from_env
 from pdf.generator import generate_pdf
 
 router = APIRouter()
+
+# Both are off unless they are set. A server that is open to everybody needs
+# them, because every check uses up free requests at other services.
+_check_limit = CheckLimit(
+    per_visitor_and_hour=number_from_env("CHECKS_PER_VISITOR_PER_HOUR"),
+    per_day=number_from_env("CHECKS_PER_DAY"),
+)
 
 
 class AnalyzeRequest(BaseModel):
@@ -83,13 +91,7 @@ def _normalise_job(job: dict) -> dict:
         "confidence": job.get("confidence"),
         "summary":    job.get("summary", ""),
         "dimension_scores": dim,
-        "dimensionScores": {
-            "specificity":               dim.get("specificity", 0),
-            "data_consistency":          dim.get("data_consistency", 0),
-            "third_party_certification": dim.get("third_party_certification", 0),
-            "negative_news":             dim.get("negative_news", 0),
-            "greenwashing_language":     dim.get("greenwashing_language", 0),
-        },
+        "dimensionScores":  dim,   # a missing part stays missing, never 0
         "flags":    normalised_flags,
         "evidence": evidence,
         "sources":  [e["url"] for e in evidence if isinstance(e, dict) and e.get("url")],
@@ -98,6 +100,8 @@ def _normalise_job(job: dict) -> dict:
         "model_used":     job.get("model_used"),
         "model_layer":    job.get("model_layer"),
         "rubric_version": job.get("rubric_version"),
+        # Only sample reports have these
+        **{key: job[key] for key in SAMPLE_FIELDS if key in job},
     }
 
 
@@ -177,6 +181,7 @@ def merge_history(db_rows: list[dict], relay_rows: list[dict]) -> list[dict]:
             "score":        row.get("score"),
             "risk_level":   row.get("risk_level"),
             "completed_at": row.get("completed_at"),
+            "provisional":  bool(row.get("provisional")),
             "source":       source,
         }
 
@@ -195,10 +200,17 @@ def merge_history(db_rows: list[dict], relay_rows: list[dict]) -> list[dict]:
     return rows[:_HISTORY_LIMIT]
 
 
+def _visitor(request: Request) -> str:
+    """The address a request came from. A host in front of the server passes it on in
+    a header. That can be faked, but then the limit for the whole day still holds."""
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return forwarded or (request.client.host if request.client else "")
+
+
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
 @router.post("/analyze")
-async def analyze(req: AnalyzeRequest):
+async def analyze(req: AnalyzeRequest, request: Request):
     company = (req.company_name or "").strip()
     if not company:
         return {"error": "Company name cannot be empty"}
@@ -222,6 +234,10 @@ async def analyze(req: AnalyzeRequest):
         job = get_job(job_id)
         if job:
             return _with_cache_event(_normalise_job(job), company)
+
+    # Only a new check counts, not a report that is there already
+    if not _check_limit.allows(_visitor(request)):
+        return JSONResponse({"error": "limit_reached"}, status_code=429)
 
     # No cache hit — create new job and trigger analysis service
     job_id = str(uuid.uuid4())[:8]
@@ -294,6 +310,9 @@ def download_pdf(job_id: str):
 
 @router.get("/history")
 def history():
+    # On a server that is open to everybody, nobody sees what others checked.
+    if os.environ.get("LIST_REPORTS", "true").lower() == "false":
+        return {"results": []}
     # Same composition pattern as GET /report/{job_id}: the DB read plus the
     # NFR-09 relay, composed at the route — db/supabase.py stays a pure
     # Supabase layer, relay access stays where _relay_lookup already lives.

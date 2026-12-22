@@ -59,9 +59,9 @@ def test_analyzer_fails_closed_when_all_real_providers_fail(monkeypatch):
     import analyzer
 
     monkeypatch.setenv("USE_MOCK", "false")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.setattr(analyzer, "_try_gemini_chain", lambda *a, **kw: None)
-    monkeypatch.setattr(analyzer, "_try_groq_chain", lambda *a, **kw: None)
+    for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.setenv(key, "test")
+    monkeypatch.setattr(analyzer, "_try_provider", lambda *a, **kw: None)
 
     events = []
     result = analyzer.analyze(
@@ -75,6 +75,58 @@ def test_analyzer_fails_closed_when_all_real_providers_fail(monkeypatch):
     assert result is None
     assert any(name == "all_models_failed" for _, name, _ in events)
     assert not any(name == "model_used" for _, name, _ in events)
+
+
+def _answer_without_critical_news():
+    from analyzer import MOCK_RESULT
+    parts = dict(MOCK_RESULT["dimension_scores"])
+    del parts["negative_news"]
+    return {**MOCK_RESULT, "dimension_scores": parts}
+
+
+def test_model_that_leaves_out_a_part_gives_way_to_the_next(monkeypatch):
+    """The trace says which model failed and which part was missing."""
+    import analyzer
+
+    answers = iter([_answer_without_critical_news(), analyzer.MOCK_RESULT])
+    monkeypatch.setenv("USE_MOCK", "false")
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(analyzer, "analyze_with_gemini", lambda *a: next(answers))
+
+    events = []
+    result = analyzer.analyze(
+        "Acme", "content", [], "No data",
+        emit=lambda type_, name, **data: events.append((name, data)),
+    )
+
+    assert result["model_used"] == analyzer.GEMINI_MODELS[1]
+    assert result["score"] == sum(analyzer.MOCK_RESULT["dimension_scores"].values())
+    failed = [data for name, data in events if name == "layer_failed"]
+    assert [f["model"] for f in failed] == [analyzer.GEMINI_MODELS[0]]
+    assert "negative_news" in failed[0]["message"]
+
+
+def test_no_verdict_when_every_model_leaves_out_a_part(monkeypatch):
+    """Same rule for all three providers: no part is ever filled in with 0."""
+    import analyzer
+
+    monkeypatch.setenv("USE_MOCK", "false")
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    for provider in ("gemini", "groq", "claude"):
+        monkeypatch.setattr(analyzer, f"analyze_with_{provider}",
+                            lambda *a: _answer_without_critical_news())
+
+    failed = []
+    result = analyzer.analyze(
+        "Acme", "content", [], "No data",
+        emit=lambda type_, name, **data: name == "layer_failed" and failed.append(data),
+    )
+
+    assert result is None
+    assert [f["layer"] for f in failed] == [2, 3, 4, 5, 6, 7]
+    assert all("negative_news" in f["message"] for f in failed)
 
 
 def test_analyzer_result_has_required_fields():

@@ -8,11 +8,11 @@
   "golden_dir": "evals/golden",
 
   "dimensions": [
-    { "key": "specificity",               "label": "Claim Specificity" },
-    { "key": "data_consistency",          "label": "Data Consistency" },
-    { "key": "third_party_certification", "label": "Third-Party Verification" },
-    { "key": "negative_news",             "label": "Negative News" },
-    { "key": "greenwashing_language",     "label": "Greenwashing Language" }
+    { "key": "specificity",               "label": "Vague claims" },
+    { "key": "data_consistency",          "label": "Conflicting data" },
+    { "key": "third_party_certification", "label": "No outside check" },
+    { "key": "negative_news",             "label": "Critical news" },
+    { "key": "greenwashing_language",     "label": "Loaded wording" }
   ],
   "dimension_max": 20,
 
@@ -28,6 +28,11 @@
     { "max": 30,  "label": "Low Risk" },
     { "max": 60,  "label": "Medium Risk" },
     { "max": 100, "label": "High Risk" }
+  ],
+  "part_bands": [
+    { "max": 6,  "label": "low" },
+    { "max": 12, "label": "medium" },
+    { "max": 20, "label": "high" }
   ],
 
   "weights": {

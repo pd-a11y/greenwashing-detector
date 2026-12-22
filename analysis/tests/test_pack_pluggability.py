@@ -19,7 +19,9 @@ What is pinned here:
     lexicon (same runner semantics, injected config — no env games);
   * the whole import chain BOOTS on the toy pack: a subprocess with
     DOMAIN_PACK=privacy imports the analyzer and reports the toy rubric
-    and toy dimensions. Fail-loud and rebinding, proven end to end.
+    and toy dimensions. Fail-loud and rebinding, proven end to end;
+  * an answer is processed by the same rules: the total is the sum of the
+    toy parts, and a source keeps everything but its weight as collected.
 
 Demo command (full toy eval run through the unmodified runner):
     DOMAIN_PACK=privacy USE_MOCK=true pytest analysis/evals/ -q
@@ -91,3 +93,37 @@ def test_engine_boots_on_the_toy_pack():
     assert "0.1-toy" in out.stdout
     assert "third_party_sharing" in out.stdout
     assert "specificity" not in out.stdout, "greenwash dims must NOT leak in"
+
+
+TOY_ANSWER = """
+import analyzer, json
+parts = analyzer.MOCK_RESULT["dimension_scores"]
+collected = [{"id": i, "kind": "News", "title": "Article " + i, "org": "", "date": "",
+              "url": "https://x/" + i, "quote": ""} for i in ("E-01", "E-02")]
+# The toy prompt asks for {id, relevance} only
+answer = {"score": 1, "dimension_scores": parts, "evidence": [
+    {"id": "E-01", "relevance": 0.7}, {"id": "E-99", "relevance": 0.9}]}
+out = analyzer._process_result(answer, collected)
+try:
+    analyzer._process_result({**answer, "dimension_scores": {**parts, "user_rights": None}}, [])
+except ValueError as e:
+    out["refused"] = str(e)
+print(json.dumps(out))
+"""
+
+
+def test_toy_pack_answers_follow_the_same_rules():
+    run = subprocess.run(
+        [sys.executable, "-c", TOY_ANSWER],
+        capture_output=True, text=True, timeout=60,
+        cwd=ANALYSIS_DIR,
+        env={**os.environ, "DOMAIN_PACK": "privacy", "USE_MOCK": "true"},
+    )
+    assert run.returncode == 0, run.stderr[-500:]
+    out = json.loads(run.stdout)
+    parts = {d["key"] for d in load_pack("privacy")["dimensions"]}
+    assert set(out["dimension_scores"]) == set(out["dimensionScores"]) == parts
+    assert out["score"] == sum(out["dimension_scores"].values()) == 58
+    assert out["refused"].endswith("for: user_rights")
+    assert {ev["id"]: (ev["title"], ev["relevance"]) for ev in out["evidence"]} == {
+        "E-01": ("Article E-01", 0.7), "E-02": ("Article E-02", 0.6)}

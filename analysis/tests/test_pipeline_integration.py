@@ -5,7 +5,8 @@ Pipeline integration tests — run the real process() end to end with:
   · monkeypatched scrape()/enrich() (no network, no Playwright launch)
 
 What this pins down:
-  1. save_result writes the fields B's get_job reads (the table contract, wiki 06)
+  1. save_result writes the fields the web service's get_job reads (the table
+     contract, wiki 06)
   2. every flag row carries a severity
   3. the in-memory relay holds a completed, job-shaped record (NFR-09)
   4. the snippet middle state marks fail_reason but still completes
@@ -82,7 +83,8 @@ def test_pipeline_completes_and_writes_table_contract(fake_db, monkeypatch):
     updates = fake_db.rows("analysis_jobs", "update")
     final = updates[-1][1]
     assert final["status"] == "completed"
-    # Exactly the columns B's get_job/_normalise_job consume (wiki 06 contract):
+    # Exactly the columns the web service's get_job/_normalise_job consume
+    # (wiki 06 contract):
     for col in ("score", "risk_level", "confidence", "summary", "sources",
                 "dimension_scores", "model_used", "model_layer",
                 "rubric_version", "completed_at"):
@@ -120,20 +122,16 @@ def test_save_result_reports_relay_only_when_db_write_fails(monkeypatch):
     assert _relay_get("it-relay")["status"] == "completed"
 
 
-def test_db_client_uses_bounded_postgrest_timeout(monkeypatch):
-    captured = {}
-
-    def fake_create_client(url, key, options):
-        captured.update(url=url, key=key, options=options)
-        return "client"
-
+def test_the_database_client_has_a_time_limit_and_is_made_once(monkeypatch):
+    made = []
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_ANON_KEY", "test-key")
     monkeypatch.setattr(analysis_main, "_DB_TIMEOUT_SECONDS", 0.75)
-    monkeypatch.setattr(analysis_main, "create_client", fake_create_client)
+    monkeypatch.setattr("supabase.create_client", lambda url, key, options: made.append(options) or "client")
+    analysis_main._connect.cache_clear()
 
-    assert analysis_main.get_db() == "client"
-    assert captured["options"].postgrest_client_timeout == 0.75
+    assert [analysis_main.get_db(), analysis_main.get_db()] == ["client", "client"]
+    assert [options.postgrest_client_timeout for options in made] == [0.75]
 
 
 # ── 4: snippet middle state — degraded but completed ──────────────────────────
@@ -164,7 +162,8 @@ def test_snippet_fallback_marks_degraded_then_completes(fake_db, monkeypatch):
 
 # ── 5: hard failures keep their reasons ────────────────────────────────────────
 
-@pytest.mark.parametrize("reason", ["scraping_not_found", "scraping_blocked"])
+@pytest.mark.parametrize("reason", ["search_failed", "scraping_not_found",
+                                    "scraping_blocked", "scraping_failed"])
 def test_hard_scrape_failure_saves_reason(fake_db, monkeypatch, reason):
     async def fake_scrape(name):
         return (None, reason)
@@ -189,6 +188,23 @@ def test_analyzer_none_saves_analysis_failed(fake_db, monkeypatch):
 
     final = fake_db.rows("analysis_jobs", "update")[-1][1]
     assert final == {"status": "failed", "fail_reason": "analysis_failed"}
+
+
+def test_the_text_of_an_unexpected_error_stays_on_the_server(fake_db, monkeypatch):
+    async def fake_enrich(name):
+        return ([], "cdp stub")
+
+    def crash(**_kwargs):
+        raise ValueError("https://api.example.com/?key=SECRET")
+    monkeypatch.setattr(analysis_main, "enrich", fake_enrich)
+    monkeypatch.setattr(analysis_main, "analyze", crash)
+
+    _run(RunRequest(job_id="it-crash", company_name="Acme",
+                    manual_content="Net-zero by 2045: Scope 1 emissions down 40% on renewable power. x" * 200))
+
+    assert _relay_get("it-crash")["fail_reason"] == "unexpected_error (ValueError)"
+    assert "SECRET" not in str(_relay_get("it-crash"))
+    assert "SECRET" not in str(fake_db.rows("analysis_jobs", "update"))
 
 
 # ── relay endpoint shape ────────────────────────────────────────────────────────
