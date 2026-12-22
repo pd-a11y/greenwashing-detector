@@ -10,6 +10,7 @@ import asyncio
 import ipaddress
 import os
 import socket
+import zlib
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
@@ -38,9 +39,10 @@ SNIPPET_MIN_CHARS = 200
 # scraping_not_found — it never replaces them.
 SNIPPET_FALLBACK = "scraping_snippet_fallback"
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; GreenCheck/1.0)", "Accept": "text/html"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; GreenCheck/1.0)", "Accept": "text/html", "Accept-Encoding": "gzip"}
 PAGES_TO_TRY = 3
-PAGE_MAX_BYTES = 3_000_000
+PAGE_WITHIN = 20              # seconds, from the first request to the last byte
+PAGE_MAX_BYTES = 3_000_000    # after unpacking
 PAGE_MIN_CHARS = 500          # with less text than this, a browser may find more
 TEXT_MAX_CHARS = 8000
 
@@ -147,10 +149,29 @@ async def _public_only(request: httpx.Request):
         raise httpx.RequestError("not a public address", request=request)
 
 
+async def _unpacked(response: httpx.Response) -> bytearray:
+    """
+    The first PAGE_MAX_BYTES of an answer. A few hundred bytes can unpack to more
+    than a small server has memory, so it never unpacks more than it keeps.
+    """
+    packing = response.headers.get("content-encoding", "identity").lower()
+    if packing not in ("gzip", "identity"):
+        raise ValueError(f"packed with {packing}, which we didn't ask for")
+    gzip = zlib.decompressobj(zlib.MAX_WBITS | 16) if packing == "gzip" else None
+    page = bytearray()
+    async for part in response.aiter_raw():
+        room = PAGE_MAX_BYTES - len(page)
+        page += gzip.decompress(part, room) if gzip else part[:room]
+        if len(page) == PAGE_MAX_BYTES:
+            break
+    return page
+
+
 async def _read_page(url: str) -> str | None:
     """The page's text, which may be empty. None when it didn't answer, refused or is no page."""
     try:
         async with (
+            asyncio.timeout(PAGE_WITHIN),
             httpx.AsyncClient(headers=HEADERS, timeout=10, follow_redirects=True,
                               event_hooks={"request": [_public_only]}) as client,
             client.stream("GET", url) as response,
@@ -159,11 +180,7 @@ async def _read_page(url: str) -> str | None:
             if response.status_code >= 400 or "html" not in response.headers.get("content-type", ""):
                 print(f"Scraper: {url} answered {response.status_code}")
                 return None
-            page = bytearray()
-            async for part in response.aiter_bytes():
-                page += part
-                if len(page) > PAGE_MAX_BYTES:
-                    break
+            page = await _unpacked(response)
             reader = _PageText()
             reader.feed(page.decode(response.encoding or "utf-8", errors="replace"))
             return reader.text()

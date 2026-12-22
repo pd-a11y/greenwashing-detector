@@ -6,12 +6,14 @@ still knows a model can only be seen with a real key.
 """
 import json
 import os
+import subprocess
 import sys
 
 import httpx
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ANALYSIS = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, ANALYSIS)
 
 import analyzer  # noqa: E402
 
@@ -100,6 +102,26 @@ def test_a_setting_replaces_the_list_of_models(monkeypatch):
     assert analyzer._models("GEMINI_MODELS", "old") == ["gemini-x", "gemini-y"]
     monkeypatch.setenv("GEMINI_MODELS", "")
     assert analyzer._models("GEMINI_MODELS", "old") == ["old"]
+
+
+def test_the_service_reads_env_before_it_chooses_the_models():
+    script = (
+        "import dotenv, os, sys\n"
+        "dotenv.load_dotenv = lambda: os.environ.update(GROQ_MODELS='from-the-file')\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "import main, analyzer\n"
+        "print(analyzer.GROQ_MODELS)"
+    )
+    run = subprocess.run([sys.executable, "-c", script, ANALYSIS], capture_output=True, text=True, check=True)
+    assert run.stdout.strip() == "['from-the-file']"
+
+
+def test_claude_has_tokens_left_after_thinking(provider):
+    calls, _ = provider
+    analyzer.analyze_with_claude("Example Energy", "Net zero.", [], "No data")
+    body = calls[0]["body"]
+    assert body["output_config"] == {"effort": "low"}
+    assert body["max_tokens"] > 2 * analyzer.ANSWER_TOKENS
 
 
 # ── A small plan, such as Groq's free one ────────────────────────────────────

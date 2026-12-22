@@ -1,9 +1,12 @@
+import ipaddress
+import threading
 import uuid
 import httpx
 import os
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
+from starlette.background import BackgroundTask
 from db.supabase import (
     get_job, create_job, get_history,
     get_cached_company, get_job_with_local_fallback,
@@ -22,9 +25,14 @@ _check_limit = CheckLimit(
 )
 
 
+# The site allows 120 characters. The name goes to the model as it is, and a
+# paid one charges for its length.
+_NAME_MAX_CHARS = 200
+
+
 class AnalyzeRequest(BaseModel):
-    company_name:   str | None = None
-    query:          str | None = None     # frontend field alias
+    company_name:   str | None = Field(None, max_length=_NAME_MAX_CHARS)
+    query:          str | None = Field(None, max_length=_NAME_MAX_CHARS)   # frontend field alias
     claimId:        str | None = None     # frontend field (ignored)
     manual_content: str | None = None
 
@@ -124,6 +132,10 @@ def _with_cache_event(nj: dict, company: str) -> dict:
 # it at GET /result/{job_id}. Falling back to that relay is what makes
 # "write failure → result still reaches the user via polling" actually true.
 
+class _OutOfReach(Exception):
+    """The analysis service didn't answer, so nobody knows whether it has the report."""
+
+
 def _relay_lookup(job_id: str) -> dict | None:
     analysis_url = os.environ.get("ANALYSIS_SERVICE_URL", "http://localhost:8001")
     try:
@@ -132,12 +144,30 @@ def _relay_lookup(job_id: str) -> dict | None:
         record = res.json()
     except Exception as e:
         print(f"relay lookup failed for {job_id}: {e}")
-        return None
+        raise _OutOfReach from e
     if not isinstance(record, dict) or record.get("status") in (None, "unknown"):
         return None
     print(f"relay hit for {job_id} — status={record.get('status')} "
           f"(served from analysis-service memory, NFR-09)")
     return record
+
+
+def _find_job(job_id: str) -> dict | None:
+    """
+    Active jobs always have a relay projection, regardless of whether the DB
+    write succeeded. Read it first so a slow/unavailable Supabase cannot
+    consume the polling thread pool and hide a result that is already ready.
+    Once the analysis service has restarted and forgotten the FIFO entry,
+    durable/legacy reports naturally fall through to Supabase.
+    """
+    try:
+        return _relay_lookup(job_id) or get_job(job_id)
+    except _OutOfReach:
+        job = get_job(job_id)
+        if not job:
+            # "Not found" would be a guess. The site asks again after a 503.
+            raise HTTPException(503, "The analysis service did not answer") from None
+        return job
 
 
 def _fetch_relay_history() -> list[dict]:
@@ -201,17 +231,27 @@ def merge_history(db_rows: list[dict], relay_rows: list[dict]) -> list[dict]:
 
 
 def _visitor(request: Request) -> str:
-    """The address a request came from. A host in front of the server passes it on in
-    a header. That can be faked, but then the limit for the whole day still holds."""
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    return forwarded or (request.client.host if request.client else "")
+    """
+    The address a request came from, which the host in front of the server passes on.
+    Cloudflare stands in front of every server on Render and always writes the first
+    of the two headers itself. The other one may start with what the visitor made up.
+    """
+    headers = request.headers
+    passed_on = headers.get("cf-connecting-ip") or headers.get("x-forwarded-for", "").split(",")[0]
+    address = passed_on.strip() or (request.client.host if request.client else "")
+    try:
+        ipv6 = ipaddress.IPv6Address(address)
+    except ValueError:
+        return address
+    # One connection has a whole block of these to choose from
+    return str(ipv6.ipv4_mapped or ipaddress.IPv6Network((int(ipv6), 64), strict=False))
 
 
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
 @router.post("/analyze")
 async def analyze(req: AnalyzeRequest, request: Request):
-    company = (req.company_name or "").strip()
+    company = " ".join((req.company_name or "").split())
     if not company:
         return {"error": "Company name cannot be empty"}
 
@@ -277,15 +317,14 @@ def get_report(job_id: str):
             return _normalise_job(job)
         return {"error": "Job not found"}
 
-    # Active jobs always have a relay projection, regardless of whether the
-    # DB write succeeded. Read it first so a slow/unavailable Supabase cannot
-    # consume the polling thread pool and hide a result that is already ready.
-    # Once the analysis service has restarted and forgotten the FIFO entry,
-    # durable/legacy reports naturally fall through to Supabase.
-    job = _relay_lookup(job_id) or get_job(job_id)
+    job = _find_job(job_id)
     if not job:
         return {"error": "Job not found"}
     return _normalise_job(job)
+
+
+# Drawing a PDF takes a good part of a small server, so there is only one at a time
+_drawing = threading.Lock()
 
 
 @router.get("/report/{job_id}/pdf")
@@ -294,17 +333,23 @@ def download_pdf(job_id: str):
         company = job_id[6:]
         job = get_job_with_local_fallback(job_id, company)
     else:
-        job = _relay_lookup(job_id) or get_job(job_id)
+        job = _find_job(job_id)
 
     if not job or job.get("status") != "completed":
         return {"error": "Report not ready"}
 
-    path = generate_pdf(job)
+    if not _drawing.acquire(blocking=False):
+        return JSONResponse({"error": "busy"}, status_code=503, headers={"Retry-After": "30"})
+    try:
+        path = generate_pdf(job)
+    finally:
+        _drawing.release()
     company_name = job.get("company_name", "report")
     return FileResponse(
         path,
         media_type="application/pdf",
         filename=f"{company_name}_greenwashing_report.pdf",
+        background=BackgroundTask(os.remove, path),
     )
 
 
