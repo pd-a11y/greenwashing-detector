@@ -1,0 +1,121 @@
+/* Compare: the two lists, the two big fields, the parts as mirrored bars, and
+   the findings of both. Wherever the page is wide, left and right share the
+   same two columns with 56 px between them. */
+
+/* ---------- which two ---------- */
+/* A list is as wide as its longest line, so the columns must not grow with it. */
+.vs-picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 32px; }
+.vs-picks select {
+  appearance: none; padding-inline: 12px 34px; font-size: 1rem; text-overflow: ellipsis;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") right 12px center / 14px 8px no-repeat;
+}
+
+/* ---------- the two big fields ---------- */
+.vs-fields { display: grid; gap: 6px; margin-top: 48px; }
+.vs-field {
+  display: grid; grid-template: "name score" auto "risk score" auto / minmax(0, 1fr) auto; align-items: center; column-gap: 20px;
+  min-height: 132px; padding: 20px var(--gutter); border-block: 1px solid transparent;
+  background: var(--c); text-decoration: none;
+}
+.vs-field.open { border-color: var(--black); }
+.vs-field.open + .vs-field.open { margin-top: -7px; }        /* one line between two white fields */
+.vs-name { grid-area: name; align-self: end; text-wrap: balance; font-size: clamp(1.25rem, 5.6cqi, 1.5rem); line-height: 1.2; font-weight: 750; letter-spacing: -0.015em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a.vs-field:hover .vs-name { text-decoration-thickness: 3px; }
+.vs-field:focus-visible { outline-offset: -8px; }
+.vs-score { grid-area: score; margin-right: 0.04em; font-size: min(104px, 27cqi); line-height: 0.76; font-weight: 850; letter-spacing: -0.055em; }
+.vs-score.outline { color: var(--white); -webkit-text-stroke: 3px var(--black); paint-order: stroke fill; }
+.vs-risk, .vs-none { grid-area: risk; align-self: start; margin-top: 4px; font-size: var(--t-list); line-height: 1.35; }
+.vs-field .state { grid-column: 1 / -1; align-self: start; }
+.vs-field .quiet-btn { font-weight: 600; }
+@media (max-width: 699.98px) {
+  .vs-picks { gap: 12px; margin-top: 20px; }
+  .vs-fields { gap: 3px; margin-top: 28px; }
+  .vs-field { min-height: 82px; padding-block: 14px; }
+  .vs-field.open + .vs-field.open { margin-top: -4px; }
+  .vs-name { font-size: 1.0625rem; }
+  .vs-score { font-size: clamp(54px, 17vw, 104px); }
+  .vs-risk, .vs-none { margin-top: 2px; }
+}
+
+/* ---------- the five parts ---------- */
+.vs-parts { margin-top: var(--gap); }
+.vs-parts ul { margin-top: 28px; }
+.vs-caution { margin-top: 20px; max-width: 46em; }
+.vs-heads { display: none; }
+.vs-part { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; row-gap: 14px; padding-block: 18px 22px; border-top: var(--line); }
+.vs-part h3 { font-size: var(--t-h3); line-height: 1.3; font-weight: 750; letter-spacing: -0.01em; }
+.vs-gap { grid-area: 1 / 2; font-size: var(--t-h3); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.vs-side { grid-column: 1 / -1; }
+.vs-points { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; line-height: 1.35; }
+.vs-mark { flex: none; }
+.vs-mark b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.vs-track { height: 28px; margin-top: 5px; background: var(--empty); }
+.vs-track div { height: 100%; background: var(--c); }
+@media (max-width: 699.98px) {
+  .vs-parts ul { margin-top: 18px; }
+  .vs-part { row-gap: 6px; padding-block: 12px 14px; }
+  .vs-mark b { font-size: var(--t-list); }
+  .vs-track { height: 18px; margin-top: 3px; }
+}
+
+/* ---------- the findings of both ---------- */
+/* A list is a container of its own, so a finding in half a page is laid out as
+   on a phone: the record under the claim. */
+.vs-findings { margin-top: var(--gap); }
+.vs-findings .pairs { container: page / inline-size; }
+.vs-findings .say { margin-top: 20px; }
+.vs-findings h2:not(:first-child) { margin-top: var(--gap); }
+.vs-note { margin-top: 16px; font-weight: 700; }
+
+/* ---------- compared before ---------- */
+/* The whole line opens the comparison. */
+.vs-before .lines li { padding-block: 0; }
+.vs-before a { display: block; padding-block: 16px; font-weight: 600; }
+@media (max-width: 699.98px) {
+  .vs-findings .say { margin-top: 12px; }
+  .vs-before a { padding-block: 13px; }
+}
+@container page (min-width: 860px) {
+  .vs-before li:first-child a { padding-top: 0; }        /* level with the heading */
+}
+
+@container page (min-width: 760px) {
+  .vs-say { text-wrap: balance; }
+  .vs-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; margin-top: 40px; }
+
+  .vs-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 56px; }
+  .vs-field { display: flex; flex-direction: column; align-items: flex-start; padding-block: 32px 40px; }
+  .vs-field:first-child { padding-left: max(var(--gutter), (100cqi - 1120px) / 2); }
+  .vs-field:last-child { padding-left: 24px; padding-right: max(var(--gutter), (100cqi - 1120px) / 2); }
+  .vs-field.open + .vs-field.open { margin-top: 0; }
+  .vs-name { align-self: auto; font-size: 2.125rem; line-height: 1.1; }
+  .vs-score { margin: auto 0 0 -0.02em; padding-top: 56px; font-size: clamp(128px, 20cqi, 220px); line-height: 0.72; }
+  .vs-risk { margin-top: 28px; font-size: 1.625rem; line-height: 1.2; }
+  .vs-none { margin-top: 28px; font-size: 1.625rem; }
+
+  .vs-heads { display: grid; grid-template-columns: 1fr 13.5rem 1fr; align-items: end; margin-top: 32px; font-weight: 700; }
+  .vs-heads p:first-child { text-align: right; }
+  .vs-heads p:last-child { grid-column: 3; }
+  .vs-parts ul { display: grid; gap: 12px; margin-top: 10px; }
+  .vs-part {
+    grid-template: "left name right" 1fr "left gap right" 1fr / 1fr 13.5rem 1fr; gap: 0;
+    padding-block: 0; border: 0; text-align: center;
+  }
+  .vs-part h3 { grid-area: name; align-self: end; font-size: var(--t-list); }
+  .vs-gap { grid-area: gap; font-size: var(--t-list); }
+  .vs-side { display: grid; grid-area: right; text-align: left; }
+  .vs-part h3 + .vs-side { grid-area: left; text-align: right; }
+  .vs-side > * { grid-area: 1 / 1; }
+  .vs-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vs-points { z-index: 1; display: block; align-self: center; padding-inline: 14px; }
+  .vs-mark b { display: block; font-size: 1.75rem; line-height: 1.1; }
+  .vs-level { font-size: var(--t-small); }
+  .vs-track { height: 68px; margin-top: 0; }
+  .vs-part h3 + .vs-side .vs-track div { margin-left: auto; }
+
+  .vs-findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; column-gap: 56px; align-items: start; }
+  .vs-findings h2:not(:first-child) { margin-top: 0; }
+}
+@container page (min-width: 1000px) {
+  .vs-picks select { padding-inline: 16px 44px; background-position: right 16px center; font-size: 1.25rem; }
+}

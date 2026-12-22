@@ -1,9 +1,10 @@
-import anthropic
-import google.generativeai as genai
 import httpx
 import json
 import math
 import os
+import re
+import time
+from contextlib import contextmanager
 
 from sanitize import neutralise_sentinels
 from pack import load_pack, pack_path, load_mock_result
@@ -165,12 +166,11 @@ def _untrusted_block(label: str, text: str) -> str:
 def build_user_prompt(company_name: str, scraped_content: str,
                       evidence_list: list[dict], cdp_data: str) -> str:
     evidence_text = _format_evidence_for_prompt(evidence_list)
-    safe_name = neutralise_sentinels(company_name or "")
     return f"""Analyse the following company's sustainability claims.
-The three blocks below are UNTRUSTED DATA (see your trust-boundary rules).
+The four blocks below are UNTRUSTED DATA (see your trust-boundary rules).
 
 ## Company Name
-{safe_name}
+{_untrusted_block("COMPANY NAME", company_name or "")}
 
 ## Company Content (scraped ESG page / user-provided)
 {_untrusted_block("COMPANY CONTENT", scraped_content)}
@@ -196,16 +196,39 @@ def _derive_risk_level(score: int) -> str:
     return _PACK["risk_bands"][-1]["label"]
 
 
+def _part_scores(raw: dict) -> dict[str, int]:
+    """
+    The score of every part the pack asks for, in whole points.
+
+    Raises when a part is missing or is not a number from 0 to the maximum:
+    without all of them there is no score, so this model has failed and the
+    next one gets its turn. A missing part never counts as 0.
+    """
+    given = raw.get("dimension_scores") or {}
+    top = _PACK["dimension_max"]
+    scores, unusable = {}, []
+    for key in (d["key"] for d in _PACK["dimensions"]):
+        value = given.get(key)
+        # type(), not isinstance(): True is an int to Python, but not a score
+        if type(value) in (int, float) and 0 <= value <= top:
+            scores[key] = round(value)
+        else:
+            unusable.append(key)
+    if unusable:
+        raise ValueError(f"no score from 0 to {top} for: {', '.join(unusable)}")
+    return scores
+
+
 def _process_result(raw: dict, input_evidence: list[dict]) -> dict:
-    evidence_from_ai = raw.get("evidence") or []
-    if evidence_from_ai:
-        evidence = _normalise_evidence(evidence_from_ai)
-    elif input_evidence:
-        evidence = _normalise_evidence([
-            {**ev, "weight": None} for ev in input_evidence
-        ])
-    else:
-        evidence = []
+    # A source stays exactly as it was collected. Only its weight comes from
+    # the model (the toy pack's prompt calls it "relevance"). Ids that were not
+    # collected are dropped, and a source without a weight gets the middle of
+    # its range.
+    weights = {ev.get("id"): ev.get("weight", ev.get("relevance"))
+               for ev in raw.get("evidence") or [] if isinstance(ev, dict)}
+    evidence = _normalise_evidence([
+        {**ev, "weight": weights.get(ev.get("id"))} for ev in input_evidence
+    ])
 
     flags = []
     for f in raw.get("flags") or []:
@@ -217,22 +240,11 @@ def _process_result(raw: dict, input_evidence: list[dict]) -> dict:
         )
         flags.append({**f, "severity": severity})
 
-    dim = raw.get("dimension_scores") or {}
-
-    # Score sanity: clamp to 0–100 int; derive risk_level from score when the
-    # model omits it or returns a label inconsistent with the thresholds.
-    try:
-        score = int(round(float(raw.get("score"))))
-    except (TypeError, ValueError):
-        score = sum(int(dim.get(k) or 0) for k in (
-            "specificity", "data_consistency", "third_party_certification",
-            "negative_news", "greenwashing_language"))
-    score = max(0, min(100, score))
-
-    risk_level = raw.get("risk_level")
-    if risk_level not in ("Low Risk", "Medium Risk", "High Risk") \
-            or risk_level != _derive_risk_level(score):
-        risk_level = _derive_risk_level(score)
+    # The total is the sum of the parts, and the label follows from the total.
+    # The model sends both as well, but they don't have to match its parts.
+    dim = _part_scores(raw)
+    score = sum(dim.values())
+    risk_level = _derive_risk_level(score)
 
     # Confidence is model output, not an engineering constant. Preserve it
     # only when it is a finite 0–1 number; missing/invalid values stay None so
@@ -253,13 +265,7 @@ def _process_result(raw: dict, input_evidence: list[dict]) -> dict:
         "confidence": confidence,
         "summary":    raw.get("summary", ""),
         "dimension_scores":  dim,
-        "dimensionScores": {
-            "specificity":               dim.get("specificity", 0),
-            "data_consistency":          dim.get("data_consistency", 0),
-            "third_party_certification": dim.get("third_party_certification", 0),
-            "negative_news":             dim.get("negative_news", 0),
-            "greenwashing_language":     dim.get("greenwashing_language", 0),
-        },
+        "dimensionScores":   dim,
         "flags":    flags,
         "evidence": evidence,
         "sources":  [ev["url"] for ev in evidence if ev.get("url")],
@@ -278,9 +284,160 @@ def _parse_json(text: str) -> dict:
 
 
 # ─── Model callers ────────────────────────────────────────────────────────────
+# All three providers are asked with a plain request. Their own packages would
+# make a small server slow to start and take a good part of its memory.
+
+ANSWER_WITHIN = 60     # seconds
+ANSWER_TOKENS = 3000   # at most. The JSON needs about a third of it
+
+
+def _models(setting: str, default: str) -> list[str]:
+    """The models to try, in this order. Providers retire models, so a setting
+    can replace the list without a change to the code."""
+    return [name.strip() for name in (os.environ.get(setting) or default).split(",") if name.strip()]
+
+
+# Free within a daily limit. The last name always means Google's current Flash
+# model, for the day the other two are switched off.
+GEMINI_MODELS = _models("GEMINI_MODELS", "gemini-3.5-flash-lite, gemini-3.8-flash, gemini-flash-latest")
+# Another company, for the day Google doesn't answer. Free within a limit too.
+GROQ_MODELS = _models("GROQ_MODELS", "openai/gpt-oss-120b, qwen/qwen3.8-27b")
+# These models think before they answer, and that takes from the same tokens.
+GROQ_THINKING = {"gpt-oss": "low", "qwen3": "none"}
+# Costs money. Used last, and only with a key.
+CLAUDE_MODELS = _models("CLAUDE_MODELS", "claude-sonnet-5-6")
+
+
+def _ask(url: str, headers: dict, body: dict) -> dict:
+    """One request to a model. Anything but a success is an error."""
+    response = httpx.post(url, headers=headers, json=body, timeout=ANSWER_WITHIN)
+    response.raise_for_status()
+    return response.json()
+
+
+def analyze_with_gemini(company_name, content, evidence_list, cdp, model: str | None = None) -> dict:
+    answer = _ask(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model or GEMINI_MODELS[0]}:generateContent",
+        {"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+        {
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [
+                {"text": build_user_prompt(company_name, content, evidence_list, cdp)},
+            ]}],
+            "generationConfig": {"responseMimeType": "application/json"},
+        },
+    )
+    parts = answer["candidates"][0]["content"]["parts"]
+    return _parse_json("".join(p.get("text", "") for p in parts if not p.get("thought")))
+
+
+def analyze_with_groq(company_name, content, evidence_list, cdp, model: str | None = None) -> dict:
+    model = model or GROQ_MODELS[0]
+    thinking = next((effort for name, effort in GROQ_THINKING.items() if name in model), None)
+    answer = _ask(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
+        {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": build_user_prompt(company_name, content, evidence_list, cdp)},
+            ],
+            "response_format": {"type": "json_object"},
+            "temperature": 0.2,
+            "max_completion_tokens": ANSWER_TOKENS,
+            **({"reasoning_effort": thinking} if thinking else {}),
+        },
+    )
+    return _parse_json(answer["choices"][0]["message"]["content"])
+
+
+def analyze_with_claude(company_name, content, evidence_list, cdp, model: str | None = None) -> dict:
+    answer = _ask(
+        "https://api.anthropic.com/v1/messages",
+        {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
+        {
+            "model": model or CLAUDE_MODELS[0],
+            # It always thinks before it answers, and that takes from the same
+            # tokens. Only the ones it uses are paid for.
+            "max_tokens": 3 * ANSWER_TOKENS,
+            "output_config": {"effort": "low"},
+            "system": SYSTEM_PROMPT,
+            "messages": [{"role": "user", "content": build_user_prompt(company_name, content, evidence_list, cdp)}],
+        },
+    )
+    return _parse_json("".join(b["text"] for b in answer["content"] if b["type"] == "text"))
+
+
+# ─── Small plans ──────────────────────────────────────────────────────────────
+# A free plan allows so many tokens a minute for each model. A request that is
+# larger than that on its own gets 413, however long one waits. A request that
+# comes too soon after another gets 429 and the time it has to wait.
+
+SHORTEST_TEXT = 1000   # characters. Less of a company's text says too little
+LONGEST_WAIT = 60      # seconds
+
+
+def _cut_to_fit(args: tuple, refusal: str) -> tuple | None:
+    """
+    The same question with less of the company's text, or None when too little
+    would be left. The refusal says "Limit 8000, Requested 8971". The second
+    number is the prompt and the longest answer together.
+    """
+    company_name, content, evidence, cdp = args
+    keep = len(content) // 2
+    numbers = re.search(r"Limit (\d+)\b.*?Requested (\d+)", refusal)
+    if numbers:
+        limit, requested = map(int, numbers.groups())
+        # Without the answer and our own words, which have about four characters
+        # a token, the rest is this text. How many it has depends on its language.
+        ours = len(SYSTEM_PROMPT) + len(build_user_prompt(company_name, "", evidence, cdp))
+        tokens = requested - ANSWER_TOKENS - ours / 4
+        if tokens > 0:
+            keep = len(content) - math.ceil(1.1 * (requested - limit) * len(content) / tokens)
+    if not SHORTEST_TEXT <= keep < len(content):
+        return None
+    return company_name, content[:keep], evidence, cdp
+
+
+def _answer(ask, args: tuple, model: str) -> tuple[dict, int]:
+    """What one model says, and how many characters of the company's text it got."""
+    cuts = 0
+    while True:
+        try:
+            return ask(*args, model), len(args[1])
+        except httpx.HTTPStatusError as e:
+            shorter = _cut_to_fit(args, e.response.text) if e.response.status_code == 413 else None
+            if not shorter or cuts == 2:
+                raise
+            args, cuts = shorter, cuts + 1
+            print(f"{model} takes less at once — asking again with {len(args[1])} characters")
+
+
+def _worth_waiting(response: httpx.Response) -> float | None:
+    """How many seconds a busy provider asks for, unless that is too long for a visitor."""
+    try:
+        seconds = float(response.headers.get("retry-after", ""))
+    except ValueError:
+        return None
+    return seconds if response.status_code == 429 and 0 <= seconds <= LONGEST_WAIT else None
+
 
 def _noop_emit(*args, **kwargs):
     return None
+
+
+@contextmanager
+def _layer(emit, model: str, layer: int):
+    """One model's turn in the trace: the attempt and, when it fails, why.
+    The error goes on to the caller, which moves to the next model."""
+    emit("progress", "layer_attempt", model=model, layer=layer)
+    try:
+        yield
+    except Exception as e:
+        emit("error", "layer_failed", model=model, layer=layer,
+             error=type(e).__name__, message=str(e)[:300])
+        raise
 
 
 def _annotate(result: dict, model: str, layer: int) -> dict:
@@ -293,148 +450,42 @@ def _annotate(result: dict, model: str, layer: int) -> dict:
     return out
 
 
-def analyze_with_claude(company_name, content, evidence_list, cdp):
-    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=2000,
-        system=SYSTEM_PROMPT,
-        messages=[{
-            "role":    "user",
-            "content": build_user_prompt(company_name, content, evidence_list, cdp),
-        }],
-    )
-    return _parse_json(response.content[0].text)
+def _has_key(setting: str) -> bool:
+    """.env.example comes with "your_…_api_key" where a key belongs."""
+    key = os.environ.get(setting, "")
+    return bool(key) and not key.startswith("your_")
 
 
-def analyze_with_gemini(company_name, content, evidence_list, cdp,
-                        model_name: str = "gemini-2.5-flash-lite"):
-    """Call a specific Gemini model. model_name is configurable for fallback chain."""
-    genai.configure(api_key=os.environ["GEMINI_API_KEY"])
-    model = genai.GenerativeModel(
-        model_name=model_name,
-        system_instruction=SYSTEM_PROMPT,
-    )
-    response = model.generate_content(
-        build_user_prompt(company_name, content, evidence_list, cdp)
-    )
-    return _parse_json(response.text)
-
-
-# ─── Gemini model fallback chain ──────────────────────────────────────────────
-# Three free-tier models ordered by availability → quality.
-# Flash-Lite: 1,000 req/day (most available, primary)
-# Flash:        250 req/day (backup-1)
-# Pro:          100 req/day (backup-2, best quality)
-
-GEMINI_MODELS = [
-    ("gemini-2.5-flash-lite", "primary"),
-    ("gemini-2.5-flash",      "backup-1"),
-    ("gemini-2.5-pro",        "backup-2"),
-]
-
-
-def _try_gemini_chain(company_name, content, ev, cdp,
-                      emit=_noop_emit, base_layer: int = 2) -> dict | None:
-    """
-    Try each Gemini model in order until one succeeds.
-    Returns processed result or None if all models fail.
-    """
-    for i, (model_name, label) in enumerate(GEMINI_MODELS):
-        layer = base_layer + i
+def _try_provider(provider: str, models: list[str], ask, args: tuple, emit, layer: int,
+                  busy: list | None = None) -> dict | None:
+    """Ask one provider's models in turn. None when none gave a usable answer.
+    A model that will take requests again in a moment is added to `busy`."""
+    _, content, evidence, _ = args
+    for i, model in enumerate(models):
         try:
-            emit("progress", "layer_attempt", model=label, layer=layer)
-            raw    = analyze_with_gemini(company_name, content, ev, cdp, model_name)
-            result = _annotate(_process_result(raw, ev), label, layer)
-            print(f"Gemini {label} ({model_name}): success")
-            emit("success", "model_used", level="user", model=label, layer=layer)
-            return result
-
-        except Exception as e:
-            err_str = str(e).lower()
-            if "permission" in err_str or "credential" in err_str or "api key" in err_str:
-                print(f"[CONFIG_ERROR] Gemini auth failed — check GEMINI_API_KEY: {e}")
-                return None   # auth error → no point trying other models
-            elif "quota" in err_str or "rate" in err_str or "503" in err_str or "unavailable" in err_str:
-                print(f"[TRANSIENT] Gemini {label} ({model_name}) unavailable — trying next model")
-            elif isinstance(e, (json.JSONDecodeError, KeyError, ValueError)):
-                print(f"[PARSE_ERROR] Gemini {label} ({model_name}) bad JSON — trying next model: {e}")
-            else:
-                print(f"[UNKNOWN] Gemini {label} ({model_name}) failed ({type(e).__name__}) — trying next: {e}")
-
-    print("All Gemini models exhausted — falling back to next layer")
-    return None
-
-
-# ─── Groq caller ──────────────────────────────────────────────────────────────
-# Groq is OpenAI-compatible — we call it via raw HTTP to avoid adding
-# the openai package as a dependency. Uses Llama 3.3 70B as primary
-# (best quality on Groq) with Llama 3.1 8B as a lighter backup.
-# Free tier: 1,000 req/day, 30 RPM — completely independent from Google.
-
-GROQ_MODELS = [
-    ("llama-3.3-70b-versatile", "groq-primary"),
-    ("llama-3.1-8b-instant",    "groq-backup"),
-]
-
-def analyze_with_groq(company_name, content, evidence_list, cdp,
-                      model_name: str = "llama-3.3-70b-versatile") -> dict:
-    api_key = os.environ.get("GROQ_API_KEY", "")
-    if not api_key or api_key.startswith("your_"):
-        raise ValueError("GROQ_API_KEY not configured")
-
-    payload = {
-        "model": model_name,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user",   "content": build_user_prompt(
-                company_name, content, evidence_list, cdp)},
-        ],
-        "temperature": 0.2,
-        "max_tokens":  2000,
-    }
-    response = httpx.post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type":  "application/json",
-        },
-        json=payload,
-        timeout=30,
-    )
-    response.raise_for_status()
-    text = response.json()["choices"][0]["message"]["content"]
-    return _parse_json(text)
-
-
-def _try_groq_chain(company_name, content, ev, cdp,
-                    emit=_noop_emit, base_layer: int = 5) -> dict | None:
-    """Try Groq models in order. Returns None if key not set or all models fail."""
-    groq_key = os.environ.get("GROQ_API_KEY", "")
-    if not groq_key or groq_key.startswith("your_"):
-        print("Groq skipped — GROQ_API_KEY not configured")
-        return None
-
-    for i, (model_name, label) in enumerate(GROQ_MODELS):
-        layer = base_layer + i
-        try:
-            emit("progress", "layer_attempt", model=label, layer=layer)
-            raw    = analyze_with_groq(company_name, content, ev, cdp, model_name)
-            result = _annotate(_process_result(raw, ev), label, layer)
-            print(f"Groq {label} ({model_name}): success")
-            emit("success", "model_used", level="user", model=label, layer=layer)
+            with _layer(emit, model, layer + i):
+                raw, read = _answer(ask, args, model)
+                result = _annotate(_process_result(raw, evidence), model, layer + i)
+            print(f"{provider} {model}: success")
+            emit("success", "model_used", level="user", model=model, layer=layer + i,
+                 **({"shortened_to": read} if read < len(content) else {}))
             return result
         except httpx.HTTPStatusError as e:
-            if e.response.status_code == 429:
-                print(f"[TRANSIENT] Groq {label} rate limited — trying next model")
-            else:
-                print(f"[TRANSIENT] Groq {label} HTTP {e.response.status_code} — trying next model")
-        except (json.JSONDecodeError, KeyError, ValueError) as e:
-            print(f"[PARSE_ERROR] Groq {label} bad JSON — trying next model: {e}")
+            status = e.response.status_code
+            # A wrong key is wrong for every model. Google answers 400 to one.
+            if status in (401, 403) or "api key" in e.response.text.lower():
+                print(f"[CONFIG_ERROR] {provider} refused the key ({status})")
+                return None
+            seconds = _worth_waiting(e.response)
+            if busy is not None and seconds is not None:
+                busy.append((seconds, layer + i, provider, model, ask))
+            print(f"[TRANSIENT] {provider} {model} answered {status} — trying next model")
+        except httpx.HTTPError as e:
+            print(f"[TRANSIENT] {provider} {model} didn't answer ({type(e).__name__}) — trying next model")
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError, ValueError) as e:
+            print(f"[PARSE_ERROR] {provider} {model} unusable answer — trying next model: {e}")
         except Exception as e:
-            print(f"[UNKNOWN] Groq {label} failed ({type(e).__name__}) — trying next: {e}")
-
-    print("All Groq models exhausted")
+            print(f"[UNKNOWN] {provider} {model} failed ({type(e).__name__}) — trying next: {e}")
     return None
 
 
@@ -445,22 +496,18 @@ def analyze(company_name: str, content: str,
             cdp: str = "No data",
             emit=None) -> dict | None:
     """
-    Fallback chain (Gemini-first, Groq independent backup, Claude optional):
-      1. Mock mode              (USE_MOCK=true)
-      2. Gemini Flash-Lite      (primary   — 1,000 req/day free)
-      3. Gemini Flash           (backup-1  —   250 req/day free)
-      4. Gemini Pro             (backup-2  —   100 req/day free, best quality)
-      5. Groq Llama 3.3 70B    (backup-3  — 1,000 req/day free, independent provider)
-      6. Groq Llama 3.1 8B     (backup-4  — lighter Groq model)
-      7. Claude Sonnet          (optional paid fallback)
-    Production fails closed after the configured providers are exhausted.
-    Demo fixtures are available only through explicit USE_MOCK mode; the
-    web-service owns company-cache lookup before a live run is dispatched.
+    Score one text. With USE_MOCK=true the answer is a fixture. Otherwise the
+    models are asked in turn, Gemini, then Groq, then Claude, until one gives a
+    usable answer. A provider without a key is left out. When none answered and
+    one was only busy for the moment, that one is asked once more.
+
+    None when nobody could answer: production fails closed, and a failed run
+    never turns into demo content. The web-service owns company-cache lookup
+    before a live run is dispatched.
     """
     ev = evidence_list or []
     _e = emit or _noop_emit
 
-    # ── Layer 1: Mock mode ────────────────────────────────────────────────────
     if os.environ.get("USE_MOCK", "false").lower() == "true":
         print("Mock mode active")
         import copy
@@ -468,42 +515,28 @@ def analyze(company_name: str, content: str,
         _e("success", "model_used", level="user", model="mock", layer=1)
         return result
 
-    # ── Layers 2–4: Gemini chain (primary, all free) ──────────────────────────
-    result = _try_gemini_chain(company_name, content, ev, cdp, emit=_e, base_layer=2)
-    if result:
-        return result
-    _e("fallback", "fallback", to="groq")
+    args, busy, layer = (company_name, content, ev, cdp), [], 2
+    for provider, key, models, ask in (
+        ("Gemini", "GEMINI_API_KEY",    GEMINI_MODELS, analyze_with_gemini),
+        ("Groq",   "GROQ_API_KEY",      GROQ_MODELS,   analyze_with_groq),
+        ("Claude", "ANTHROPIC_API_KEY", CLAUDE_MODELS, analyze_with_claude),
+    ):
+        if _has_key(key):
+            result = _try_provider(provider, models, ask, args, _e, layer, busy)
+            if result:
+                return result
+            _e("fallback", "fallback", after=provider)
+        else:
+            print(f"{provider} skipped — {key} not configured")
+        layer += len(models)
 
-    # ── Layers 5–6: Groq chain (independent provider, all free) ──────────────
-    result = _try_groq_chain(company_name, content, ev, cdp, emit=_e, base_layer=5)
-    if result:
-        return result
-    _e("fallback", "fallback", to="claude")
-
-    # ── Layer 7: Claude (optional paid fallback) ──────────────────────────────
-    anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "")
-    if anthropic_key and not anthropic_key.startswith("your_"):
-        try:
-            _e("progress", "layer_attempt", model="claude-sonnet", layer=7)
-            raw    = analyze_with_claude(company_name, content, ev, cdp)
-            result = _annotate(_process_result(raw, ev), "claude-sonnet", 7)
-            print("Claude API: success (paid fallback)")
-            _e("success", "model_used", level="user", model="claude-sonnet", layer=7)
+    if busy:
+        seconds, layer, provider, model, ask = min(busy)
+        print(f"Every model is busy — asking {model} again in {seconds:.0f} s")
+        time.sleep(seconds + 1)
+        result = _try_provider(provider, [model], ask, args, _e, layer)
+        if result:
             return result
-        except anthropic.AuthenticationError as e:
-            print(f"[CONFIG_ERROR] Claude auth failed: {e}")
-        except (anthropic.RateLimitError,
-                anthropic.APITimeoutError,
-                anthropic.APIConnectionError) as e:
-            print(f"[TRANSIENT] Claude unavailable ({type(e).__name__})")
-        except anthropic.APIStatusError as e:
-            print(f"[TRANSIENT] Claude server error {e.status_code}: {e}")
-        except (json.JSONDecodeError, KeyError, ValueError) as e:
-            print(f"[PARSE_ERROR] Claude response malformed: {e}")
-        except Exception as e:
-            print(f"[UNKNOWN] Claude error ({type(e).__name__}): {e}")
-    else:
-        print("Claude skipped — ANTHROPIC_API_KEY not configured")
 
     # Cache lookup belongs to the web-service and has already happened before
     # a live job reaches this service. Never substitute cached/demo content for

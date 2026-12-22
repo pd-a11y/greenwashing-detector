@@ -1,22 +1,38 @@
+import ipaddress
+import threading
 import uuid
 import httpx
 import os
-from fastapi import APIRouter
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, model_validator
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field, model_validator
+from starlette.background import BackgroundTask
 from db.supabase import (
     get_job, create_job, get_history,
     get_cached_company, get_job_with_local_fallback,
-    coerce_evidence_objects,
+    coerce_evidence_objects, SAMPLE_FIELDS,
 )
+from limits import CheckLimit, number_from_env
 from pdf.generator import generate_pdf
 
 router = APIRouter()
 
+# Both are off unless they are set. A server that is open to everybody needs
+# them, because every check uses up free requests at other services.
+_check_limit = CheckLimit(
+    per_visitor_and_hour=number_from_env("CHECKS_PER_VISITOR_PER_HOUR"),
+    per_day=number_from_env("CHECKS_PER_DAY"),
+)
+
+
+# The site allows 120 characters. The name goes to the model as it is, and a
+# paid one charges for its length.
+_NAME_MAX_CHARS = 200
+
 
 class AnalyzeRequest(BaseModel):
-    company_name:   str | None = None
-    query:          str | None = None     # frontend field alias
+    company_name:   str | None = Field(None, max_length=_NAME_MAX_CHARS)
+    query:          str | None = Field(None, max_length=_NAME_MAX_CHARS)   # frontend field alias
     claimId:        str | None = None     # frontend field (ignored)
     manual_content: str | None = None
 
@@ -83,13 +99,7 @@ def _normalise_job(job: dict) -> dict:
         "confidence": job.get("confidence"),
         "summary":    job.get("summary", ""),
         "dimension_scores": dim,
-        "dimensionScores": {
-            "specificity":               dim.get("specificity", 0),
-            "data_consistency":          dim.get("data_consistency", 0),
-            "third_party_certification": dim.get("third_party_certification", 0),
-            "negative_news":             dim.get("negative_news", 0),
-            "greenwashing_language":     dim.get("greenwashing_language", 0),
-        },
+        "dimensionScores":  dim,   # a missing part stays missing, never 0
         "flags":    normalised_flags,
         "evidence": evidence,
         "sources":  [e["url"] for e in evidence if isinstance(e, dict) and e.get("url")],
@@ -98,6 +108,8 @@ def _normalise_job(job: dict) -> dict:
         "model_used":     job.get("model_used"),
         "model_layer":    job.get("model_layer"),
         "rubric_version": job.get("rubric_version"),
+        # Only sample reports have these
+        **{key: job[key] for key in SAMPLE_FIELDS if key in job},
     }
 
 
@@ -120,6 +132,10 @@ def _with_cache_event(nj: dict, company: str) -> dict:
 # it at GET /result/{job_id}. Falling back to that relay is what makes
 # "write failure → result still reaches the user via polling" actually true.
 
+class _OutOfReach(Exception):
+    """The analysis service didn't answer, so nobody knows whether it has the report."""
+
+
 def _relay_lookup(job_id: str) -> dict | None:
     analysis_url = os.environ.get("ANALYSIS_SERVICE_URL", "http://localhost:8001")
     try:
@@ -128,12 +144,30 @@ def _relay_lookup(job_id: str) -> dict | None:
         record = res.json()
     except Exception as e:
         print(f"relay lookup failed for {job_id}: {e}")
-        return None
+        raise _OutOfReach from e
     if not isinstance(record, dict) or record.get("status") in (None, "unknown"):
         return None
     print(f"relay hit for {job_id} — status={record.get('status')} "
           f"(served from analysis-service memory, NFR-09)")
     return record
+
+
+def _find_job(job_id: str) -> dict | None:
+    """
+    Active jobs always have a relay projection, regardless of whether the DB
+    write succeeded. Read it first so a slow/unavailable Supabase cannot
+    consume the polling thread pool and hide a result that is already ready.
+    Once the analysis service has restarted and forgotten the FIFO entry,
+    durable/legacy reports naturally fall through to Supabase.
+    """
+    try:
+        return _relay_lookup(job_id) or get_job(job_id)
+    except _OutOfReach:
+        job = get_job(job_id)
+        if not job:
+            # "Not found" would be a guess. The site asks again after a 503.
+            raise HTTPException(503, "The analysis service did not answer") from None
+        return job
 
 
 def _fetch_relay_history() -> list[dict]:
@@ -177,6 +211,7 @@ def merge_history(db_rows: list[dict], relay_rows: list[dict]) -> list[dict]:
             "score":        row.get("score"),
             "risk_level":   row.get("risk_level"),
             "completed_at": row.get("completed_at"),
+            "provisional":  bool(row.get("provisional")),
             "source":       source,
         }
 
@@ -195,11 +230,28 @@ def merge_history(db_rows: list[dict], relay_rows: list[dict]) -> list[dict]:
     return rows[:_HISTORY_LIMIT]
 
 
+def _visitor(request: Request) -> str:
+    """
+    The address a request came from, which the host in front of the server passes on.
+    Cloudflare stands in front of every server on Render and always writes the first
+    of the two headers itself. The other one may start with what the visitor made up.
+    """
+    headers = request.headers
+    passed_on = headers.get("cf-connecting-ip") or headers.get("x-forwarded-for", "").split(",")[0]
+    address = passed_on.strip() or (request.client.host if request.client else "")
+    try:
+        ipv6 = ipaddress.IPv6Address(address)
+    except ValueError:
+        return address
+    # One connection has a whole block of these to choose from
+    return str(ipv6.ipv4_mapped or ipaddress.IPv6Network((int(ipv6), 64), strict=False))
+
+
 # ─── Routes ───────────────────────────────────────────────────────────────────
 
 @router.post("/analyze")
-async def analyze(req: AnalyzeRequest):
-    company = (req.company_name or "").strip()
+async def analyze(req: AnalyzeRequest, request: Request):
+    company = " ".join((req.company_name or "").split())
     if not company:
         return {"error": "Company name cannot be empty"}
 
@@ -222,6 +274,10 @@ async def analyze(req: AnalyzeRequest):
         job = get_job(job_id)
         if job:
             return _with_cache_event(_normalise_job(job), company)
+
+    # Only a new check counts, not a report that is there already
+    if not _check_limit.allows(_visitor(request)):
+        return JSONResponse({"error": "limit_reached"}, status_code=429)
 
     # No cache hit — create new job and trigger analysis service
     job_id = str(uuid.uuid4())[:8]
@@ -261,15 +317,14 @@ def get_report(job_id: str):
             return _normalise_job(job)
         return {"error": "Job not found"}
 
-    # Active jobs always have a relay projection, regardless of whether the
-    # DB write succeeded. Read it first so a slow/unavailable Supabase cannot
-    # consume the polling thread pool and hide a result that is already ready.
-    # Once the analysis service has restarted and forgotten the FIFO entry,
-    # durable/legacy reports naturally fall through to Supabase.
-    job = _relay_lookup(job_id) or get_job(job_id)
+    job = _find_job(job_id)
     if not job:
         return {"error": "Job not found"}
     return _normalise_job(job)
+
+
+# Drawing a PDF takes a good part of a small server, so there is only one at a time
+_drawing = threading.Lock()
 
 
 @router.get("/report/{job_id}/pdf")
@@ -278,22 +333,31 @@ def download_pdf(job_id: str):
         company = job_id[6:]
         job = get_job_with_local_fallback(job_id, company)
     else:
-        job = _relay_lookup(job_id) or get_job(job_id)
+        job = _find_job(job_id)
 
     if not job or job.get("status") != "completed":
         return {"error": "Report not ready"}
 
-    path = generate_pdf(job)
+    if not _drawing.acquire(blocking=False):
+        return JSONResponse({"error": "busy"}, status_code=503, headers={"Retry-After": "30"})
+    try:
+        path = generate_pdf(job)
+    finally:
+        _drawing.release()
     company_name = job.get("company_name", "report")
     return FileResponse(
         path,
         media_type="application/pdf",
         filename=f"{company_name}_greenwashing_report.pdf",
+        background=BackgroundTask(os.remove, path),
     )
 
 
 @router.get("/history")
 def history():
+    # On a server that is open to everybody, nobody sees what others checked.
+    if os.environ.get("LIST_REPORTS", "true").lower() == "false":
+        return {"results": []}
     # Same composition pattern as GET /report/{job_id}: the DB read plus the
     # NFR-09 relay, composed at the route — db/supabase.py stays a pure
     # Supabase layer, relay access stays where _relay_lookup already lives.

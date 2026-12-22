@@ -98,7 +98,8 @@ def test_history_row_shape_uses_job_id():
     out = history_row(db_row)
     assert out["job_id"] == "j-123"
     assert "id" not in out
-    assert set(out) == {"job_id", "company_name", "score", "risk_level", "completed_at"}
+    assert set(out) == {"job_id", "company_name", "score", "risk_level", "completed_at",
+                        "provisional"}
 
 
 def test_cached_analyze_response_carries_cache_hit_event():

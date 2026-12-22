@@ -1,532 +1,664 @@
 {
   "shell": {
-    "score": 78,
-    "risk_level": "High Risk",
-    "riskLevel": "High Risk",
-    "summary": "Shell's sustainability claims present a high greenwashing risk. The most critical finding is a direct contradiction between the company's self-reported emissions reductions and verified data held in the CDP database and EU ETS registry. Shell's headline 30% operational emissions reduction since 2019 is largely attributable to asset divestment and baseline restatement rather than genuine decarbonisation. Additionally, the company's SAF programme claims a 10% blend rate by 2030 from a current position of 0.4%, with no certified production partnerships disclosed and an active regulatory investigation by Dutch authorities. Across its disclosures, Shell relies heavily on aspirational language without binding timelines, and its SBTi submission has remained under review since 2023.",
-    "confidence": 0.91,
+    "company_name": "Shell",
+    "kind": "sample",
+    "facts_checked_at": "2026-12-22",
+    "rubric_version": "3.3",
+    "score": 53,
+    "risk_level": "Medium Risk",
+    "verdict": "Shell’s climate targets have dates and numbers, but it dropped the one for 2035, and its green claims are still being challenged.",
+    "summary": "Shell’s climate targets have dates and numbers, but it dropped the one for 2035, and its green claims are still being challenged.",
     "dimension_scores": {
-      "specificity": 18,
-      "data_consistency": 20,
-      "third_party_certification": 16,
+      "specificity": 6,
+      "data_consistency": 11,
+      "third_party_certification": 12,
       "negative_news": 15,
       "greenwashing_language": 9
     },
-    "dimensionScores": {
-      "specificity": 18,
-      "data_consistency": 20,
-      "third_party_certification": 16,
-      "negative_news": 15,
-      "greenwashing_language": 9
+    "parts": {
+      "specificity": {
+        "score": 6,
+        "reason": "Shell’s climate targets have dates and a base year. But since it dropped the one for 2035, there is no step between 2030 and 2050."
+      },
+      "data_consistency": {
+        "score": 11,
+        "reason": "Shell believes its 2030 target for the energy it sells is in line with 1.5°C. The TPI Centre, using its own method, finds that target not aligned."
+      },
+      "third_party_certification": {
+        "score": 12,
+        "reason": "EY checked the 2025 emissions with limited assurance. Shell names no outside approval of its targets. The main initiative for that takes none from oil producers."
+      },
+      "negative_news": {
+        "score": 15,
+        "reason": "In 2026 consumer groups complained to the EU about Shell’s green claims, and a Dutch campaign group and prosecutors in Brazil sued it. No decision is known yet."
+      },
+      "greenwashing_language": {
+        "score": 9,
+        "reason": "The UK advertising regulator ruled in 2023 that three Shell adverts were likely to mislead. In 2025 it cleared a newer one that gave investment figures."
+      }
     },
+    "findings": [
+      {
+        "id": 1,
+        "verdict": "walked_back",
+        "part": "data_consistency",
+        "claim": {
+          "period": "until March 2024",
+          "text": "The emissions per unit of energy it sells would fall 45% by 2035, compared with 2016.",
+          "mark": "fall 45% by 2035",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01"
+          ]
+        },
+        "record": {
+          "period": "March 2024 to end of 2025",
+          "text": "Shell dropped this target in March 2024 and eased the one for 2030 from 20% to between 15% and 20%. At the end of 2025 the cut stood at 9%.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-02"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "verdict": "contradicted",
+        "part": "greenwashing_language",
+        "claim": {
+          "period": "June 2022",
+          "text": "TV and YouTube adverts said “The UK is READY for Cleaner Energy” and presented a wind project and electric car chargers.",
+          "mark": "The UK is READY for Cleaner Energy",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03"
+          ]
+        },
+        "record": {
+          "period": "June 2023",
+          "text": "The UK advertising regulator ruled them likely to mislead: they made low-carbon energy look like a significant part of a business that was mostly oil and gas. A second point was not upheld.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "verdict": "contradicted",
+        "part": "third_party_certification",
+        "claim": {
+          "period": "March 2026",
+          "text": "Shell believes that its 2030 target for the energy it sells is in line with limiting warming to 1.5°C.",
+          "mark": "in line with limiting warming to 1.5°C",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-02"
+          ]
+        },
+        "record": {
+          "period": "June 2026",
+          "text": "The TPI Centre at the London School of Economics, which rates company targets, finds this one not aligned. It does find Shell’s target for 2050 in line with 1.5°C.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "verdict": "not_there_yet",
+        "part": "specificity",
+        "claim": {
+          "period": "March 2026",
+          "text": "Shell aims to halve the emissions from its own operations by 2030, compared with 2016.",
+          "mark": "halve the emissions from its own operations by 2030",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-02"
+          ]
+        },
+        "record": {
+          "period": "end of 2025",
+          "text": "They were down 36% by the end of 2025, from 83 to 53 million tonnes. By Shell’s own count, sold sites account for more of the cut than its reduction measures.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-02"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "verdict": "backed_up",
+        "part": "greenwashing_language",
+        "claim": {
+          "period": "June 2024",
+          "text": "A TV advert said that 68% of its investment in 2023 went into oil and gas and 23% into low-carbon energy.",
+          "mark": "68% of its investment in 2023 went into oil and gas",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05"
+          ]
+        },
+        "record": {
+          "period": "April 2025",
+          "text": "The UK advertising regulator examined 75 complaints, accepted the figures and found no breach. Under the EU’s classification the low-carbon share was 13%, but Shell did not have to use it.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05"
+          ]
+        }
+      }
+    ],
     "flags": [
       {
         "type": "Data Contradiction",
         "severity": "high",
-        "description": "Shell claims a 30% reduction in Scope 1+2 emissions since 2019, but EU ETS verified data shows only an 8.5% reduction across European assets over the same period. The headline figure relies on a 2019 baseline restated following the Nigerian asset divestment.",
-        "source": "EU ETS Union Registry 2024; Shell Restated Baseline Memorandum 2023"
-      },
-      {
-        "type": "Lack of Certification",
-        "severity": "high",
-        "description": "Shell's SAF programme claims a 10% blend rate by 2030 from a current 0.4%, with no ISCC or RSB certification and no disclosed production partnership. Dutch regulators have opened a preliminary inquiry into the marketing claims.",
-        "source": "ACM Case Register 2026-03-14; ISCC Certificate Database"
-      },
-      {
-        "type": "Vague Claims",
-        "severity": "medium",
-        "description": "Shell's net-zero 2050 commitment lacks interim milestones and excludes Scope 3 where not 'material'. The SBTi submission has been under review since August 2023 with no validated targets on file.",
-        "source": "SBTi Corporate Database; Shell Sustainability Report 2025"
-      }
-    ],
-    "sources": [
-      "https://www.shell.com/sustainability",
-      "EU ETS Union Registry",
-      "CDP Public Database 2024",
-      "Reuters 2024-03-14",
-      "SBTi Corporate Database"
-    ],
-    "evidence": [
-      {
-        "id": "E-01",
-        "kind": "Filing",
-        "title": "SBTi Corporate Database — Shell entry",
-        "org": "Science Based Targets initiative",
-        "date": "2026-04-02",
-        "url": "https://sciencebasedtargets.org/companies-taking-action",
-        "quote": "Status: Commitment under review since 2023-08-11. No validated near-term or net-zero targets on file.",
-        "reliability": 0.9,
-        "recency": 0.95,
-        "relevance": 0.85,
-        "weight": 0.89
-      },
-      {
-        "id": "E-02",
-        "kind": "Filing",
-        "title": "EU ETS Union Registry — Shell verified emissions 2019–2023",
-        "org": "EU ETS Union Registry",
-        "date": "2024-04-30",
-        "url": "https://climate.ec.europa.eu/eu-action/eu-emissions-trading-system-eu-ets_en",
-        "quote": "Verified Scope 1 installations data shows an 8.5% reduction across Shell's European assets since 2019, against the company's headline claim of 30%.",
-        "reliability": 0.9,
-        "recency": 0.5,
-        "relevance": 0.95,
-        "weight": 0.85
-      },
-      {
-        "id": "E-03",
-        "kind": "News",
-        "title": "Dutch regulator ACM opens inquiry into Shell SAF and carbon-neutral marketing",
-        "org": "Reuters",
-        "date": "2024-03-14",
-        "url": "https://www.reuters.com/sustainability/",
-        "quote": "The Authority for Consumers and Markets opened a formal inquiry into Shell's sustainable aviation fuel marketing claims of a 10% blend rate by 2030.",
-        "reliability": 0.85,
-        "recency": 0.5,
-        "relevance": 0.9,
-        "weight": 0.8
-      },
-      {
-        "id": "E-04",
-        "kind": "Database",
-        "title": "CDP Public Database 2024 — Shell climate disclosure record",
-        "org": "CDP",
-        "date": "2024-11-12",
-        "url": "https://www.cdp.net/en/data",
-        "quote": "Shell's 2024 CDP climate response discloses restated 2019 baseline figures following the Nigerian onshore asset divestment.",
-        "reliability": 0.86,
-        "recency": 0.65,
-        "relevance": 0.78,
-        "weight": 0.8
-      },
-      {
-        "id": "E-05",
-        "kind": "Document",
-        "title": "Shell Sustainability Report 2025",
-        "org": "Shell Global",
-        "date": "2026-03-15",
-        "url": "https://www.shell.com/sustainability",
-        "quote": "We are committed to becoming a net-zero emissions energy business by 2050, in step with society's progress.",
-        "reliability": 0.55,
-        "recency": 0.95,
-        "relevance": 0.7,
-        "weight": 0.65
-      }
-    ]
-  },
-  "h&m": {
-    "score": 71,
-    "risk_level": "High Risk",
-    "riskLevel": "High Risk",
-    "summary": "H&M's sustainability claims carry high greenwashing risk, centred on the Conscious Collection and broader claims about sustainable materials. A 2022 ruling by the Norwegian Consumer Authority found H&M's sustainability scorecards misleading, and the UK Advertising Standards Authority upheld a similar complaint. Independent audits found that H&M's definition of 'sustainable cotton' and 'recycled materials' included categories that do not meaningfully reduce environmental impact. The company's Transparency Scorecard, presented as evidence of supply chain accountability, has been criticised by Fashion Revolution for omitting supplier-level environmental data. H&M's 2040 climate-positive target lacks a credible transition plan and is not backed by SBTi validation.",
-    "confidence": 0.88,
-    "dimension_scores": {
-      "specificity": 14,
-      "data_consistency": 17,
-      "third_party_certification": 15,
-      "negative_news": 16,
-      "greenwashing_language": 9
-    },
-    "dimensionScores": {
-      "specificity": 14,
-      "data_consistency": 17,
-      "third_party_certification": 15,
-      "negative_news": 16,
-      "greenwashing_language": 9
-    },
-    "flags": [
-      {
-        "type": "Negative News",
-        "severity": "high",
-        "description": "The Norwegian Consumer Authority ruled in 2022 that H&M's Conscious Collection sustainability scorecards were misleading consumers. The UK ASA upheld a separate complaint regarding unsubstantiated environmental claims in 2023.",
-        "source": "Norwegian Consumer Authority ruling 2022; UK ASA adjudication 2023"
-      },
-      {
-        "type": "Data Contradiction",
-        "severity": "high",
-        "description": "H&M claims 78% of materials used are recycled or sustainably sourced, but independent analysis by Changing Markets Foundation found that 96% of H&M's green claims relied on certifications that do not verify actual environmental impact.",
-        "source": "Changing Markets Foundation Report 2021; H&M Sustainability Report 2024"
-      },
-      {
-        "type": "Vague Claims",
-        "severity": "medium",
-        "description": "H&M's 2040 climate-positive target is not validated by SBTi and contains no disclosed interim reduction milestones for 2025, 2030, or 2035. The phrase 'climate positive' is used without a recognised methodology definition.",
-        "source": "H&M Annual Report 2024; SBTi Corporate Database"
-      }
-    ],
-    "sources": [
-      "https://hmgroup.com/sustainability",
-      "Norwegian Consumer Authority 2022",
-      "Changing Markets Foundation 2021",
-      "UK ASA 2023",
-      "SBTi Corporate Database"
-    ],
-    "evidence": [
-      {
-        "id": "E-01",
-        "kind": "Filing",
-        "title": "Norwegian Consumer Authority ruling on H&M Conscious Collection",
-        "org": "Norwegian Consumer Authority",
-        "date": "2022-06-15",
-        "url": "https://www.forbrukertilsynet.no/english",
-        "quote": "The environmental claims used to market the Conscious Collection are insufficiently substantiated and likely to mislead consumers.",
-        "reliability": 0.9,
-        "recency": 0.5,
-        "relevance": 0.95,
-        "weight": 0.85
-      },
-      {
-        "id": "E-02",
-        "kind": "Filing",
-        "title": "UK ASA adjudication — H&M environmental advertising",
-        "org": "Advertising Standards Authority",
-        "date": "2023-09-06",
-        "url": "https://www.asa.org.uk/rulings.html",
-        "quote": "Broad claims of 'more sustainable materials' without accessible substantiation breached the advertising code.",
-        "reliability": 0.9,
-        "recency": 0.5,
-        "relevance": 0.88,
-        "weight": 0.85
-      },
-      {
-        "id": "E-03",
-        "kind": "Filing",
-        "title": "SBTi Corporate Database — H&M Group entry",
-        "org": "Science Based Targets initiative",
-        "date": "2026-02-20",
-        "url": "https://sciencebasedtargets.org/companies-taking-action",
-        "quote": "Near-term targets validated; net-zero target submission pending full pathway disclosure.",
-        "reliability": 0.9,
-        "recency": 0.8,
-        "relevance": 0.62,
-        "weight": 0.85
-      },
-      {
-        "id": "E-04",
-        "kind": "News",
-        "title": "Synthetics Anonymous: H&M among brands with unsubstantiated sustainability claims",
-        "org": "Changing Markets Foundation",
-        "date": "2021-06-29",
-        "url": "https://changingmarkets.org/reports/",
-        "quote": "96% of H&M's assessed claims were unsubstantiated or misleading under CMA green claims guidance, the highest share among fashion brands reviewed.",
-        "reliability": 0.6,
-        "recency": 0.5,
-        "relevance": 0.85,
-        "weight": 0.67
-      },
-      {
-        "id": "E-05",
-        "kind": "Document",
-        "title": "H&M Group Sustainability Disclosure 2024",
-        "org": "H&M Group",
-        "date": "2025-03-27",
-        "url": "https://hmgroup.com/sustainability/",
-        "quote": "We aim for 100% recycled or other sustainably sourced materials by 2030.",
-        "reliability": 0.55,
-        "recency": 0.65,
-        "relevance": 0.72,
-        "weight": 0.63
-      }
-    ]
-  },
-  "patagonia": {
-    "score": 18,
-    "risk_level": "Low Risk",
-    "riskLevel": "Low Risk",
-    "summary": "Patagonia presents a low greenwashing risk and serves as a benchmark for credible ESG disclosure in the apparel sector. The company publishes detailed supply chain maps, third-party verified environmental data, and maintains B Corp certification with a score of 151.4 — well above the 80-point threshold. Patagonia's Worn Wear programme, self-repair guides, and 2022 transfer of ownership to the Patagonia Purpose Trust demonstrate structural commitment rather than marketing-led sustainability claims. Scope 1, 2 and 3 emissions are independently assured, and the company publishes its full supplier list including environmental performance grades. The primary area of improvement noted is the absence of SBTi validation for its 2025 carbon targets.",
-    "confidence": 0.93,
-    "dimension_scores": {
-      "specificity": 3,
-      "data_consistency": 4,
-      "third_party_certification": 3,
-      "negative_news": 2,
-      "greenwashing_language": 6
-    },
-    "dimensionScores": {
-      "specificity": 3,
-      "data_consistency": 4,
-      "third_party_certification": 3,
-      "negative_news": 2,
-      "greenwashing_language": 6
-    },
-    "flags": [
-      {
-        "type": "Lack of Certification",
-        "severity": "low",
-        "description": "Patagonia's 2025 carbon reduction targets are not validated by the Science Based Targets initiative. The company has committed to reduction goals but has not submitted for formal SBTi verification.",
-        "source": "SBTi Corporate Database; Patagonia Environmental Responsibility Report 2024"
-      },
-      {
-        "type": "Vague Claims",
-        "severity": "low",
-        "description": "Patagonia uses the phrase 'responsible down standard' and 'Fair Trade Certified' across product lines, but the proportion of total products carrying these certifications is not prominently disclosed in the headline sustainability statements.",
-        "source": "Patagonia Product Pages; Environmental Responsibility Report 2024"
+        "description": "The emissions per unit of energy it sells would fall 45% by 2035, compared with 2016. Shell dropped this target in March 2024 and eased the one for 2030 from 20% to between 15% and 20%. At the end of 2025 the cut stood at 9%.",
+        "source": "E-01; E-02"
       },
       {
         "type": "Greenwashing Language",
-        "severity": "low",
-        "description": "Minor use of aspirational language ('working toward', 'committed to reducing') in the supply chain section, though these are substantially outnumbered by quantified, time-bound claims across the broader report.",
-        "source": "Patagonia Environmental Responsibility Report 2024"
-      }
-    ],
-    "sources": [
-      "https://www.patagonia.com/our-footprint",
-      "B Corp Profile — Patagonia",
-      "SBTi Corporate Database",
-      "Patagonia Environmental Responsibility Report 2024"
-    ],
-    "evidence": [
-      {
-        "id": "E-01",
-        "kind": "Filing",
-        "title": "SBTi target dashboard — Patagonia validated 1.5°C-aligned targets",
-        "org": "Science Based Targets initiative",
-        "date": "2025-10-18",
-        "url": "https://sciencebasedtargets.org/companies-taking-action",
-        "quote": "Near-term science-based targets validated as consistent with a 1.5°C pathway, covering Scope 1, 2 and material Scope 3 categories.",
-        "reliability": 0.9,
-        "recency": 0.8,
-        "relevance": 0.88,
-        "weight": 0.87
+        "severity": "high",
+        "description": "TV and YouTube adverts said “The UK is READY for Cleaner Energy” and presented a wind project and electric car chargers. The UK advertising regulator ruled them likely to mislead: they made low-carbon energy look like a significant part of a business that was mostly oil and gas. A second point was not upheld.",
+        "source": "E-03"
       },
-      {
-        "id": "E-02",
-        "kind": "Database",
-        "title": "B Corp Directory — Patagonia certification profile",
-        "org": "B Lab",
-        "date": "2025-12-04",
-        "url": "https://www.bcorporation.net/en-us/find-a-b-corp/company/patagonia-inc/",
-        "quote": "Certified since 2011; overall B Impact Score 151.4, against a 80-point certification threshold and a 50.9 median for ordinary businesses.",
-        "reliability": 0.86,
-        "recency": 0.8,
-        "relevance": 0.9,
-        "weight": 0.86
-      },
-      {
-        "id": "E-03",
-        "kind": "Document",
-        "title": "Patagonia Environmental Responsibility Report 2024",
-        "org": "Patagonia",
-        "date": "2025-04-22",
-        "url": "https://www.patagonia.com/our-footprint/",
-        "quote": "87% of line items disclose factory-level origin; remaining supplier-attribution gaps in the down supply chain are listed as open issues.",
-        "reliability": 0.55,
-        "recency": 0.65,
-        "relevance": 0.8,
-        "weight": 0.65
-      },
-      {
-        "id": "E-04",
-        "kind": "Document",
-        "title": "Our Footprint — Patagonia supply chain disclosure hub",
-        "org": "Patagonia",
-        "date": "2026-01-15",
-        "url": "https://www.patagonia.com/our-footprint/",
-        "quote": "Material-level impact data is published per product, including recycled content shares and Fair Trade Certified sewing volumes.",
-        "reliability": 0.55,
-        "recency": 0.8,
-        "relevance": 0.7,
-        "weight": 0.65
-      }
-    ]
-  },
-  "tesla": {
-    "score": 44,
-    "risk_level": "Medium Risk",
-    "riskLevel": "Medium Risk",
-    "summary": "Tesla presents a medium greenwashing risk — a nuanced profile where the core product mission is genuine but surrounding ESG claims are inconsistently substantiated. Tesla's vehicles demonstrably reduce tailpipe emissions, and the company's energy storage and solar products contribute to grid decarbonisation. However, Tesla was removed from the S&P 500 ESG Index in 2022 due to concerns around working conditions, racial discrimination claims, and the handling of regulatory safety investigations. Tesla does not publish a formal ESG report aligned with GRI, SASB, or TCFD standards, making independent verification difficult. Supply chain transparency is limited, and cobalt sourcing practices have attracted scrutiny from human rights organisations.",
-    "confidence": 0.85,
-    "dimension_scores": {
-      "specificity": 8,
-      "data_consistency": 10,
-      "third_party_certification": 12,
-      "negative_news": 9,
-      "greenwashing_language": 5
-    },
-    "dimensionScores": {
-      "specificity": 8,
-      "data_consistency": 10,
-      "third_party_certification": 12,
-      "negative_news": 9,
-      "greenwashing_language": 5
-    },
-    "flags": [
       {
         "type": "Lack of Certification",
-        "severity": "medium",
-        "description": "Tesla does not publish a sustainability report aligned with GRI, SASB, or TCFD frameworks, and has no SBTi-validated climate targets. The absence of standardised disclosure makes independent verification of ESG claims significantly harder.",
-        "source": "S&P Global ESG Scores 2024; SBTi Corporate Database"
-      },
-      {
-        "type": "Negative News",
-        "severity": "medium",
-        "description": "Tesla was removed from the S&P 500 ESG Index in May 2022 citing working condition concerns, racial discrimination allegations at the Fremont factory, and NHTSA safety investigations. Multiple class-action suits related to labour practices remain active.",
-        "source": "S&P Global ESG removal announcement 2022; NHTSA investigation records"
-      },
-      {
-        "type": "Data Contradiction",
-        "severity": "medium",
-        "description": "Tesla claims significant lifetime emissions savings per vehicle but does not publicly disclose full lifecycle emissions data including battery manufacturing and supply chain Scope 3. Third-party lifecycle analyses vary by up to 40% depending on the electricity grid assumed.",
-        "source": "Tesla Impact Report 2023; Transport & Environment Lifecycle Analysis 2024"
-      }
-    ],
-    "sources": [
-      "https://www.tesla.com/impact",
-      "S&P 500 ESG Index 2022",
-      "SBTi Corporate Database",
-      "Transport & Environment 2024",
-      "NHTSA Investigation Records"
-    ],
-    "evidence": [
-      {
-        "id": "E-01",
-        "kind": "Filing",
-        "title": "SBTi Corporate Database — Tesla entry",
-        "org": "Science Based Targets initiative",
-        "date": "2026-03-08",
-        "url": "https://sciencebasedtargets.org/companies-taking-action",
-        "quote": "No commitment or validated targets on file.",
-        "reliability": 0.9,
-        "recency": 0.8,
-        "relevance": 0.85,
-        "weight": 0.86
-      },
-      {
-        "id": "E-02",
-        "kind": "Filing",
-        "title": "NHTSA investigation records — Tesla driver-assistance defect inquiries",
-        "org": "NHTSA",
-        "date": "2024-04-26",
-        "url": "https://www.nhtsa.gov/recalls",
-        "quote": "Open defect investigations and recall remediation oversight concerning Autopilot driver-engagement safeguards.",
-        "reliability": 0.9,
-        "recency": 0.5,
-        "relevance": 0.72,
-        "weight": 0.85
-      },
-      {
-        "id": "E-03",
-        "kind": "Database",
-        "title": "S&P Global ESG Scores — Tesla assessment and S&P 500 ESG Index removal",
-        "org": "S&P Global",
-        "date": "2022-05-18",
-        "url": "https://www.spglobal.com/esg/scores/",
-        "quote": "Tesla was removed from the S&P 500 ESG Index citing the absence of a low-carbon strategy disclosure and codes-of-business-conduct criteria.",
-        "reliability": 0.86,
-        "recency": 0.5,
-        "relevance": 0.9,
-        "weight": 0.8
-      },
-      {
-        "id": "E-04",
-        "kind": "News",
-        "title": "Lifecycle analysis: EV supply-chain emissions accounting gaps",
-        "org": "Transport & Environment",
-        "date": "2024-07-09",
-        "url": "https://www.transportenvironment.org/publications/",
-        "quote": "Manufacturer impact reporting, including Tesla's, omits comparable battery supply-chain emissions baselines, hindering independent verification.",
-        "reliability": 0.6,
-        "recency": 0.65,
-        "relevance": 0.8,
-        "weight": 0.68
-      },
-      {
-        "id": "E-05",
-        "kind": "Document",
-        "title": "Tesla Impact Report 2023",
-        "org": "Tesla",
-        "date": "2024-05-23",
-        "url": "https://www.tesla.com/impact",
-        "quote": "Customers avoided releasing over 20 million metric tons of CO2e in 2023 by driving our vehicles.",
-        "reliability": 0.55,
-        "recency": 0.5,
-        "relevance": 0.75,
-        "weight": 0.61
-      }
-    ]
-  },
-  "bp": {
-    "score": 74,
-    "risk_level": "High Risk",
-    "riskLevel": "High Risk",
-    "summary": "BP presents a high greenwashing risk, amplified by the company's high-profile 2020 pivot to a 'beyond petroleum' narrative that has since been substantially reversed. BP set a net-zero by 2050 target in 2020, but its 2023 strategy update weakened oil and gas production reduction targets, drawing sharp criticism from ESG analysts and institutional investors. The UK Advertising Standards Authority banned BP advertising claims about its clean energy transition in 2019. Carbon Brief analysis found BP's advertised low-carbon investments represent under 3% of total capital expenditure. The company's emissions intensity-based targets allow absolute emissions to increase as production grows.",
-    "confidence": 0.89,
-    "dimension_scores": {
-      "specificity": 15,
-      "data_consistency": 18,
-      "third_party_certification": 13,
-      "negative_news": 17,
-      "greenwashing_language": 11
-    },
-    "dimensionScores": {
-      "specificity": 15,
-      "data_consistency": 18,
-      "third_party_certification": 13,
-      "negative_news": 17,
-      "greenwashing_language": 11
-    },
-    "flags": [
-      {
-        "type": "Data Contradiction",
         "severity": "high",
-        "description": "BP's 2023 strategy update reversed its 2020 commitment to reduce oil and gas production by 40% by 2030, weakening the target to 25%. Absolute emissions are projected to increase under the revised plan despite net-zero 2050 claims remaining in place.",
-        "source": "BP Strategy Update February 2023; Carbon Tracker analysis 2023"
-      },
-      {
-        "type": "Negative News",
-        "severity": "high",
-        "description": "The UK Advertising Standards Authority banned BP's 'possibilities everywhere' campaign in 2019 for misleading claims about its low-carbon credentials. Carbon Brief found low-carbon investment represented less than 3% of BP's total capex at time of the campaign.",
-        "source": "UK ASA Adjudication 2019; Carbon Brief analysis 2019"
+        "description": "Shell believes that its 2030 target for the energy it sells is in line with limiting warming to 1.5°C. The TPI Centre at the London School of Economics, which rates company targets, finds this one not aligned. It does find Shell’s target for 2050 in line with 1.5°C.",
+        "source": "E-02; E-04"
       },
       {
         "type": "Vague Claims",
         "severity": "medium",
-        "description": "BP's net-zero 2050 target is framed on an emissions intensity basis rather than absolute terms, allowing production growth to offset per-barrel improvements. The transition plan contains no binding interim milestones prior to 2030.",
-        "source": "BP Net Zero Ambition Report 2020; ClientEarth legal analysis 2023"
+        "description": "Shell aims to halve the emissions from its own operations by 2030, compared with 2016. They were down 36% by the end of 2025, from 83 to 53 million tonnes. By Shell’s own count, sold sites account for more of the cut than its reduction measures.",
+        "source": "E-02"
       }
-    ],
-    "sources": [
-      "https://www.bp.com/sustainability",
-      "UK ASA Adjudication 2019",
-      "BP Strategy Update 2023",
-      "Carbon Tracker 2023",
-      "Carbon Brief 2019"
     ],
     "evidence": [
       {
         "id": "E-01",
+        "kind": "Document",
+        "title": "Energy Transition Strategy 2024",
+        "org": "Shell",
+        "short": "Shell strategy",
+        "date": "2024-03-14",
+        "url": "https://www.shell.com/what-we-do/our-strategy/sustainability/climate/shell-energy-transition-strategy/_jcr_content/root/main/section_321304972/promo_copy_copy/links/item0.stream/1726832326846/2c3f9065f2886e789ac196789f137dbca49473e8/shell-energy-transition-strategy-2024.pdf",
+        "speaker": "company",
+        "says": "Shell’s own strategy paper of March 2024. It gives up the target of a 45% cut per unit of energy by 2035 and eases the one for 2030 from 20% to between 15% and 20%, compared with 2016.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "states"
+          },
+          {
+            "part": "specificity"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.5,
+        "relevance": 0.9,
+        "weight": 0.65
+      },
+      {
+        "id": "E-02",
+        "kind": "Document",
+        "title": "Shell Annual Report and Accounts 2025",
+        "org": "Shell",
+        "short": "Shell report 2025",
+        "date": "2026-03-12",
+        "url": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item0.stream/1774544186011/5727c329a58b5eb7a54442c0a03f562a5aef1159/shell-annual-report-2025-interactive.pdf",
+        "speaker": "company",
+        "says": "Shell’s own report on 2025 gives a cut of 36% in its own emissions and of 9% per unit of energy sold since 2016 (pages 87 to 96). These are the company’s figures; the auditor EY checked those for 2025 with limited assurance.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "context"
+          },
+          {
+            "finding": 3,
+            "stance": "states"
+          },
+          {
+            "finding": 4,
+            "stance": "states"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "data_consistency"
+          },
+          {
+            "part": "third_party_certification"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.8,
+        "relevance": 0.95,
+        "weight": 0.65
+      },
+      {
+        "id": "E-03",
         "kind": "Filing",
-        "title": "UK ASA Adjudication — BP 'Possibilities Everywhere' campaign",
+        "title": "ASA Ruling on Shell UK Ltd t/a Shell",
         "org": "Advertising Standards Authority",
-        "date": "2019-12-04",
-        "url": "https://www.asa.org.uk/rulings.html",
-        "quote": "Complaints upheld that the advertising gave a misleading impression of the proportion of BP's business in low-carbon energy.",
+        "short": "ASA ruling",
+        "date": "2023-06-07",
+        "url": "https://www.asa.org.uk/rulings/shell-uk-ltd-g22-1170842-shell-uk-ltd.html",
+        "speaker": "watchdog",
+        "says": "The UK’s advertising regulator rules that a poster, a TV advert and a YouTube advert of June 2022 were likely to mislead, because they left out what share of Shell’s business was low-carbon. It rejects a second point, about the number of homes using renewable electricity.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "states"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
         "reliability": 0.9,
         "recency": 0.5,
+        "relevance": 0.95,
+        "weight": 0.85
+      },
+      {
+        "id": "E-04",
+        "kind": "Database",
+        "title": "Shell: Transition Pathway Initiative",
+        "org": "TPI Centre, London School of Economics",
+        "short": "TPI Centre rating",
+        "date": "2026-06-22",
+        "date_label": "assessed 22 June 2026",
+        "url": "https://www.transitionpathwayinitiative.org/corporates/shell",
+        "speaker": "research",
+        "says": "An academic centre that rates companies’ climate targets by its own method. On 22 June 2026 it found Shell’s target for 2050 in line with 1.5°C, its course for 2035 in line with national pledges only, and its target for 2030 not aligned.",
+        "stance": [
+          {
+            "finding": 3,
+            "stance": "contradicts"
+          },
+          {
+            "part": "data_consistency"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.8,
+        "relevance": 0.85,
+        "weight": 0.84
+      },
+      {
+        "id": "E-05",
+        "kind": "Filing",
+        "title": "ASA Ruling on Shell UK Ltd",
+        "org": "Advertising Standards Authority",
+        "short": "ASA ruling",
+        "date": "2025-04-09",
+        "url": "https://www.asa.org.uk/rulings/shell-uk-ltd-g24-1248246-shell-uk-ltd.html",
+        "speaker": "watchdog",
+        "says": "The UK’s advertising regulator looks into 75 complaints about a TV advert seen in June 2024 and finds that it did not mislead. It accepts the investment figures, which come from Shell’s annual report.",
+        "stance": [
+          {
+            "finding": 5,
+            "stance": "states"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.65,
         "relevance": 0.9,
         "weight": 0.85
       },
       {
+        "id": "E-06",
+        "kind": "Filing",
+        "title": "Oil and Gas",
+        "org": "Science Based Targets initiative",
+        "short": "SBTi oil and gas policy",
+        "date": "2026-12-22",
+        "date_label": "read on 22 December 2026",
+        "url": "https://sciencebasedtargets.org/sectors/oil-and-gas",
+        "speaker": "certifier",
+        "says": "The initiative explains that it has taken no climate targets from oil and gas producers since March 2022. It paused its work on rules for them in April 2025 and plans to resume in early 2027.",
+        "stance": [
+          {
+            "part": "third_party_certification"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.95,
+        "relevance": 0.8,
+        "weight": 0.88
+      },
+      {
+        "id": "E-07",
+        "kind": "Document",
+        "title": "Switching off greenwashing",
+        "org": "BEUC, the European Consumer Organisation",
+        "short": "BEUC report",
+        "date": "2026-06-16",
+        "url": "https://www.beuc.eu/sites/default/files/publications/BEUC-X-2026-053_Switching_off_greenwashing.pdf",
+        "speaker": "consumer_group",
+        "says": "Report by the European consumer organisation BEUC for its complaint of 16 June 2026 against Shell and three other energy companies. It alleges that their green claims mislead, among them the name “Eco” for Shell’s heating oil and Shell’s net zero goal.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.8,
+        "relevance": 0.8,
+        "weight": 0.65
+      },
+      {
+        "id": "E-08",
+        "kind": "News",
+        "title": "In boost for Shell, Dutch Supreme Court adviser recommends against emissions cut target in climate case",
+        "org": "Reuters",
+        "short": "Reuters, on Euronext",
+        "date": "2026-12-18",
+        "url": "https://live.euronext.com/en/financial-news/boost-shell-dutch-supreme-court-adviser-recommends-against-emissions-cut-target",
+        "speaker": "press",
+        "says": "Reports that an adviser to the Dutch Supreme Court wants to keep the 2024 ruling that freed Shell from a fixed cut of 45% by 2030. The advice is not binding; the final ruling is due on 16 July 2027. A second case, brought in April 2026 against new oil and gas projects, has no date yet.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.85,
+        "recency": 0.95,
+        "relevance": 0.65,
+        "weight": 0.8
+      },
+      {
+        "id": "E-09",
+        "kind": "Database",
+        "title": "Climate Litigation Updates (November 6, 2026)",
+        "org": "Sabin Center for Climate Change Law, Columbia University",
+        "short": "Sabin Center update",
+        "date": "2026-11-06",
+        "url": "https://climate.law.columbia.edu/news/climate-litigation-updates-november-6-2026",
+        "speaker": "research",
+        "says": "A monthly overview of climate cases by a centre at Columbia University’s law school. It reports the lawsuit that Brazil’s federal prosecutors filed on 9 October 2026, which wants Shell to pay part of the damage from the floods of 2024. It also covers US rulings on fossil fuel companies.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.95,
+        "relevance": 0.65,
+        "weight": 0.8
+      }
+    ],
+    "not_checked": [
+      "Shell’s figures come from its own report. The auditor EY checked those for 2025 with limited assurance, but not those for the base year 2016.",
+      "The TPI Centre uses its own method. Its results cannot be compared one to one with Shell’s figures.",
+      "Not every ruling on Shell’s adverts is covered. There are more from the UK, the Netherlands and Germany, for and against Shell.",
+      "The search for rulings used web searches and the lists of the UK and Dutch advertising regulators, not the register of every authority."
+    ]
+  },
+  "h&m": {
+    "company_name": "H&M",
+    "kind": "sample",
+    "facts_checked_at": "2026-12-22",
+    "rubric_version": "3.3",
+    "score": 34,
+    "risk_level": "Medium Risk",
+    "verdict": "H&M’s climate targets are validated and roughly on track, but its green product claims have drawn criticism and a lawsuit.",
+    "summary": "H&M’s climate targets are validated and roughly on track, but its green product claims have drawn criticism and a lawsuit.",
+    "dimension_scores": {
+      "specificity": 3,
+      "data_consistency": 8,
+      "third_party_certification": 3,
+      "negative_news": 11,
+      "greenwashing_language": 9
+    },
+    "parts": {
+      "specificity": {
+        "score": 3,
+        "reason": "H&M wants to cut emissions by 56% by 2030 and by 90% by 2040, compared with 2019. It has no target to make fewer clothes."
+      },
+      "data_consistency": {
+        "score": 8,
+        "reason": "In 2022 a news site found over half of H&M’s scorecards too favourable, and H&M removed them. A 2025 review saw its emissions roughly on track for 2030."
+      },
+      "third_party_certification": {
+        "score": 3,
+        "reason": "The Science Based Targets initiative lists H&M’s climate targets as validated, and Deloitte checked its 2025 sustainability report with limited assurance."
+      },
+      "negative_news": {
+        "score": 11,
+        "reason": "In February 2026 a US court let a lawsuit over H&M’s recycled polyester tags go on, without deciding who is right. Regulators had criticised its claims in 2019 and 2022."
+      },
+      "greenwashing_language": {
+        "score": 9,
+        "reason": "Two authorities found its label “Conscious” unclear. H&M still speaks of fashion “in a sustainable way” without a measure, but its climate goals have numbers."
+      }
+    },
+    "findings": [
+      {
+        "id": 1,
+        "verdict": "contradicted",
+        "part": "data_consistency",
+        "claim": {
+          "period": "2022",
+          "text": "A scorecard in H&M’s online shop says a dress was made with 20% less water.",
+          "mark": "20% less water",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01"
+          ]
+        },
+        "record": {
+          "period": "June and July 2022",
+          "text": "The news site Quartz found it used 20% more, and that over half of the scorecards made clothes look better than they were. H&M removed them all and said it had found a few errors.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-02"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "verdict": "too_vague",
+        "part": "greenwashing_language",
+        "claim": {
+          "period": "2019",
+          "text": "Clothes in the “Conscious” collection are made of sustainable materials or with sustainable methods.",
+          "mark": "sustainable materials or with sustainable methods",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03"
+          ]
+        },
+        "record": {
+          "period": "2019 and 2022",
+          "text": "In 2019 Norway’s consumer authority found this misleading because H&M did not explain it. In 2022 the Dutch regulator found “Conscious” unclear too, and H&M promised clearer claims.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03",
+            "E-04"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "verdict": "walked_back",
+        "part": "negative_news",
+        "claim": {
+          "period": "March 2026",
+          "text": "H&M supports the start-up Syre so that textile waste can be recycled into new polyester on a large scale.",
+          "mark": "supports the start-up Syre",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05"
+          ]
+        },
+        "record": {
+          "period": "21 December 2026",
+          "text": "H&M told its staff it is selling its stake in Syre. The seven-year deal to buy recycled polyester from Syre for 600 million dollars ends completely.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-06"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "verdict": "not_there_yet",
+        "part": "specificity",
+        "claim": {
+          "period": "March 2026",
+          "text": "By 2030 H&M wants to cut its emissions by 56% compared with 2019, not counting how customers wash and dry clothes.",
+          "mark": "cut its emissions by 56%",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05"
+          ]
+        },
+        "record": {
+          "period": "year to November 2025",
+          "text": "H&M reports 41% less than in 2019 from its own operations and 34.6% less from its supply chain and other indirect sources. An independent review in June 2025 saw it roughly on track.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05",
+            "E-07"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "verdict": "backed_up",
+        "part": "third_party_certification",
+        "claim": {
+          "period": "March 2026",
+          "text": "H&M’s climate targets for 2030 and 2040 are in line with limiting global warming to 1.5°C.",
+          "mark": "in line with limiting global warming to 1.5°C",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05"
+          ]
+        },
+        "record": {
+          "period": "2022 to 2026",
+          "text": "The Science Based Targets initiative, which checks company targets, lists both as validated. The NewClimate Institute rated the targets high in 2025, but the plan as a whole only moderate.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-07",
+            "E-08"
+          ]
+        }
+      }
+    ],
+    "flags": [
+      {
+        "type": "Data Contradiction",
+        "severity": "high",
+        "description": "A scorecard in H&M’s online shop says a dress was made with 20% less water. The news site Quartz found it used 20% more, and that over half of the scorecards made clothes look better than they were. H&M removed them all and said it had found a few errors.",
+        "source": "E-01; E-02"
+      },
+      {
+        "type": "Greenwashing Language",
+        "severity": "medium",
+        "description": "Clothes in the “Conscious” collection are made of sustainable materials or with sustainable methods. In 2019 Norway’s consumer authority found this misleading because H&M did not explain it. In 2022 the Dutch regulator found “Conscious” unclear too, and H&M promised clearer claims.",
+        "source": "E-03; E-04"
+      },
+      {
+        "type": "Negative News",
+        "severity": "high",
+        "description": "H&M supports the start-up Syre so that textile waste can be recycled into new polyester on a large scale. H&M told its staff it is selling its stake in Syre. The seven-year deal to buy recycled polyester from Syre for 600 million dollars ends completely.",
+        "source": "E-05; E-06"
+      },
+      {
+        "type": "Vague Claims",
+        "severity": "medium",
+        "description": "By 2030 H&M wants to cut its emissions by 56% compared with 2019, not counting how customers wash and dry clothes. H&M reports 41% less than in 2019 from its own operations and 34.6% less from its supply chain and other indirect sources. An independent review in June 2025 saw it roughly on track.",
+        "source": "E-05; E-07"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "News",
+        "title": "Plaintiffs Drop Lawsuit Over H&M’s “Misleading” Sustainability Scorecards",
+        "org": "The Fashion Law",
+        "short": "The Fashion Law",
+        "date": "2023-12-18",
+        "url": "https://www.thefashionlaw.com/plaintiffs-drop-lawsuit-over-hms-misleading-sustainability-scorecards/",
+        "speaker": "press",
+        "says": "Reports that two buyers dropped their New York lawsuit over H&M’s scorecards, and gives its example of a dress shown with 20% less water although Quartz found it used 20% more. It also reports that a judge in Missouri dismissed a second lawsuit in May 2023.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "states"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.5,
+        "relevance": 0.8,
+        "weight": 0.65
+      },
+      {
         "id": "E-02",
         "kind": "News",
-        "title": "BP scales back emissions-reduction pledge in strategy reset",
-        "org": "Reuters",
-        "date": "2023-02-07",
-        "url": "https://www.reuters.com/business/energy/",
-        "quote": "BP cut its 2030 emissions-reduction target from 35-40% to 20-30% while extending planned oil and gas output.",
-        "reliability": 0.85,
+        "title": "H&M defends transparency amid claims of ‘bogus’ environmental scores",
+        "org": "Just Style",
+        "short": "Just Style",
+        "date": "2022-07-05",
+        "url": "https://www.just-style.com/news/hm-defends-transparency-amid-claims-of-bogus-environmental-scores/",
+        "speaker": "press",
+        "says": "Reports on Quartz’s finding that over half of H&M’s scorecards showed clothes as better for the environment than they were. H&M answered that it was taking the scorecards down and had found a couple of irregularities due to technical issues and human error.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "contradicts"
+          },
+          {
+            "part": "data_consistency"
+          }
+        ],
+        "reliability": 0.6,
         "recency": 0.5,
-        "relevance": 0.92,
-        "weight": 0.8
+        "relevance": 0.85,
+        "weight": 0.67
       },
       {
         "id": "E-03",
         "kind": "News",
-        "title": "Analysis: BP's spending plans versus 'beyond petroleum' narrative",
-        "org": "Carbon Tracker",
-        "date": "2023-03-21",
-        "url": "https://carbontracker.org/reports/",
-        "quote": "Capital allocation remains weighted towards upstream hydrocarbons relative to transition businesses, inconsistent with the net-zero narrative.",
+        "title": "Forbrukertilsynet: – H&M driver ulovlig miljømarkedsføring",
+        "org": "NRK",
+        "short": "NRK",
+        "date": "2019-06-07",
+        "url": "https://www.nrk.no/tromsogfinnmark/forbrukertilsynet-refser-h_m-for-ulovlig-miljomarkedsforing-1.14578730",
+        "speaker": "press",
+        "says": "Norway’s public broadcaster reports that the consumer authority wrote to H&M that its “Conscious” marketing was misleading and against Norwegian marketing law, because the website did not explain the claim. The authority demanded changes; H&M said it was already in contact with it.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "states"
+          },
+          {
+            "part": "negative_news"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
         "reliability": 0.6,
         "recency": 0.5,
         "relevance": 0.85,
@@ -534,30 +666,1381 @@
       },
       {
         "id": "E-04",
-        "kind": "News",
-        "title": "Factcheck: BP advertising and lobbying record on climate",
-        "org": "Carbon Brief",
-        "date": "2019-10-15",
-        "url": "https://www.carbonbrief.org/",
-        "quote": "Analysis of BP's public messaging found low-carbon themes dominate advertising despite over 96% of capex remaining in oil and gas.",
-        "reliability": 0.6,
+        "kind": "Filing",
+        "title": "Going forward, Decathlon and H&M will provide better information about sustainability to consumers",
+        "org": "Authority for Consumers and Markets (ACM)",
+        "short": "ACM press release",
+        "date": "2022-09-13",
+        "url": "https://www.acm.nl/en/publications/going-forward-decathlon-and-handm-will-provide-better-information-about-sustainability-consumers",
+        "speaker": "regulator",
+        "says": "The Dutch regulator says H&M used terms such as “Conscious” without clearly stating the benefit. H&M promised to change or drop such claims and to donate 500,000 euros, and the regulator imposed no sanctions.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "context"
+          },
+          {
+            "part": "negative_news"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.9,
         "recency": 0.5,
-        "relevance": 0.78,
-        "weight": 0.64
+        "relevance": 0.9,
+        "weight": 0.85
       },
       {
         "id": "E-05",
         "kind": "Document",
-        "title": "BP Net Zero Ambition Report 2020",
-        "org": "BP",
-        "date": "2020-02-12",
-        "url": "https://www.bp.com/en/global/corporate/sustainability.html",
-        "quote": "Our ambition is to be a net zero company by 2050 or sooner, and to help the world get to net zero.",
+        "title": "H&M Group Annual and Sustainability Report 2025",
+        "org": "H&M Group",
+        "short": "H&M report 2025",
+        "date": "2026-03-26",
+        "url": "https://hmgroup.com/wp-content/uploads/2026/03/HM-Group-Annual-and-sustainability-report-2025.pdf",
+        "speaker": "company",
+        "says": "H&M’s own report on the year to November 2025, with its climate and material targets, its emissions and its support for Syre. All figures are the company’s own; the auditor Deloitte checked the sustainability part with limited assurance.",
+        "stance": [
+          {
+            "finding": 3,
+            "stance": "states"
+          },
+          {
+            "finding": 4,
+            "stance": "states"
+          },
+          {
+            "finding": 5,
+            "stance": "states"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "third_party_certification"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.8,
+        "relevance": 0.95,
+        "weight": 0.65
+      },
+      {
+        "id": "E-06",
+        "kind": "News",
+        "title": "H&M Exits Syre, Ending $600 Million Recycled Polyester Deal",
+        "org": "WWD",
+        "short": "WWD",
+        "date": "2026-12-21",
+        "url": "https://wwd.com/sourcing-journal/industry-news/hm-syre-recycled-polyester-offtake-exit-1239509122/",
+        "speaker": "press",
+        "says": "Reports that H&M told its staff it is selling its stake in the recycling start-up Syre and ending the partnership. The head of Syre confirmed that the seven-year agreement to buy its polyester ends completely.",
+        "stance": [
+          {
+            "finding": 3,
+            "stance": "contradicts"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.95,
+        "relevance": 0.9,
+        "weight": 0.78
+      },
+      {
+        "id": "E-07",
+        "kind": "Document",
+        "title": "Corporate Climate Responsibility Monitor 2025: Fashion sector deep dive",
+        "org": "NewClimate Institute",
+        "short": "NewClimate review",
+        "date": "2025-06",
+        "url": "https://newclimate.org/sites/default/files/2025-07/newclimate-publication-ccrm2025-fashion-jun25.pdf",
+        "speaker": "research",
+        "says": "A research institute, working with Carbon Market Watch, rates H&M’s climate targets high and its climate plan as a whole moderate. It sees emissions roughly on track, but finds no target to make fewer clothes. It used published figures without checking them.",
+        "stance": [
+          {
+            "finding": 4,
+            "stance": "supports"
+          },
+          {
+            "finding": 5,
+            "stance": "supports"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "data_consistency"
+          }
+        ],
         "reliability": 0.55,
         "recency": 0.5,
-        "relevance": 0.68,
-        "weight": 0.59
+        "relevance": 0.85,
+        "weight": 0.65
+      },
+      {
+        "id": "E-08",
+        "kind": "Database",
+        "title": "Target dashboard",
+        "org": "Science Based Targets initiative",
+        "short": "SBTi targets",
+        "date": "2026-12-22",
+        "date_label": "list of 22 December 2026",
+        "url": "https://sciencebasedtargets.org/target-dashboard",
+        "speaker": "certifier",
+        "says": "The public list of company climate targets that this body has checked. H&M Group’s targets for 2030 and 2040 are marked as validated for 1.5°C, and its net zero target for 2040 as validated.",
+        "stance": [
+          {
+            "finding": 5,
+            "stance": "supports"
+          },
+          {
+            "part": "third_party_certification"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.95,
+        "relevance": 0.9,
+        "weight": 0.89
+      },
+      {
+        "id": "E-09",
+        "kind": "Filing",
+        "title": "Memorandum and Order, Sally v. H&M Hennes & Mauritz LP",
+        "org": "US District Court, Eastern District of Missouri",
+        "short": "US court order",
+        "date": "2026-02-19",
+        "url": "https://www.govinfo.gov/content/pkg/USCOURTS-moed-4_23-cv-01451/pdf/USCOURTS-moed-4_23-cv-01451-0.pdf",
+        "speaker": "court",
+        "says": "The court lets a buyer’s claims about the green tags on two H&M garments go ahead, and dismisses those about H&M’s website. At this stage it has to assume that the buyer’s allegations are true; it does not decide whether they are.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.8,
+        "relevance": 0.7,
+        "weight": 0.85
       }
+    ],
+    "not_checked": [
+      "H&M’s figures for 2025 come from its own report. The auditor checked them only with limited assurance.",
+      "Quartz’s original article could not be opened. Its findings are taken from The Fashion Law and Just Style.",
+      "The 2019 letter of Norway’s consumer authority could not be found on its website. Its content is taken from the broadcaster NRK.",
+      "What happened in the US lawsuit over recycled polyester after 19 February 2026 could not be checked, because the court’s records could not be opened.",
+      "The news that H&M is leaving Syre was one day old when this was checked. Details may still change.",
+      "The search for action by regulators used web searches, not the register of each authority."
+    ]
+  },
+  "patagonia": {
+    "company_name": "Patagonia",
+    "kind": "sample",
+    "facts_checked_at": "2026-12-22",
+    "rubric_version": "3.3",
+    "score": 24,
+    "risk_level": "Low Risk",
+    "verdict": "Patagonia has validated climate targets and admits its problems openly, but its emissions are higher than in fiscal 2017.",
+    "summary": "Patagonia has validated climate targets and admits its problems openly, but its emissions are higher than in fiscal 2017.",
+    "dimension_scores": {
+      "specificity": 3,
+      "data_consistency": 7,
+      "third_party_certification": 3,
+      "negative_news": 5,
+      "greenwashing_language": 6
+    },
+    "parts": {
+      "specificity": {
+        "score": 3,
+        "reason": "Its goals for fiscal 2030 and 2040 have percentages and a base year. In 2021 they replaced an older goal, to be carbon neutral by 2025."
+      },
+      "data_consistency": {
+        "score": 7,
+        "reason": "Patagonia aims for large cuts, but its emissions are about 19% above fiscal 2017, Trellis reports. The company itself published the latest rise."
+      },
+      "third_party_certification": {
+        "score": 3,
+        "reason": "The Science Based Targets initiative lists its climate targets as validated. The company and the trade paper WWD call it a certified B Corp."
+      },
+      "negative_news": {
+        "score": 5,
+        "reason": "Trade media wrote that it struggles to lower its emissions. A French advertising jury objected to one email in 2022. No ruling or fine was found for the past 12 months."
+      },
+      "greenwashing_language": {
+        "score": 6,
+        "reason": "“We’re in business to save our home planet” has no measure behind it. But Patagonia also says that nothing it does is sustainable."
+      }
+    },
+    "findings": [
+      {
+        "id": 1,
+        "verdict": "not_there_yet",
+        "part": "data_consistency",
+        "claim": {
+          "period": "on its website",
+          "text": "Patagonia aims to cut emissions from purchases, transport and business travel by 55% by fiscal 2030, compared with fiscal 2017.",
+          "mark": "55% by fiscal 2030",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01"
+          ]
+        },
+        "record": {
+          "period": "year to April 2025",
+          "text": "Patagonia’s total emissions fell after fiscal 2023, then rose 2% to 182,646 tonnes in fiscal 2025. That is about 19% more than in fiscal 2017, reports the news site Trellis.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-02"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "verdict": "walked_back",
+        "part": "specificity",
+        "claim": {
+          "period": "November 2020",
+          "text": "Patagonia will be carbon neutral by 2025, across its business and supply chain.",
+          "mark": "carbon neutral by 2025",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03"
+          ]
+        },
+        "record": {
+          "period": "since 2021",
+          "text": "Patagonia dropped this goal because it would have relied on offsets, which pay for cuts elsewhere. It now aims to cut all its emissions by 90% and reach net zero by fiscal 2040.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-04"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "verdict": "backed_up",
+        "part": "third_party_certification",
+        "claim": {
+          "period": "on its website",
+          "text": "Patagonia is confident that its climate goals fit the aim of limiting warming to 1.5°C.",
+          "mark": "limiting warming to 1.5°C",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01"
+          ]
+        },
+        "record": {
+          "period": "December 2026",
+          "text": "The Science Based Targets initiative, which checks companies’ climate targets, lists Patagonia’s targets for fiscal 2030 and 2040 as validated and in line with 1.5°C.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-05"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "verdict": "too_vague",
+        "part": "greenwashing_language",
+        "claim": {
+          "period": "as its mission since 2018",
+          "text": "We’re in business to save our home planet.",
+          "mark": "save our home planet",
+          "current": true,
+          "is_quote": true,
+          "evidence_ids": [
+            "E-03",
+            "E-04"
+          ]
+        },
+        "record": {
+          "period": "November 2025",
+          "text": "No number, date or measure goes with this sentence. In Patagonia’s report of 2025, its chief executive wrote that the company’s existence seems to run counter to its purpose.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03",
+            "E-04"
+          ]
+        }
+      }
+    ],
+    "flags": [
+      {
+        "type": "Data Contradiction",
+        "severity": "medium",
+        "description": "Patagonia aims to cut emissions from purchases, transport and business travel by 55% by fiscal 2030, compared with fiscal 2017. Patagonia’s total emissions fell after fiscal 2023, then rose 2% to 182,646 tonnes in fiscal 2025. That is about 19% more than in fiscal 2017, reports the news site Trellis.",
+        "source": "E-01; E-02"
+      },
+      {
+        "type": "Vague Claims",
+        "severity": "high",
+        "description": "Patagonia will be carbon neutral by 2025, across its business and supply chain. Patagonia dropped this goal because it would have relied on offsets, which pay for cuts elsewhere. It now aims to cut all its emissions by 90% and reach net zero by fiscal 2040.",
+        "source": "E-03; E-01; E-04"
+      },
+      {
+        "type": "Greenwashing Language",
+        "severity": "medium",
+        "description": "We’re in business to save our home planet. No number, date or measure goes with this sentence. In Patagonia’s report of 2025, its chief executive wrote that the company’s existence seems to run counter to its purpose.",
+        "source": "E-03; E-04"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "Document",
+        "title": "Climate goals - Patagonia Australia",
+        "org": "Patagonia",
+        "short": "Patagonia website",
+        "date": "2026-12-22",
+        "date_label": "read on 22 December 2026",
+        "url": "https://www.patagonia.com.au/pages/climate-goals",
+        "speaker": "company",
+        "says": "Patagonia’s own page with its climate goals for fiscal 2030 and 2040 and its emissions for fiscal 2023, 200,119 tonnes in total. It says that the Science Based Targets initiative has checked the goals.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "states"
+          },
+          {
+            "finding": 2,
+            "stance": "context"
+          },
+          {
+            "finding": 3,
+            "stance": "states"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "data_consistency"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.95,
+        "relevance": 0.95,
+        "weight": 0.65
+      },
+      {
+        "id": "E-02",
+        "kind": "News",
+        "title": "Inside Patagonia’s comprehensive plan to counter rising emissions",
+        "org": "Trellis",
+        "short": "Trellis",
+        "date": "2025-11-12",
+        "url": "https://trellis.net/article/patagonias-comprehensive-plan-counter-rising-emissions/",
+        "speaker": "press",
+        "says": "An article on Patagonia’s first full report. Emissions rose by 2% to 182,646 tonnes in fiscal 2025 and are about 19% higher than in fiscal 2017, but the company has made significant progress with its materials.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "context"
+          },
+          {
+            "part": "data_consistency"
+          },
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.65,
+        "relevance": 0.9,
+        "weight": 0.72
+      },
+      {
+        "id": "E-03",
+        "kind": "Document",
+        "title": "Patagonia strengthens commitment to saving our home planet with the hire of Beth Thoren as Environmental Action & Initiatives Director",
+        "org": "Patagonia",
+        "short": "Patagonia press release",
+        "date": "2020-11-19",
+        "url": "https://www.patagoniaworks.com/press/2020/11/19/patagonia-strengthens-commitment-to-saving-our-home-planet-with-the-hire-of-beth-thoren-as-environmental-action-amp-initiatives-director",
+        "speaker": "company",
+        "says": "A press release about a new director. It names the goal of being carbon neutral by 2025, across the business and supply chain, gives the company’s mission in one sentence and calls Patagonia a certified B Corporation.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "states"
+          },
+          {
+            "finding": 4,
+            "stance": "states"
+          },
+          {
+            "part": "third_party_certification"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.5,
+        "relevance": 0.85,
+        "weight": 0.65
+      },
+      {
+        "id": "E-04",
+        "kind": "News",
+        "title": "The Billion-Dollar Patagonia Paradox",
+        "org": "WWD",
+        "short": "WWD",
+        "date": "2025-11-13",
+        "url": "https://wwd.com/sourcing-journal/sustainability/the-paradox-of-patagonia-still-generates-billions-emissions-1238859314/",
+        "speaker": "press",
+        "says": "An article on Patagonia’s report of November 2025. It says that Patagonia gave up the goal of being carbon neutral and missed some of its goals for 2025. It calls the company a B Corp and quotes its words “Nothing we do is sustainable”.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "contradicts"
+          },
+          {
+            "finding": 4,
+            "stance": "context"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "third_party_certification"
+          },
+          {
+            "part": "negative_news"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.65,
+        "relevance": 0.85,
+        "weight": 0.7
+      },
+      {
+        "id": "E-05",
+        "kind": "Database",
+        "title": "Target dashboard",
+        "org": "Science Based Targets initiative",
+        "short": "SBTi targets",
+        "date": "2026-12-22",
+        "date_label": "list of 22 December 2026",
+        "url": "https://sciencebasedtargets.org/target-dashboard",
+        "speaker": "certifier",
+        "says": "The initiative’s public list of company targets, also offered there as an Excel file. Under the name of the parent company, Patagonia Works, the targets for fiscal 2030 and 2040 and the net zero target are marked as validated.",
+        "stance": [
+          {
+            "finding": 3,
+            "stance": "supports"
+          },
+          {
+            "part": "third_party_certification"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.95,
+        "relevance": 0.9,
+        "weight": 0.89
+      },
+      {
+        "id": "E-06",
+        "kind": "News",
+        "title": "How Patagonia, Google, Microsoft, Amazon and PepsiCo are working to rein in emissions",
+        "org": "Trellis",
+        "short": "Trellis",
+        "date": "2026-03-04",
+        "url": "https://trellis.net/article/patagonia-google-microsoft-amazon-pepsico-struggling-limit-emissions/",
+        "speaker": "press",
+        "says": "An overview of five US companies that struggle to lower their emissions. It repeats that Patagonia’s emissions rose by 2% in fiscal 2025 and notes that none of the five has given up its ambitions.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.8,
+        "relevance": 0.65,
+        "weight": 0.66
+      },
+      {
+        "id": "E-07",
+        "kind": "Filing",
+        "title": "Avis du JDP n°862/22 – Habillement – Accessoires Textiles",
+        "org": "Jury de Déontologie Publicitaire",
+        "short": "French advertising jury",
+        "date": "2022-08-03",
+        "url": "https://www.jdp-pub.org/avis/patagonia-courriel-publicitaire-plainte-fondee/",
+        "speaker": "watchdog",
+        "says": "Decision in French on an email that presented the brand’s clothes as a way to protect the oceans. The jury found that too sweeping. A communications agency said it had written the line without the company’s approval. Only the page’s address names the company.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.5,
+        "relevance": 0.55,
+        "weight": 0.85
+      }
+    ],
+    "not_checked": [
+      "Patagonia’s figures are its own. No outside check of those for fiscal 2025 was found, and no figures at all for fiscal 2026.",
+      "Patagonia’s main website and its full report of 2025 did not open. Its Australian website, its press site and articles about the report were used instead.",
+      "The figures for fiscal 2023 and fiscal 2025 come from different pages. Whether they were worked out in the same way could not be checked.",
+      "Trellis puts the rise since fiscal 2017 at about 19%. The starting point given in other reviews is lower and would mean a rise of about 25%.",
+      "That Patagonia is a certified B Corp comes from the company and the press. The label’s own directory could not be opened.",
+      "Working conditions at suppliers were left out because they are not about the environment.",
+      "The search for action by regulators used web searches, not the register of each authority."
+    ]
+  },
+  "tesla": {
+    "company_name": "Tesla",
+    "kind": "sample",
+    "facts_checked_at": "2026-12-22",
+    "rubric_version": "3.3",
+    "score": 63,
+    "risk_level": "High Risk",
+    "verdict": "Tesla has figures to back its cars, but no detailed plan for net zero, and a regulator was investigating its emissions reports.",
+    "summary": "Tesla has figures to back its cars, but no detailed plan for net zero, and a regulator was investigating its emissions reports.",
+    "dimension_scores": {
+      "specificity": 10,
+      "data_consistency": 9,
+      "third_party_certification": 15,
+      "negative_news": 18,
+      "greenwashing_language": 11
+    },
+    "parts": {
+      "specificity": {
+        "score": 10,
+        "reason": "In July 2026 Tesla set a target of net zero by 2040. It has no steps before that year and no detailed plan."
+      },
+      "data_consistency": {
+        "score": 9,
+        "reason": "Its figure of 73% fewer emissions for cars in Europe fits an independent study of average cars. Its total for avoided emissions is its own estimate."
+      },
+      "third_party_certification": {
+        "score": 15,
+        "reason": "Tesla has no approved science-based target. An independent firm reviewed figures for a little under 2% of its emissions; no review is stated for the rest."
+      },
+      "negative_news": {
+        "score": 18,
+        "reason": "In June 2026 the air regulator for the San Francisco area was investigating Tesla’s emissions reports. It had sent 45 notices of alleged violations that year, all still open."
+      },
+      "greenwashing_language": {
+        "score": 11,
+        "reason": "In 2023 Elon Musk said Tesla had helped the environment more than all other companies combined, without a figure. For its cars Tesla does publish figures."
+      }
+    },
+    "findings": [
+      {
+        "id": 1,
+        "verdict": "not_there_yet",
+        "part": "specificity",
+        "claim": {
+          "period": "July 2026",
+          "text": "Tesla will reach net zero by 2040, from its suppliers to the use of its products.",
+          "mark": "net zero by 2040",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01"
+          ]
+        },
+        "record": {
+          "period": "2023 to 2026",
+          "text": "It set no target before 2040 and gave no detailed plan. Emissions from suppliers and products rose 14% from 2023 to 2025, to about 56 million tonnes.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-02"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "verdict": "backed_up",
+        "part": "data_consistency",
+        "claim": {
+          "period": "July 2026",
+          "text": "In Europe a long-range Model 3 or Model Y causes 73% fewer emissions over its life than a comparable premium petrol car.",
+          "mark": "73% fewer emissions",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-02"
+          ]
+        },
+        "record": {
+          "period": "July 2025",
+          "text": "An independent study puts electric cars sold in the EU at 73% below petrol cars, with production included. It covers the average medium car, not Tesla in particular.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "verdict": "walked_back",
+        "part": "data_consistency",
+        "claim": {
+          "period": "in its sustainability report for 2022",
+          "text": "By 2030 Tesla would build and deliver 20 million vehicles a year.",
+          "mark": "20 million vehicles a year",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04"
+          ]
+        },
+        "record": {
+          "period": "May 2024",
+          "text": "The goal was missing from the report published in May 2024. Reuters called this another sign that Tesla was scaling back its car plans and turning to self-driving taxis.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "verdict": "too_vague",
+        "part": "greenwashing_language",
+        "claim": {
+          "period": "November 2023",
+          "text": "Tesla has done more to help the environment than all other companies combined.",
+          "mark": "than all other companies combined",
+          "current": false,
+          "is_quote": true,
+          "evidence_ids": [
+            "E-05"
+          ]
+        },
+        "record": {
+          "period": "2023 to 2026",
+          "text": "Elon Musk said this on stage and gave no figure for it. Tesla does publish an estimate of its own: its products avoided almost 37 million tonnes of emissions in 2025.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-05"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "verdict": "not_there_yet",
+        "part": "third_party_certification",
+        "claim": {
+          "period": "October 2021",
+          "text": "By October 2023 Tesla would hand in climate targets for the Science Based Targets initiative to check.",
+          "mark": "hand in climate targets",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-06"
+          ]
+        },
+        "record": {
+          "period": "2022 to 2026",
+          "text": "The pledge has expired, and the initiative lists no approved target for Tesla. It had paused its checks of carmakers’ targets from March 2022 to March 2024.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-06",
+            "E-07"
+          ]
+        }
+      }
+    ],
+    "flags": [
+      {
+        "type": "Vague Claims",
+        "severity": "medium",
+        "description": "Tesla will reach net zero by 2040, from its suppliers to the use of its products. It set no target before 2040 and gave no detailed plan. Emissions from suppliers and products rose 14% from 2023 to 2025, to about 56 million tonnes.",
+        "source": "E-01; E-02"
+      },
+      {
+        "type": "Data Contradiction",
+        "severity": "high",
+        "description": "By 2030 Tesla would build and deliver 20 million vehicles a year. The goal was missing from the report published in May 2024. Reuters called this another sign that Tesla was scaling back its car plans and turning to self-driving taxis.",
+        "source": "E-04"
+      },
+      {
+        "type": "Greenwashing Language",
+        "severity": "medium",
+        "description": "Tesla has done more to help the environment than all other companies combined. Elon Musk said this on stage and gave no figure for it. Tesla does publish an estimate of its own: its products avoided almost 37 million tonnes of emissions in 2025.",
+        "source": "E-05; E-01"
+      },
+      {
+        "type": "Lack of Certification",
+        "severity": "medium",
+        "description": "By October 2023 Tesla would hand in climate targets for the Science Based Targets initiative to check. The pledge has expired, and the initiative lists no approved target for Tesla. It had paused its checks of carmakers’ targets from March 2022 to March 2024.",
+        "source": "E-06; E-07"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "News",
+        "title": "Tesla sets net-zero target for first time",
+        "org": "Trellis",
+        "short": "Trellis",
+        "date": "2026-07-22",
+        "url": "https://trellis.net/article/tesla-first-net-zero-target/",
+        "speaker": "press",
+        "says": "Reports that Tesla’s Impact Report of July 2026 promises net zero by 2040, without a target before that or a detailed plan. The emission figures and the estimate of almost 37 million tonnes avoided are Tesla’s own.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "states"
+          },
+          {
+            "finding": 4,
+            "stance": "context"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "data_consistency"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.8,
+        "relevance": 0.95,
+        "weight": 0.76
+      },
+      {
+        "id": "E-02",
+        "kind": "Document",
+        "title": "What is the carbon footprint of a Tesla?",
+        "org": "GreenCalculus",
+        "short": "GreenCalculus",
+        "date": "2026-10-12",
+        "date_label": "reviewed October 2026",
+        "url": "https://greencalculus.com/guides/carbon-footprint-of-tesla/",
+        "speaker": "website",
+        "says": "Takes its figures from Tesla’s report for 2025. An independent firm reviewed those for Tesla’s own sites and electricity, a little under 2% of 57.6 million tonnes. The report does not say so for cars or suppliers. The 73% for Europe is Tesla’s own figure.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "context"
+          },
+          {
+            "finding": 2,
+            "stance": "states"
+          },
+          {
+            "part": "data_consistency"
+          },
+          {
+            "part": "third_party_certification"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.95,
+        "relevance": 0.85,
+        "weight": 0.65
+      },
+      {
+        "id": "E-03",
+        "kind": "Document",
+        "title": "Life-cycle greenhouse gas emissions from passenger cars in the European Union: A 2025 update and key factors to consider",
+        "org": "International Council on Clean Transportation",
+        "short": "ICCT study",
+        "date": "2025-07-08",
+        "url": "https://theicct.org/publication/electric-cars-life-cycle-analysis-emissions-europe-jul25/",
+        "speaker": "research",
+        "says": "A non-profit research institute calculates that battery cars sold in the EU in 2025 cause 73% fewer emissions over their life than petrol cars. It counts production, electricity, maintenance and recycling for average medium cars, not for Tesla in particular.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "supports"
+          },
+          {
+            "part": "data_consistency"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.65,
+        "relevance": 0.75,
+        "weight": 0.64
+      },
+      {
+        "id": "E-04",
+        "kind": "News",
+        "title": "Tesla drops reference to its goal of delivering 20 million vehicles annually in impact report",
+        "org": "Reuters",
+        "short": "Reuters, in Deccan Herald",
+        "date": "2024-05-23",
+        "url": "https://www.deccanherald.com/business/tesla-drops-reference-to-its-goal-of-delivering-20-million-vehicles-annually-in-impact-report-3036066",
+        "speaker": "press",
+        "says": "Reports that Tesla’s Impact Report of May 2024, its yearly report on sustainability, leaves out the goal of 20 million vehicles a year by 2030. The report for 2022 still named it.",
+        "stance": [
+          {
+            "finding": 3,
+            "stance": "states"
+          }
+        ],
+        "reliability": 0.85,
+        "recency": 0.5,
+        "relevance": 0.9,
+        "weight": 0.8
+      },
+      {
+        "id": "E-05",
+        "kind": "News",
+        "title": "DealBook Summit 2023 Elon Musk Interview",
+        "org": "Rev",
+        "short": "Rev, interview transcript",
+        "date": "2023-11-30",
+        "url": "https://www.rev.com/transcripts/dealbook-summit-2023-elon-musk-interview-transcript",
+        "speaker": "company",
+        "says": "Transcript of an interview with Elon Musk, the head of Tesla, on stage at the New York Times DealBook Summit. He first compares sales of electric cars in the US, then makes this claim and gives no figure for the environment.",
+        "stance": [
+          {
+            "finding": 4,
+            "stance": "states"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.5,
+        "relevance": 0.9,
+        "weight": 0.69
+      },
+      {
+        "id": "E-06",
+        "kind": "Database",
+        "title": "Target dashboard",
+        "org": "Science Based Targets initiative",
+        "short": "SBTi targets",
+        "date": "2026-12-22",
+        "date_label": "list of 22 December 2026",
+        "url": "https://sciencebasedtargets.org/target-dashboard",
+        "speaker": "certifier",
+        "says": "The initiative’s public list of climate targets and pledges. Tesla’s pledge of October 2021 is marked as removed because it expired, and there is no approved target. The deadline, 31 October 2023, is in the Excel file offered on the same page.",
+        "stance": [
+          {
+            "finding": 5,
+            "stance": "states"
+          },
+          {
+            "part": "third_party_certification"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.95,
+        "relevance": 0.9,
+        "weight": 0.89
+      },
+      {
+        "id": "E-07",
+        "kind": "Filing",
+        "title": "FAQs",
+        "org": "Science Based Targets initiative",
+        "short": "SBTi questions and answers",
+        "date": "2026-12-22",
+        "date_label": "read on 22 December 2026",
+        "url": "https://sciencebasedtargets.org/faqs",
+        "speaker": "certifier",
+        "says": "The initiative explains that it paused its checks of carmakers’ targets in March 2022 and ended the pause on 20 March 2024. It says that carmakers whose pledges were affected got more time.",
+        "stance": [
+          {
+            "finding": 5,
+            "stance": "context"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.95,
+        "relevance": 0.75,
+        "weight": 0.86
+      },
+      {
+        "id": "E-08",
+        "kind": "News",
+        "title": "Bay Area Air District slaps Tesla’s Fremont factory with 17 violations in one day",
+        "org": "SFGATE",
+        "short": "SFGATE, on Yahoo",
+        "date": "2026-06-10",
+        "url": "https://www.yahoo.com/news/us/articles/bay-area-air-district-slaps-015719892.html",
+        "speaker": "press",
+        "says": "Reports that the regional air regulator sent Tesla’s factory in Fremont 17 notices of alleged violations in one day, 45 in the year so far, and was investigating Tesla’s emissions reports. All notices were still open then. Tesla did not answer the paper’s questions.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.8,
+        "relevance": 0.85,
+        "weight": 0.73
+      }
+    ],
+    "not_checked": [
+      "Tesla’s own website could not be opened. The figures from its report for 2025 are taken from Trellis and GreenCalculus.",
+      "Which firm reviewed Tesla’s figures, and how closely, could not be found out.",
+      "Whether Tesla was given more time to hand in its climate targets is not shown in the list of the Science Based Targets initiative.",
+      "No news was found on what became of the notices and the investigation in Fremont after June 2026.",
+      "The search for action by regulators used web searches, not the register of each authority.",
+      "Vehicle safety and driver assistance were left out because they are not about the environment."
+    ]
+  },
+  "bp": {
+    "company_name": "BP",
+    "kind": "sample",
+    "facts_checked_at": "2026-12-22",
+    "rubric_version": "3.3",
+    "score": 50,
+    "risk_level": "Medium Risk",
+    "verdict": "BP still aims for net zero by 2050, but it has dropped its planned cut in oil and gas production and eased its aims for 2030.",
+    "summary": "BP still aims for net zero by 2050, but it has dropped its planned cut in oil and gas production and eased its aims for 2030.",
+    "dimension_scores": {
+      "specificity": 6,
+      "data_consistency": 10,
+      "third_party_certification": 11,
+      "negative_news": 13,
+      "greenwashing_language": 10
+    },
+    "parts": {
+      "specificity": {
+        "score": 6,
+        "reason": "BP has two aims for 2030 with numbers and a base year. In February 2025 it gave up its aim for the carbon in the oil and gas it produces."
+      },
+      "data_consistency": {
+        "score": 10,
+        "reason": "BP believes its aims, taken together, fit the Paris Agreement. The TPI Centre finds its goal for 2050 in line with 1.5°C, but its aim for 2030 not aligned."
+      },
+      "third_party_certification": {
+        "score": 11,
+        "reason": "Deloitte checked eight figures for 2025 with limited assurance. BP names no outside approval of its targets. The main initiative for that takes none from oil producers."
+      },
+      "negative_news": {
+        "score": 13,
+        "reason": "US lawsuits that accuse BP and other oil companies of misleading people about climate change are open. In 2024 a German court stopped its “climate neutral” adverts."
+      },
+      "greenwashing_language": {
+        "score": 10,
+        "reason": "BP says it wants to help the world get to net zero, with no target or measure for this. Its aims for itself have percentages and dates."
+      }
+    },
+    "findings": [
+      {
+        "id": 1,
+        "verdict": "walked_back",
+        "part": "data_consistency",
+        "claim": {
+          "period": "August 2020",
+          "text": "BP’s oil and gas production would fall 40% by 2030, compared with 2019.",
+          "mark": "fall 40% by 2030",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01"
+          ]
+        },
+        "record": {
+          "period": "2025 and 2026",
+          "text": "BP first lowered the cut to 25%, then dropped it in February 2025. Production is to fall until 2027 and then grow by 2% a year until 2030. It would still be below the level of 2019.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-01",
+            "E-02",
+            "E-03"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "verdict": "walked_back",
+        "part": "specificity",
+        "claim": {
+          "period": "2020 to early 2025",
+          "text": "By 2050 or sooner, BP would cut the carbon in the oil and gas it produces to net zero.",
+          "mark": "the carbon in the oil and gas it produces",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04"
+          ]
+        },
+        "record": {
+          "period": "since February 2025",
+          "text": "BP retired this aim, which covered about 360 million tonnes of CO2 in 2019. Its two remaining aims cover its own operations and the emissions per unit of energy it sells.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "verdict": "not_there_yet",
+        "part": "data_consistency",
+        "claim": {
+          "period": "December 2026",
+          "text": "BP aims to cut emissions from its own operations by 45 to 50% by 2030, compared with 2019.",
+          "mark": "45 to 50% by 2030",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-03",
+            "E-04"
+          ]
+        },
+        "record": {
+          "period": "end of 2025",
+          "text": "BP’s own emissions had fallen 37%, from 54.5 to 34.3 million tonnes. By its count, selling assets took away 18 million tonnes. Until February 2025 the aim was 50%.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04",
+            "E-05"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "verdict": "too_vague",
+        "part": "negative_news",
+        "claim": {
+          "period": "before September 2024",
+          "text": "BP’s adverts in Germany called some of its lubricants and motor oils climate neutral.",
+          "mark": "climate neutral",
+          "current": false,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-06"
+          ]
+        },
+        "record": {
+          "period": "September 2024",
+          "text": "A court in Hamburg stopped these adverts because they did not explain well enough how that was achieved. This comes from Deutsche Umwelthilfe, the environmental group that sued BP.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-06"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "verdict": "too_vague",
+        "part": "greenwashing_language",
+        "claim": {
+          "period": "March 2026",
+          "text": "BP’s ambition is to help the world get to net zero.",
+          "mark": "help the world",
+          "current": true,
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04",
+            "E-05"
+          ]
+        },
+        "record": {
+          "period": "since February 2025",
+          "text": "BP’s report for 2025 names no target, date or measure for this. In February 2025 BP retired the five aims that were meant to help the world get there.",
+          "is_quote": false,
+          "evidence_ids": [
+            "E-04",
+            "E-05"
+          ]
+        }
+      }
+    ],
+    "flags": [
+      {
+        "type": "Data Contradiction",
+        "severity": "high",
+        "description": "BP’s oil and gas production would fall 40% by 2030, compared with 2019. BP first lowered the cut to 25%, then dropped it in February 2025. Production is to fall until 2027 and then grow by 2% a year until 2030. It would still be below the level of 2019.",
+        "source": "E-01; E-02; E-03"
+      },
+      {
+        "type": "Vague Claims",
+        "severity": "high",
+        "description": "By 2050 or sooner, BP would cut the carbon in the oil and gas it produces to net zero. BP retired this aim, which covered about 360 million tonnes of CO2 in 2019. Its two remaining aims cover its own operations and the emissions per unit of energy it sells.",
+        "source": "E-04"
+      },
+      {
+        "type": "Data Contradiction",
+        "severity": "medium",
+        "description": "BP aims to cut emissions from its own operations by 45 to 50% by 2030, compared with 2019. BP’s own emissions had fallen 37%, from 54.5 to 34.3 million tonnes. By its count, selling assets took away 18 million tonnes. Until February 2025 the aim was 50%.",
+        "source": "E-03; E-04; E-05"
+      },
+      {
+        "type": "Negative News",
+        "severity": "medium",
+        "description": "BP’s adverts in Germany called some of its lubricants and motor oils climate neutral. A court in Hamburg stopped these adverts because they did not explain well enough how that was achieved. This comes from Deutsche Umwelthilfe, the environmental group that sued BP.",
+        "source": "E-06"
+      },
+      {
+        "type": "Greenwashing Language",
+        "severity": "medium",
+        "description": "BP’s ambition is to help the world get to net zero. BP’s report for 2025 names no target, date or measure for this. In February 2025 BP retired the five aims that were meant to help the world get there.",
+        "source": "E-04; E-05"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-01",
+        "kind": "Document",
+        "title": "From International Oil Company to Integrated Energy Company: bp sets out strategy for decade of delivery towards net zero ambition",
+        "org": "BP",
+        "short": "BP press release",
+        "date": "2020-08-04",
+        "url": "https://www.bp.com/press-and-publications/press-releases/from-international-oil-company-to-integrated-energy-company-bp-sets-out-strategy-for-decade-of-delivery-towards-net-zero-ambition",
+        "speaker": "company",
+        "says": "BP’s strategy of August 2020. It expects oil and gas production to fall by 40%, from 2.6 million barrels of oil equivalent a day in 2019 to about 1.5 million in 2030.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "states"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.5,
+        "relevance": 0.95,
+        "weight": 0.65
+      },
+      {
+        "id": "E-02",
+        "kind": "News",
+        "title": "bp announces it will pivot back to oil and gas, cut renewables spending",
+        "org": "World Oil",
+        "short": "World Oil",
+        "date": "2025-02-26",
+        "url": "https://worldoil.com/news/2025/2/26/bp-announces-it-will-pivot-back-to-oil-and-gas-cut-renewables-spending/",
+        "speaker": "press",
+        "says": "An article written by Bloomberg and published by World Oil. BP gives up its plan to shrink production, last set at a cut of 25% by 2030, and now wants to reach 2.3 to 2.5 million barrels of oil equivalent a day by then.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "contradicts"
+          }
+        ],
+        "reliability": 0.6,
+        "recency": 0.65,
+        "relevance": 0.9,
+        "weight": 0.72
+      },
+      {
+        "id": "E-03",
+        "kind": "Filing",
+        "title": "BP Strategy and Outlook Update 2026: growing value per share",
+        "org": "BP",
+        "short": "BP strategy update",
+        "date": "2026-12-15",
+        "url": "https://www.sec.gov/Archives/edgar/data/313807/000165495426010550/a3873h.htm",
+        "speaker": "company",
+        "says": "BP’s update for investors, as filed with the US stock market regulator. It plans to grow production by 2% a year from 2027 to 2030 and to cut the emissions from its own operations by 45% to 50% by 2030, compared with 2019.",
+        "stance": [
+          {
+            "finding": 1,
+            "stance": "contradicts"
+          },
+          {
+            "finding": 3,
+            "stance": "states"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.95,
+        "relevance": 0.9,
+        "weight": 0.91
+      },
+      {
+        "id": "E-04",
+        "kind": "Document",
+        "title": "Our net zero ambition and aims",
+        "org": "BP",
+        "short": "BP’s net zero aims",
+        "date": "2025-02-26",
+        "date_label": "updated 26 February 2025",
+        "url": "https://www.bp.com/content/dam/bp/country-sites/nl_be/belgium/home/bp-net-zero-aims-at-a-glance.pdf",
+        "speaker": "company",
+        "says": "BP’s own list of its climate aims, with the older versions since 2020. In February 2025 it retired its earlier aims and kept two: one for its own operations and one for the emissions per unit of energy it sells.",
+        "stance": [
+          {
+            "finding": 2,
+            "stance": "states"
+          },
+          {
+            "finding": 3,
+            "stance": "states"
+          },
+          {
+            "finding": 5,
+            "stance": "states"
+          },
+          {
+            "part": "specificity"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.65,
+        "relevance": 0.95,
+        "weight": 0.65
+      },
+      {
+        "id": "E-05",
+        "kind": "Document",
+        "title": "bp Sustainability Report 2025",
+        "org": "BP",
+        "short": "BP report 2025",
+        "date": "2026-03-06",
+        "url": "https://www.bp.com/api/files/6cqieuqhq4no/master/6ISrW0tRFKSHbaBT7yeVNf/18b0bc82f1dcf6b0b4d1df187477f8c8/bp-sustainability-report-2025.pdf",
+        "speaker": "company",
+        "says": "BP’s own report on 2025, with emissions of 34.3 million tonnes from its own operations, 37% less than in 2019. The auditor Deloitte checked eight of its figures with limited assurance.",
+        "stance": [
+          {
+            "finding": 3,
+            "stance": "context"
+          },
+          {
+            "finding": 5,
+            "stance": "states"
+          },
+          {
+            "part": "data_consistency"
+          },
+          {
+            "part": "third_party_certification"
+          },
+          {
+            "part": "greenwashing_language"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.8,
+        "relevance": 0.95,
+        "weight": 0.65
+      },
+      {
+        "id": "E-06",
+        "kind": "Document",
+        "title": "Klimaklage der Deutschen Umwelthilfe erfolgreich: Mineralölkonzern BP darf Motorenöl nicht mehr wie bisher als „klimaneutral“ bewerben",
+        "org": "Deutsche Umwelthilfe",
+        "short": "Deutsche Umwelthilfe",
+        "date": "2024-09-03",
+        "url": "https://www.duh.de/presse/pressemitteilungen/pressemitteilung/klimaklage-der-deutschen-umwelthilfe-erfolgreich-mineraloelkonzern-bp-darf-motorenoel-nicht-mehr-wie/",
+        "speaker": "campaign_group",
+        "says": "Press release in German by the environmental group that sued BP. It says that the regional court in Hamburg ruled against the “climate neutral” adverts, because they gave consumers too little information.",
+        "stance": [
+          {
+            "finding": 4,
+            "stance": "states"
+          },
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.55,
+        "recency": 0.5,
+        "relevance": 0.9,
+        "weight": 0.65
+      },
+      {
+        "id": "E-07",
+        "kind": "Database",
+        "title": "BP: Transition Pathway Initiative",
+        "org": "TPI Centre, London School of Economics",
+        "short": "TPI Centre rating",
+        "date": "2026-06-22",
+        "date_label": "assessed 22 June 2026",
+        "url": "https://www.transitionpathwayinitiative.org/corporates/bp",
+        "speaker": "research",
+        "says": "An academic centre that rates companies’ climate targets by its own method. On 22 June 2026 it found BP’s goal for 2050 in line with 1.5°C, its course for 2035 in line with national pledges only, and its aim for 2030 not aligned.",
+        "stance": [
+          {
+            "part": "data_consistency"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.8,
+        "relevance": 0.85,
+        "weight": 0.84
+      },
+      {
+        "id": "E-08",
+        "kind": "Database",
+        "title": "Climate Litigation Updates (November 6, 2026)",
+        "org": "Sabin Center for Climate Change Law, Columbia University",
+        "short": "Sabin Center update",
+        "date": "2026-11-06",
+        "url": "https://climate.law.columbia.edu/news/climate-litigation-updates-november-6-2026",
+        "speaker": "research",
+        "says": "An overview of climate cases by a centre at Columbia University’s law school. It reports the rulings in New York and Oregon in cases against fossil fuel companies.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.86,
+        "recency": 0.95,
+        "relevance": 0.65,
+        "weight": 0.8
+      },
+      {
+        "id": "E-09",
+        "kind": "Filing",
+        "title": "Brief of the Federal Trade Commission as Amicus Curiae in Support of Defendants",
+        "org": "US Federal Trade Commission",
+        "short": "FTC court brief",
+        "date": "2026-12-02",
+        "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/ExxonMobile-ProposedAmicusBrief.pdf",
+        "speaker": "regulator",
+        "says": "A statement by the US consumer protection authority in the case of Washington, D.C. against BP, Chevron, ExxonMobil and Shell. It sums up the allegations and argues that they do not amount to deception.",
+        "stance": [
+          {
+            "part": "negative_news"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.95,
+        "relevance": 0.75,
+        "weight": 0.86
+      },
+      {
+        "id": "E-10",
+        "kind": "Filing",
+        "title": "Oil and Gas",
+        "org": "Science Based Targets initiative",
+        "short": "SBTi oil and gas policy",
+        "date": "2026-12-22",
+        "date_label": "read on 22 December 2026",
+        "url": "https://sciencebasedtargets.org/sectors/oil-and-gas",
+        "speaker": "certifier",
+        "says": "The initiative explains that it has taken no climate targets from oil and gas producers since March 2022. It paused its work on rules for them in April 2025 and plans to resume in early 2027.",
+        "stance": [
+          {
+            "part": "third_party_certification"
+          }
+        ],
+        "reliability": 0.9,
+        "recency": 0.95,
+        "relevance": 0.8,
+        "weight": 0.88
+      }
+    ],
+    "not_checked": [
+      "BP’s figures are taken from its own reports. Deloitte checked eight of those for 2025, with limited assurance.",
+      "The TPI Centre works out BP’s path by its own method. Its results cannot be compared one to one with BP’s figures.",
+      "The Hamburg ruling is known only from the group that won the case. Its text could not be found, nor whether BP appealed.",
+      "BP is sued together with other oil companies in more US climate cases than the ones named here.",
+      "The search for action by regulators used web searches, not the register of each authority."
     ]
   }
 }

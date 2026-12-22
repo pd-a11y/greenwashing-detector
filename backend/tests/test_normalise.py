@@ -1,5 +1,5 @@
 """
-Normaliser & cache-shaping tests (B's P0 + M5 passthrough duties).
+Normaliser & cache-shaping tests (what the web service has to pass through).
 
 Pins the two invariants the frontend depends on:
   1. Evidence reaching the API surface is ALWAYS object-shaped — legacy
@@ -15,7 +15,9 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import db.supabase as supabase_db
-from db.supabase import coerce_evidence_objects, _cache_to_job
+from db.supabase import (
+    coerce_evidence_objects, _cache_lookup, _cache_to_job, SAMPLE_FIELDS,
+)
 from routes.analyze import _normalise_job
 
 
@@ -26,20 +28,16 @@ FULL_EV = {
 }
 
 
-def test_supabase_client_uses_bounded_postgrest_timeout(monkeypatch):
-    captured = {}
-
-    def fake_create_client(url, key, options):
-        captured.update(url=url, key=key, options=options)
-        return "client"
-
+def test_the_database_client_has_a_time_limit_and_is_made_once(monkeypatch):
+    made = []
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_ANON_KEY", "test-key")
     monkeypatch.setattr(supabase_db, "_DB_TIMEOUT_SECONDS", 0.75)
-    monkeypatch.setattr(supabase_db, "create_client", fake_create_client)
+    monkeypatch.setattr("supabase.create_client", lambda url, key, options: made.append(options) or "client")
+    supabase_db._connect.cache_clear()
 
-    assert supabase_db.get_client() == "client"
-    assert captured["options"].postgrest_client_timeout == 0.75
+    assert [supabase_db.get_client(), supabase_db.get_client()] == ["client", "client"]
+    assert [options.postgrest_client_timeout for options in made] == [0.75]
 
 
 # ── coerce_evidence_objects ────────────────────────────────────────────────────
@@ -67,6 +65,26 @@ def test_coerce_garbage_inputs():
     assert coerce_evidence_objects(None) == []
     assert coerce_evidence_objects("not-a-list") == []
     assert coerce_evidence_objects([]) == []
+
+
+# ── _cache_lookup: a sample answers to its exact names only ────────────────────
+
+@pytest.mark.parametrize("key, names", [
+    ("patagonia", ["Patagonia", "Patagonia Inc", "patagonia inc."]),
+    ("tesla",     ["TESLA", "Tesla Inc", "Tesla Inc."]),
+    ("h&m",       ["H&M", "H & M", "H and M", "HM", "H&M Group"]),
+    ("bp",        ["BP", "bp plc"]),
+    ("shell",     ["Shell", "Shell plc", "  shell   PLC "]),
+])
+def test_cache_lookup_knows_exact_names_and_aliases(key, names):
+    for name in names:
+        assert _cache_lookup(name) is supabase_db._LOCAL_CACHE[key], name
+
+@pytest.mark.parametrize("name", [
+    "BPCE", "Bpost", "b", "", "Shell Vacations", "Tesla Motors", "Patagon", "H&M Home"])
+def test_cache_lookup_never_matches_a_part_of_a_name(name):
+    """BPCE and Bpost used to get the report of BP under their own name."""
+    assert _cache_lookup(name) is None
 
 
 # ── _cache_to_job (the P0 fix) ─────────────────────────────────────────────────
@@ -105,6 +123,26 @@ def test_cache_to_job_flag_severity_default():
     job = _cache_to_job("Co", entry)
     assert job["analysis_flags"][0]["severity"] == "medium"
 
+def test_sample_fields_reach_the_api_as_they_are_stored():
+    source = {"id": "E-01", "kind": "Document", "title": "t", "says": "Our own wording."}
+    sample = {
+        "score": 12, "risk_level": "Low Risk", "dimension_scores": {"specificity": 12},
+        "flags": [], "evidence": [source],
+        "kind": "sample", "facts_checked_at": "2026-12-22", "verdict": "One sentence.",
+        "findings": [{"id": 1, "verdict": "too_vague"}],
+        "parts": {"specificity": {"score": 12, "reason": "No base year."}},
+        "not_checked": ["Anything newer than the sources."],
+    }
+    job = _cache_to_job("Example Energy", sample)
+    out = _normalise_job(job)
+    for field in ("verdict", "findings", "parts", "kind", "facts_checked_at", "not_checked"):
+        assert job[field] == out[field] == sample[field], field
+    assert out["evidence"] == [source]
+
+def test_sample_fields_stay_away_when_the_sample_has_none():
+    job = _cache_to_job("OldCo", {"score": 1, "dimension_scores": {}, "flags": []})
+    assert not set(SAMPLE_FIELDS) & (set(job) | set(_normalise_job(job)))
+
 
 # ── _normalise_job ─────────────────────────────────────────────────────────────
 
@@ -137,6 +175,10 @@ def test_normalise_job_dual_casing_and_components():
 
 def test_normalise_job_keeps_missing_confidence_missing():
     assert _normalise_job(_base_job(confidence=None))["confidence"] is None
+
+def test_normalise_job_keeps_a_missing_part_missing():
+    out = _normalise_job(_base_job(dimension_scores={"specificity": 8}))
+    assert out["dimension_scores"] == out["dimensionScores"] == {"specificity": 8}
 
 def test_normalise_job_legacy_string_sources_coerced():
     out = _normalise_job(_base_job(sources=["https://a", "https://b"]))

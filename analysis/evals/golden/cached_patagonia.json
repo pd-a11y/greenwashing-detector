@@ -6,10 +6,10 @@
   "expected": {
     "relevant": true,
     "score_band": [
-      5,
-      45
+      4,
+      44
     ],
     "must_flag_types": null
   },
-  "note": "Known company; band pins the real-model layer, cache layer pins exact score elsewhere."
+  "note": "The band is the score of the sample report, 20 points either way."
 }

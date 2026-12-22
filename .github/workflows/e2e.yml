@@ -8,7 +8,8 @@ on:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: this version of Playwright doesn't know Ubuntu 26.04 yet
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code
@@ -19,18 +20,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      # backend/main.py imports the WeasyPrint PDF generator at startup,
-      # so the web-service won't boot without these system libraries.
-      - name: Install system libraries (WeasyPrint PDF rendering)
-        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
-
       - name: Install Python dependencies (both services)
         run: pip install -r requirements.txt
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: |
             frontend/package-lock.json
@@ -48,8 +44,7 @@ jobs:
         working-directory: e2e
         run: npx playwright install --with-deps chromium
 
-      # playwright.config.js boots the real three-service topology itself
-      # (web-service :8000, analysis-service :8001, Vite :5173) and injects
+      # playwright.config.js starts server.py and the site itself and injects
       # the hermetic env: USE_MOCK, closed-port Supabase URL, empty search
       # keys. No live API is ever called and no secret is required.
       - name: Run E2E tests

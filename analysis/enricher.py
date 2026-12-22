@@ -24,7 +24,7 @@ def _extract_quote(text: str | None) -> str | None:
 
 
 def _normalise_serper_date(date_str: str) -> str:
-    """Serper 返回相对日期如 '2 days ago'，转为 YYYY-MM-DD。"""
+    """Serper 返回相对日期如 '2 days ago'，转为 YYYY-MM-DD。看不懂的返回空字符串，绝不当成今天。"""
     if not date_str:
         return ""
     now = datetime.now()
@@ -46,7 +46,11 @@ def _normalise_serper_date(date_str: str) -> str:
     m = re.search(r"(\d+)\s*month", d)
     if m:
         return (now - timedelta(days=int(m.group(1)) * 30)).strftime("%Y-%m-%d")
-    return now.strftime("%Y-%m-%d")
+    m = re.search(r"(\d+)\s*year", d)
+    if m:
+        # 366：'1 year ago' 至少满一年，_recency 才不会把它算进最近 12 个月
+        return (now - timedelta(days=int(m.group(1)) * 366)).strftime("%Y-%m-%d")
+    return ""
 
 
 def _reindex(items: list[dict]) -> list[dict]:
@@ -113,6 +117,8 @@ async def fetch_news_serper(company_name: str) -> list[dict]:
 # ─── Guardian News（备用补充）────────────────────────────────────────────────
 
 async def fetch_news_guardian(company_name: str, max_items: int = 3) -> list[dict]:
+    """Only with a key that allows AI. The free one doesn't:
+    https://groups.google.com/g/guardian-api-talk/c/38ssHppSjMA"""
     api_key = os.environ.get("GUARDIAN_API_KEY")
     if not api_key:
         print("Guardian: no API key configured")
