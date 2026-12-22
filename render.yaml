@@ -1,0 +1,33 @@
+# The server on Render's free plan. DEPLOYMENT.md says how to set it up.
+# Free means: it sleeps after 15 minutes without a visitor and then needs about
+# a minute to wake up. Nothing is ever charged without a payment method.
+services:
+  - type: web
+    name: greencheck
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      # Only pages of this site may ask the server
+      - key: ALLOWED_ORIGINS
+        value: https://greenwashing-detector.vercel.app
+      # Every check uses up free requests at other services
+      - key: CHECKS_PER_VISITOR_PER_HOUR
+        value: "5"
+      - key: CHECKS_PER_DAY
+        value: "50"
+      # Nobody sees what other people checked
+      - key: LIST_REPORTS
+        value: "false"
+      # Render asks for these once. They are never written down here.
+      # GEMINI_API_KEY: only a paid key. Google's free plan is not for sites that
+      # people in Europe can open. DEPLOYMENT.md says more.
+      - key: SERPER_API_KEY
+        sync: false
+      - key: GUARDIAN_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
