@@ -113,6 +113,8 @@ async def fetch_news_serper(company_name: str) -> list[dict]:
 # ─── Guardian News（备用补充）────────────────────────────────────────────────
 
 async def fetch_news_guardian(company_name: str, max_items: int = 3) -> list[dict]:
+    """Only with a key that allows AI. The free one doesn't:
+    https://groups.google.com/g/guardian-api-talk/c/38ssHppSjMA"""
     api_key = os.environ.get("GUARDIAN_API_KEY")
     if not api_key:
         print("Guardian: no API key configured")
