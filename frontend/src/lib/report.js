@@ -8,8 +8,10 @@
 // finding and a source, no claim about a check nobody made.
 import { formatDate, formatDateTime, formatDay } from "./dates.js";
 import { PAGE_LIMIT, TEXT_LIMIT, thousands } from "./limits.js";
+import { upperFirst } from "./lists.js";
 import { modelName } from "./models.js";
 import { PARTS, partLevel, scoreLevel } from "./parts.js";
+import { RULES } from "./rules.js";
 import { explainWeight } from "./weights.js";
 import { toHref } from "../utils.js";
 
@@ -18,7 +20,6 @@ export const RUBRIC_VERSION = "3.3";
 const isNumber = value => typeof value === "number" && Number.isFinite(value);
 const list = value => (Array.isArray(value) ? value : []);
 const text = value => (typeof value === "string" ? value.trim() : "");
-const upperFirst = value => value.charAt(0).toUpperCase() + value.slice(1);
 
 /** A part's score, or null. Never 0 for "missing". */
 const partScore = value => (isNumber(value) && value >= 0 && value <= 20 ? value : null);
@@ -111,13 +112,15 @@ function sampleFinding(stored, index, company, sources) {
     n: index + 1,
     type: "pair",
     verdict: stored.verdict,
+    rules: list(stored.rules).map(({ id, who }) => ({ ...RULES[id], who })),
     claim: {
       ...side(stored.claim, sources),
       when: [`${company} ${verb}`, stored.claim.period].filter(Boolean).join(", "),
     },
     record: {
       ...side(stored.record, sources),
-      when: ["The record shows", stored.record.period].filter(Boolean).join(", "),
+      short: stored.record.short,
+      when: ["What we found", stored.record.period].filter(Boolean).join(", "),
     },
   };
 }
@@ -180,7 +183,7 @@ export function sampleReport(slug, stored) {
     level: scoreLevel(stored.score),
     verdict: stored.verdict,
     provisional: false,
-    label: `Sample report, not a live check. A language model prepared the facts and the scores from the linked sources on ${checked}.`,
+    label: `Example, not a live check. An AI collected the facts and set the score from the linked sources on ${checked}.`,
     date: checked,
     parts: PARTS.map(part => ({
       ...part,
@@ -299,9 +302,9 @@ export function liveReport(payload, input = null) {
     verdict: text(payload.summary) || null,
     provisional: score !== null && sources.length === 0,
     label: [
-      when ? `Live report, ${when}.` : "Live report.",
+      when ? `Live check, ${when}.` : "Live check.",
       snippetsOnly ? "Read from search previews, because the company’s page could not be opened." : "",
-      model && score !== null ? `Scored by ${model}${rubricVersion ? `, scale v${rubricVersion}` : ""}.` : "",
+      model && score !== null ? `An AI gave the points (${model}${rubricVersion ? `, scale v${rubricVersion}` : ""}).` : "",
     ].filter(Boolean).join(" "),
     date: formatDay(ranAt),
     ranAt,
@@ -320,7 +323,7 @@ export function liveReport(payload, input = null) {
 /** A citation that is ready to copy. */
 export function citationOf(report) {
   const level = report.level ? `${report.level} risk of greenwashing` : "not scored";
-  const what = report.kind === "sample" ? "GreenCheck sample report" : "GreenCheck live report";
+  const what = report.kind === "sample" ? "GreenCheck example report" : "GreenCheck live report";
   const score = report.score === null ? "" : ` ${report.score} of 100,`;
   const basis = report.provisional ? " Provisional, no outside sources found." : "";
   const scale = report.rubricVersion ? ` Scale v${report.rubricVersion}.` : "";

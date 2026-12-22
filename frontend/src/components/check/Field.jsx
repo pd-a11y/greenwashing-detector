@@ -59,8 +59,8 @@ export const CompanyField = ({ isMissing, ...rest }) => (
 
 export const WhereTextGoes = () => (
   <p className="check-privacy">
-    Your text is sent to a language model run by Google, Groq or Anthropic, so leave out anything
-    confidential.{" "}
+    Your text is sent to an AI run by Google, Groq or Anthropic. Leave out anything that should
+    stay secret.{" "}
     {PUBLIC_SERVER
       ? "The finished report is saved in this browser. On the server, only someone with its address can open it."
       : "The finished report is kept on the server, where other people who use this server can see it."}

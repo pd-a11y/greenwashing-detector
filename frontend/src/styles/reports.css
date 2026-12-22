@@ -1,9 +1,4 @@
-/* Reports: rows with score and small bar, and the tray for the two picks. */
-
-/* ---------- the small bar, on a scale from 0 to 100 ---------- */
-.mini-bar { display: flex; height: 20px; background: var(--empty); }
-.mini-bar span { flex: none; background: var(--c); }
-.mini-bar span:not(:last-child) { clip-path: inset(0 2px 0 0); }   /* a gap that takes no width, so 0 stays 0 */
+/* Reports: a row for each report, and the tray for the two picks. */
 
 /* ---------- groups ---------- */
 .r-group { margin-top: var(--gap); }
@@ -17,8 +12,8 @@
 
 /* ---------- a row ---------- */
 .r-row {
-  position: relative; display: grid; grid-template-columns: 44px 9.5rem minmax(0, 1fr); column-gap: 0;
-  grid-template-areas: "pick name name" ". score bar" ". when when" ". watch watch";
+  position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 0;
+  grid-template-areas: "pick name score" ". when when" ". watch watch";
   padding-block: 14px 12px; border-top: var(--line);
 }
 .r-row:last-child { border-bottom: var(--line); }
@@ -45,15 +40,13 @@ a.r-name:focus-visible { outline-offset: -3px; }        /* the score right below
   .r-pick input { appearance: auto; }
 }
 
-.r-score { grid-area: score; align-self: start; padding: 5px 10px 6px; border: 1px solid transparent; background: var(--c); line-height: 1.2; white-space: nowrap; }
+.r-score { grid-area: score; align-self: start; margin: 4px 0 0 12px; padding: 5px 10px 6px; border: 1px solid transparent; background: var(--c); line-height: 1.2; white-space: nowrap; }
 .r-score b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .r-score span { font-size: var(--t-small); }
 .r-score.outline { border-color: var(--black); }
 .r-score.none { padding-inline: 0; border-inline: 0; }
-.r-row .mini-bar { grid-area: bar; align-self: center; margin-left: 12px; }
 
-.r-when { grid-area: when; display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 16px; min-height: 44px; color: var(--grey); font-size: var(--t-small); }
-.r-when > span { padding-block: 10px; }        /* the same distance to the score with one line or two */
+.r-when { grid-area: when; display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 16px; padding-bottom: 10px; color: var(--grey); font-size: var(--t-small); }
 .r-when .prov { display: block; }
 .r-when .quiet-btn { color: var(--black); }
 .r-head { display: none; }
@@ -63,18 +56,17 @@ a.r-name:focus-visible { outline-offset: -3px; }        /* the score right below
   .r-rows { margin-top: 12px; }
   .r-none { margin-top: 8px; }
   .r-failed { margin-top: 40px; }
-  .r-row { grid-template-columns: 36px 7.75rem minmax(0, 1fr); padding-block: 8px 2px; }
+  .r-row { grid-template-columns: 36px minmax(0, 1fr) auto; padding-block: 8px 2px; }
   .r-name { padding-block: 9px 6px; }
   .r-pick input { width: 22px; height: 22px; }
   .r-score { padding: 3px 8px 4px; }
   .r-score b { font-size: 1rem; }
-  .r-row .mini-bar { height: 14px; }
 }
 
 @container page (min-width: 760px) {
-  .r-row, .r-head { grid-template-columns: 44px minmax(0, 1fr) 10.5rem 140px; column-gap: 20px; }
+  .r-row, .r-head { grid-template-columns: 44px minmax(0, 26rem) 12rem; column-gap: 24px; }
   .r-row {
-    grid-template-areas: "pick name score bar" "pick when score bar" ". watch watch watch";
+    grid-template-areas: "pick name score" "pick when score" ". watch watch";
     grid-template-rows: auto 1fr; padding-block: 22px;
   }
   .r-head { display: grid; margin-top: 20px; padding-bottom: 8px; color: var(--grey); font-size: var(--t-small); }
@@ -83,21 +75,13 @@ a.r-name:focus-visible { outline-offset: -3px; }        /* the score right below
   .r-name { margin-inline: 0; padding: 0; font-size: 1.5rem; line-height: 1.25; }
   a.r-name:focus-visible { outline-offset: 3px; }
   .r-pick { height: 60px; align-items: flex-start; padding-top: 2px; }
-  .r-score { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px; }
-  .r-score b { font-size: 1.875rem; line-height: 1; font-weight: 850; letter-spacing: -0.045em; }
-  .r-row .mini-bar { align-self: start; height: 24px; margin: 18px 0 0; }
-  .r-when { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; column-gap: 24px; min-height: 0; padding-top: 2px; }
-  .r-when > span { padding: 0; }
+  .r-score { display: flex; align-items: center; gap: 12px; min-height: 60px; margin: 0; padding: 0 16px; }
+  .r-score b { font-size: 2.25rem; line-height: 1; font-weight: 850; letter-spacing: -0.045em; }
+  .r-score span { font-size: var(--t-body); }
+  .r-when { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; column-gap: 24px; padding: 2px 0 0; }
   .r-when .quiet-btn { min-height: 28px; }
   .r-watch { margin-top: 10px; }
   .r-watch .quiet-btn { min-height: 34px; }
-}
-
-@container page (min-width: 1000px) {
-  .r-row, .r-head { grid-template-columns: 44px minmax(0, 1fr) 12rem clamp(240px, 28cqi, 320px); column-gap: 24px; }
-  .r-score { gap: 12px; padding: 0 16px; }
-  .r-score b { font-size: 2.25rem; }
-  .r-score span { font-size: var(--t-body); }
 }
 
 /* A finger needs more room than a mouse, also on a wide screen. */

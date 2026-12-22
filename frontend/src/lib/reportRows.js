@@ -15,14 +15,12 @@ export const rowOf = (report, ranAt = report.ranAt) => ({
   id: report.id,
   path: report.path,
   company: report.company,
+  about: report.about?.what ?? null,
   score: report.score,
   level: report.level,
-  parts: report.parts,
   provisional: report.provisional,
   time: report.kind === "sample" ? null : timeOf(ranAt),
-  when: report.kind === "sample"
-    ? report.date && `Facts checked ${report.date}`
-    : formatDateTime(ranAt),
+  when: report.kind === "sample" ? null : formatDateTime(ranAt),
 });
 
 export const sampleRows = () => SAMPLES.map(report => rowOf(report));
@@ -36,7 +34,7 @@ export const savedRows = history => history
   .filter(Boolean)
   .sort(newestFirst);
 
-/** @param results what getHistory() returned: no parts, so there is no small bar */
+/** @param results what getHistory() returned */
 export function serverRows(results, saved) {
   const here = new Set(saved.map(row => row.id));
   return results
@@ -47,9 +45,9 @@ export function serverRows(results, saved) {
         id: String(item.job_id),
         path: `/reports/${encodeURIComponent(item.job_id)}`,
         company: String(item.company_name).trim(),
+        about: null,
         score: level ? item.score : null,
         level,
-        parts: [],
         provisional: level !== null && item.provisional === true,
         time: timeOf(item.completed_at),
         when: formatDateTime(item.completed_at),

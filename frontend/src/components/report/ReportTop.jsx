@@ -34,7 +34,7 @@ export function SlimBar({ report, back, overWhite, children }) {
   return (
     <div className={`slim${overWhite ? " over-white" : ""}`} ref={bar}>
       <div className="wrap slim-in">
-        <Link className="back" to={back.to}>Back<span className="wide-only"> to {back.label}</span></Link>
+        <Link className="back" to={back.to} back={back.steps}>Back<span className="wide-only"> to {back.label}</span></Link>
         <p className="slim-name">
           <span className={`tag ${tone}`}>
             {report.score === null
@@ -74,15 +74,16 @@ export function VerdictBand({ report, bandRef }) {
           <p className="score none">Not scored</p>
         ) : (
           <p className={`score${provisional ? " outline" : ""}`}>
-            <span className="vh">Score </span>{score}<span className="vh"> of 100</span>
+            <span className="vh">Score </span>{score}<span className="of"> of 100</span>
           </p>
         )}
         <div className="band-text">
           <h1>{title}</h1>
+          {report.about && <p className="who">{report.about.who}</p>}
           {provisional && (
             <p className="verdict">
-              Provisional. No outside sources found. This score rests only on the company’s own
-              words, so treat it as a first read.
+              Only a first impression. We found no other sources, so this number rests on the
+              company’s own words.
             </p>
           )}
           {report.verdict && (

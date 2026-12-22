@@ -1,29 +1,17 @@
-// The rules that belong to each part, with a link to the official text.
-import { PARTS } from "../../lib/parts.js";
-import { RULES } from "../../lib/rules.js";
+// The rules that belong to each of the five parts, with a link to the official text.
+import { partRows, RULES_CHECKED } from "../../lib/rules.js";
+import { RuleRows } from "../Rules.jsx";
 
 export function RelatedRules() {
   return (
-    <section className="block wrap wide" id="rules">
-      <div className="row row-head">
-        <h2>Related rules</h2>
-        <p className="say">
-          For orientation, not legal advice. The score does not apply these rules. They show where a
-          reviewer would look next.
-        </p>
-      </div>
-      <ul className="rows" role="list">
-        {PARTS.map(part => (
-          <li className="row" key={part.key}>
-            <h3>{part.name}</h3>
-            <div className="rules">
-              {RULES[part.key].map(rule => (
-                <p key={rule.text}>{rule.href && <a href={rule.href}>{rule.name}</a>}{rule.text}</p>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <p className="say">
+        This is not legal advice. These rules ask about the same things as our five questions. The
+        score does not use them. In the examples, most findings name the rule that a reviewer would
+        look at next.
+      </p>
+      <RuleRows rows={partRows} />
+      <p className="after-rows">We compared these sentences with the official texts on {RULES_CHECKED}.</p>
+    </>
   );
 }

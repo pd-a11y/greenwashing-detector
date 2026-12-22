@@ -17,15 +17,16 @@
   :root { --gutter: 0px; --gap: 28pt; font-size: 10pt; }
   .page { padding-bottom: 0; }
   .skip, .run-line, .top nav, .foot-links, .notice, .tray, button, .btn, .field, .field-label, .r-pick,
-  .block:has(> .quick-check), .vs-before { display: none !important; }
-  h2, h3 { break-after: avoid; }
+  .look-up, .next, .vs-before, .on-screen { display: none !important; }
+  /* Paper has nothing to press, so everything stands open. */
+  .fold h3 button { display: block !important; }
+  .fold-do { display: none; }
+  .fold-body[hidden], .more-body[hidden] { display: block !important; }
+  h2, h3, h4 { break-after: avoid; }
   li, tr, figure { break-inside: avoid; }
-  .r-row { grid-template-columns: 0 9.5rem minmax(0, 1fr); }
+  .r-row { grid-template-columns: 0 minmax(0, 1fr) auto; }
   /* Browsers leave out fills, so words that stood in one line up with the text. */
   .tag { margin-left: -7px; }
-  .r-score { margin-left: -10px; }
-  .part-scale { margin-left: -12px; }
-  .part-scale .scale-name { margin-left: 12px; }
   .call { margin-left: -14px; padding-right: 0; }
   .strip { margin-left: -16px; }
   .total-scale li { min-height: 0; margin-left: -16px; padding-right: 0; }
@@ -44,7 +45,7 @@
 
   .print-report { display: block; color: #000; font-size: 9.5pt; line-height: 1.32; }
   .print-report h2 { margin: 14pt 0 6pt; font-size: 13pt; line-height: 1.2; font-weight: 750; break-after: avoid; }
-  .print-report li, .pr-top, .pr-bar, .pr-lines, .pr-citation { break-inside: avoid; }
+  .print-report li, .pr-top, .pr-bar, .pr-intro, .pr-lines, .pr-citation { break-inside: avoid; }
 
   /* The first part fills its page, so the sources start on the next one. When
      it needs more than a page, they follow right after it. */
@@ -91,6 +92,8 @@
   .pr-sources li > :last-child { text-align: right; }
   /* A line under an address would hide its underscores. */
   .pr-sources a { text-decoration: none; overflow-wrap: anywhere; }
+  .pr-rows.pr-rules > li { grid-template-columns: 122pt 1fr; }
+  .pr-rules p + p { margin-top: 2pt; }
   .pr-lines li + li { margin-top: 4pt; }
   .pr-citation { break-before: avoid; }        /* never alone on the last page */
 }

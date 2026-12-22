@@ -19,9 +19,7 @@ import { SampleGroup, SavedGroup, ServerGroup } from "../components/reports/Repo
 import { linkId, pickId } from "../components/reports/ReportRow.jsx";
 import { useServerList } from "../components/reports/useServerList.js";
 
-const LEAD = LIVE_CHECKS
-  ? "Five sample reports, and the ones you ran yourself. Open one, or pick two to compare."
-  : "Five sample reports. Open one, or pick two to compare.";
+const LEAD = "Open a report. To compare two companies, tick two boxes. 0 is best, 100 is worst.";
 
 const focusOn = id => document.getElementById(id)?.focus({ preventScroll: true });
 /** For something that is only drawn after the next change. */

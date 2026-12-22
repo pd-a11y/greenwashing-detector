@@ -31,7 +31,7 @@ describe("liveReport", () => {
       provisional: false, rubricVersion: "3.3", model: "gemini-2.5-flash",
     });
     expect(partScores(report)).toEqual(PARTS.map(part => SCORES[part.key]));
-    expect(report.label).toContain("Scored by gemini-2.5-flash, scale v3.3.");
+    expect(report.label).toContain("An AI gave the points (gemini-2.5-flash, scale v3.3).");
     expect(report.sources[0]).toMatchObject({ n: 1, href: "https://example.com/news", isExcerpt: true });
     expect(report.findings[0]).toMatchObject({
       type: "note", title: "No outside check", level: "medium", sources: [1], named: [],
@@ -64,7 +64,7 @@ describe("liveReport", () => {
   it("invents nothing for a bare answer", () => {
     const report = liveReport({ id: "x", company_name: "Example Energy", status: "completed" });
     expect(report).toMatchObject({ verdict: null, findings: [], sources: [], model: null, rubricVersion: null, date: null });
-    expect(report.label).toBe("Live report.");
+    expect(report.label).toBe("Live check.");
   });
 
   it("reads a damaged copy without falling over", () => {

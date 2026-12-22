@@ -26,11 +26,11 @@ def _bar_color(score: int | None) -> str:
 
 # Labels and limits are the ones of analysis/packs/greenwash/pack.json
 DIMENSION_META = [
-    ("specificity",               "Vague claims"),
-    ("data_consistency",          "Conflicting data"),
+    ("specificity",               "Unclear goals"),
+    ("data_consistency",          "Facts that differ"),
     ("third_party_certification", "No outside check"),
-    ("negative_news",             "Critical news"),
-    ("greenwashing_language",     "Loaded wording"),
+    ("negative_news",             "Bad news"),
+    ("greenwashing_language",     "Big words"),
 ]
 
 
@@ -48,7 +48,7 @@ def generate_pdf(job: dict) -> str:
     analysed    = f"Analysed: {completed} · " if completed else ""
     job_id      = _esc(job.get("id", "—"))
     # No model of this service scored a sample, so its report doesn't name one
-    made_by     = ("Sample report, not a live check" if job.get("kind") == "sample"
+    made_by     = ("Example, not a live check" if job.get("kind") == "sample"
                    else f"AI engine: {_esc(job.get('model_used') or 'configured model chain')}")
     rubric_ver  = _esc(job.get("rubric_version") or "3.3")
     dim         = job.get("dimension_scores") or {}
@@ -342,12 +342,12 @@ def generate_pdf(job: dict) -> str:
     </thead>
     <tbody>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Vague claims</td>
+        <td style="padding:8px 10px;font-weight:500;">Unclear goals</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Time-bound quantifiable targets</td>
         <td style="padding:8px 10px;color:#A64236;">Slogans only, no commitments</td>
       </tr>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Conflicting data</td>
+        <td style="padding:8px 10px;font-weight:500;">Facts that differ</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Claims align with databases</td>
         <td style="padding:8px 10px;color:#A64236;">Contradicts verified data</td>
       </tr>
@@ -357,12 +357,12 @@ def generate_pdf(job: dict) -> str:
         <td style="padding:8px 10px;color:#A64236;">No independent verification</td>
       </tr>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Critical news</td>
+        <td style="padding:8px 10px;font-weight:500;">Bad news</td>
         <td style="padding:8px 10px;color:#4F7A4D;">No negative coverage</td>
         <td style="padding:8px 10px;color:#A64236;">Active regulatory investigation</td>
       </tr>
       <tr>
-        <td style="padding:8px 10px;font-weight:500;">Loaded wording</td>
+        <td style="padding:8px 10px;font-weight:500;">Big words</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Precise data-backed language</td>
         <td style="padding:8px 10px;color:#A64236;">Heavy buzzword use, no data</td>
       </tr>

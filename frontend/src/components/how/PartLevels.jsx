@@ -7,9 +7,8 @@ const POINTS = PARTS[0].levels.map(([at]) => at);
 
 export function PartLevels() {
   return (
-    <section className="block wrap wide" id="parts">
+    <>
       <div className="row row-head">
-        <h2>The five parts</h2>
         <div className="three heads" aria-hidden="true">
           {POINTS.map(at => (
             <p className={TONES[partLevel(at)]} key={at}><b>{at}</b> {partLevel(at)}</p>
@@ -20,7 +19,7 @@ export function PartLevels() {
         {PARTS.map(part => (
           <li className="row" key={part.key}>
             <div>
-              <h3>{part.name}</h3>
+              <h4>{part.name}</h4>
               <p className="question">{part.question}</p>
             </div>
             <ul className="three" role="list">
@@ -34,6 +33,6 @@ export function PartLevels() {
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }
