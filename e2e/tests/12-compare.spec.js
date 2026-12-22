@@ -44,6 +44,30 @@ test("picks survive a reload, and a third one replaces the first", async ({ page
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
 });
 
+test("the pair compared last opens again, and earlier ones are listed", async ({ page }) => {
+  const heading = page.getByRole("heading", { level: 1 });
+  const menu = page.getByRole("navigation").getByRole("link", { name: "Compare" });
+  const earlier = page.getByRole("link", { name: "Shell and Tesla" });
+  await page.goto("/compare?a=shell&b=tesla");
+  await expect(heading).toHaveText("Shell and Tesla");
+  await expect(earlier).toHaveCount(0);
+  await page.goto("/compare?a=bp&b=hm");
+  await expect(earlier).toBeVisible();
+
+  await page.goto("/reports");
+  await menu.click();
+  await expect(heading).toHaveText("BP and H&M");
+  await earlier.click();
+  await expect(heading).toHaveText("Shell and Tesla");
+  await expect(page.getByRole("link", { name: "BP and H&M" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear this list" }).click();
+  await expect(page.getByRole("heading", { name: "Compared before" })).toHaveCount(0);
+  await page.goto("/");
+  await menu.click();
+  await expect(heading).toHaveText("BP and Patagonia");
+});
+
 test("two checks of one company show what changed, not who is worse", async ({ page }) => {
   for (let run = 0; run < 2; run += 1) {
     await checkClaim(page, "Solvane Materials");

@@ -39,6 +39,26 @@ describe.each(["true", "false"])("with live checks %s", liveChecks => {
   });
 });
 
+it("Compare opens the pair compared last and lists the others", async () => {
+  const stored = { "gwd.comparisons": JSON.stringify([["shell", "tesla"], ["hm", "bp"], ["bp", "deleted"]]) };
+  vi.stubGlobal("localStorage", { getItem: key => stored[key] ?? null, setItem() {} });
+  const html = await draw("/compare");
+  expect(html).toMatch(/<h1[^>]*>Shell and Tesla<\/h1>/);
+  expect(html).toContain('<a href="/compare?a=hm&amp;b=bp">H&amp;M and BP</a>');
+  expect(html).not.toContain("deleted");
+});
+
+it("every page is drawn when the browser forbids storage", async () => {
+  const forbidden = { configurable: true, get() { throw new Error("Access is denied for this document."); } };
+  const before = ["localStorage", "sessionStorage"].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  before.forEach(([name]) => Object.defineProperty(globalThis, name, forbidden));
+  try {
+    for (const address of PAGES) expect(await draw(address), address).toMatch(/<h1[ >]/);
+  } finally {
+    before.forEach(([name, was]) => (was ? Object.defineProperty(globalThis, name, was) : delete globalThis[name]));
+  }
+});
+
 it("without live checks no page offers a field to start one", async () => {
   for (const address of ["/", "/check", "/check?with=claim", "/check?with=pdf"]) {
     const html = await draw(address, "false");
