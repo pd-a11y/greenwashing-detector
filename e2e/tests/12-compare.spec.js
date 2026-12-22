@@ -1,12 +1,12 @@
 // 12: Two reports side by side.
 import { test, expect } from "@playwright/test";
-import { MOCK, checkClaim, expectReport, main, sample } from "./helpers.js";
+import { MOCK, checkClaim, expectReport, main, sample, show } from "./helpers.js";
 
 const pick = (page, company) => page.getByRole("checkbox", { name: `Pick ${company} to compare` });
 const compare = page => page.getByRole("button", { name: "Compare" }).click();
 /** Where something is in the whole page, however far it is scrolled. */
 const placeOf = locator => locator.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
-const PARTS = ["Vague claims", "Conflicting data", "No outside check", "Critical news", "Loaded wording"];
+const PARTS = ["Unclear goals", "Facts that differ", "No outside check", "Bad news", "Big words"];
 
 test("two picks in Reports become a comparison with a conclusion", async ({ page }) => {
   const [bp, patagonia] = [sample("BP"), sample("Patagonia")];
@@ -20,11 +20,11 @@ test("two picks in Reports become a comparison with a conclusion", async ({ page
 
   await compare(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("BP and Patagonia");
-  await expect(page.getByText(`BP scores ${bp.score - patagonia.score} points higher than Patagonia.`, { exact: false }))
-    .toBeVisible();
+  await expect(page.getByText(`Patagonia has the lower risk: ${patagonia.score} against ${bp.score}.`)).toBeVisible();
   for (const part of PARTS) await expect(main(page).getByText(part).first()).toBeVisible();
+  await show(page, "What we found on both");
   for (const report of [bp, patagonia]) {
-    await expect(main(page).getByText(report.findings[0].record.text, { exact: false }).first()).toBeVisible();
+    await expect(main(page).getByText(report.findings[0].record.short).first()).toBeVisible();
   }
 });
 
