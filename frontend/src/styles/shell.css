@@ -47,8 +47,9 @@
 
 @media (max-width: 699.98px) {
   .top { padding-block: 4px; }
-  .page-head { padding-top: 20px; }
-  .page-head .lead { margin-top: 12px; }
-  .foot { padding-block: 20px 40px; }
-  .notice { padding: 13px 16px; }
+  .page-head { padding-top: 18px; }
+  .page-head .lead { margin-top: 10px; }
+  .lead { text-wrap: balance; }                /* no last line of two short words */
+  .foot { padding-block: 18px 36px; }
+  .notice { padding: 12px 14px; }
 }

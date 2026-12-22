@@ -59,16 +59,16 @@ a.r-name:focus-visible { outline-offset: -3px; }        /* the score right below
 .r-head { display: none; }
 .r-watch { grid-area: watch; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; }
 @media (max-width: 699.98px) {
-  .page-head + .r-group { margin-top: 40px; }
-  .r-rows { margin-top: 14px; }
-  .r-none { margin-top: 10px; }
-  .r-failed { margin-top: 44px; }
-  .r-row { grid-template-columns: 38px 8.5rem minmax(0, 1fr); padding-block: 10px 4px; }
-  .r-name { padding-block: 9px 7px; }
-  .r-pick input { width: 24px; height: 24px; }
-  .r-score { padding: 3px 9px 4px; }
-  .r-score b { font-size: 1.125rem; }
-  .r-row .mini-bar { height: 16px; }
+  .page-head + .r-group { margin-top: 34px; }
+  .r-rows { margin-top: 12px; }
+  .r-none { margin-top: 8px; }
+  .r-failed { margin-top: 40px; }
+  .r-row { grid-template-columns: 36px 7.75rem minmax(0, 1fr); padding-block: 8px 2px; }
+  .r-name { padding-block: 9px 6px; }
+  .r-pick input { width: 22px; height: 22px; }
+  .r-score { padding: 3px 8px 4px; }
+  .r-score b { font-size: 1rem; }
+  .r-row .mini-bar { height: 14px; }
 }
 
 @container page (min-width: 760px) {

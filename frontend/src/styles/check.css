@@ -31,13 +31,13 @@
 .run-line { border-bottom: var(--line); font-size: var(--t-small); }
 .run-line p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
 @media (max-width: 699.98px) {
-  .ways { margin-top: 10px; }
+  .ways { margin-top: 8px; }
   .ways ul { column-gap: 24px; }
   .ways a { min-height: 44px; }
-  .check { margin-top: 28px; }
-  .check-form > * + * { margin-top: 24px; }
-  .check-file { padding-block: 16px 18px; }
-  .run-time { margin-top: 10px; }
+  .check { margin-top: 24px; }
+  .check-form > * + * { margin-top: 20px; }
+  .check-file { padding-block: 14px 16px; }
+  .run-time { margin-top: 8px; }
 }
 
 /* The step it is at is the only bold line. */
@@ -53,8 +53,8 @@
 .run-found:empty { display: none; }
 .run .p-score { width: auto; white-space: nowrap; }
 @media (max-width: 699.98px) {
-  .run { margin-top: 28px; }
-  .run-step { grid-template-columns: 28px 1fr auto; padding-block: 13px; }
+  .run { margin-top: 24px; }
+  .run-step { grid-template-columns: 26px 1fr auto; padding-block: 12px; }
 }
 
 @container page (min-width: 760px) {
