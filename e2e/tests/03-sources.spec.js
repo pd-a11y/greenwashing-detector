@@ -1,11 +1,12 @@
 // 03: From a finding to its source, and back to the same place.
 import { test, expect } from "@playwright/test";
-import { sample } from "./helpers.js";
+import { sample, showDetails } from "./helpers.js";
 
 const bp = sample("BP");
 
 test("a source opens next to the report and closes without losing the place", async ({ page }) => {
   await page.goto("/reports/bp");
+  await showDetails(page, 1);
   const link = page.locator("#finding-1 .record .srcs a").first();
   await link.scrollIntoViewIfNeeded();
   const before = (await link.boundingBox()).y;
@@ -30,7 +31,8 @@ test("a source opens next to the report and closes without losing the place", as
 
 test("Back closes the source first, then returns to where the reader came from", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open the BP report" }).click();
+  await page.getByRole("link", { name: "See the BP report" }).click();
+  await showDetails(page, 1);
   await page.locator("#finding-1 .srcs a").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
 
