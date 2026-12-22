@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { workLog } from "../components/check/steps.js";
-import { PAGE_LIMIT, TEXT_LIMIT, opening } from "../lib/limits.js";
+import { NAME_LIMIT, PAGE_LIMIT, TEXT_LIMIT, opening, tidyName } from "../lib/limits.js";
 import { modelName } from "../lib/models.js";
 import { sumNote } from "../lib/parts.js";
 import { companyFromFileName, firstLines } from "../lib/pdfText.js";
@@ -54,6 +54,13 @@ describe("what the site and the server must agree on", () => {
     expect(TEXT_LIMIT).toBe(Number(limit.replace("_", "")));
     const [, cut] = server("scraper.py").match(/TEXT_MAX_CHARS = (\d+)/);
     expect(PAGE_LIMIT).toBe(Number(cut));
+  });
+
+  it("sends no company name that the server would refuse", () => {
+    const most = Number(/_NAME_MAX_CHARS = (\d+)/.exec(server("../backend/routes/analyze.py"))[1]);
+    expect(NAME_LIMIT).toBeLessThanOrEqual(most);
+    expect(tidyName(`  Example \n Energy ${"x".repeat(300)}`)).toHaveLength(NAME_LIMIT);
+    expect(tidyName(" Example \n Energy ")).toBe("Example Energy");
   });
 
   it("names the model that an old report only knows by its place in the chain", () => {

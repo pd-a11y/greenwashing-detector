@@ -1,21 +1,22 @@
 // /check: start a check in one of three ways, watch it run, and learn why when
-// it ends without a score. With a score it becomes the report.
+// it ends without a score. With a score it becomes the report, see RunLine.jsx.
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { Link, navigate, useLocation } from "../router.jsx";
 import { wakeServer } from "../api/client.js";
 import { LIVE_CHECKS, SETUP_URL } from "../config.js";
-import { saveLocalReport } from "../localHistory.js";
 import { notice } from "../notice.js";
-import { followRun, forgetFailure, forgetRun, startRun, tryAgain, useRun } from "../lib/checkRun.js";
+import {
+  forgetFailure, forgetRun, runUnderWay, sawFailure, startRun, tryAgain, useRun,
+} from "../lib/checkRun.js";
 import { explainFailure } from "../lib/failures.js";
-import { liveReport } from "../lib/report.js";
+import { focusHeading } from "../lib/focusHeading.js";
 import { sampleByName } from "../lib/samples.js";
 import { useTitle } from "../lib/useTitle.js";
 import { Page } from "../components/Shell.jsx";
 import { ClaimForm } from "../components/check/ClaimForm.jsx";
 import { CompanyForm } from "../components/check/CompanyForm.jsx";
-import { clearDraft, setDraft } from "../components/check/drafts.js";
+import { setDraft } from "../components/check/drafts.js";
 import { PdfForm } from "../components/check/PdfForm.jsx";
 import { RunFailed } from "../components/check/RunFailed.jsx";
 import { RunView } from "../components/check/RunView.jsx";
@@ -30,26 +31,17 @@ const wayOf = search => {
   return WAYS.find(way => way.type === asked) || WAYS[0];
 };
 
-const FROM_HERE = { from: "/check" };
-
 /** The five samples need no check: their names lead straight to the report. */
 function checkCompany(company, replace = false) {
   const sample = sampleByName(company);
-  if (sample) navigate(sample.path, { replace, state: FROM_HERE });
-  else startRun(company, { type: "company" });
-}
-
-/** The check has become a report. It takes the place of the run in the history, so Back skips it. */
-function openReport({ id, input: given, end }) {
-  const report = { id, ...end.report };
-  // The report shows a pasted claim again. The text of a PDF has done its work.
-  const input = { ...given, text: given.type === "claim" ? given.text : null };
-  saveLocalReport(report, undefined, undefined, input);
-  clearDraft(input.type);
-  forgetRun();
-  navigate(liveReport(report, input).path, { replace: true, state: FROM_HERE });
-  // Answered at once, before there was a run to ask about.
-  if (!id) notice("The server already had this report, so no new check was run.");
+  const first = runUnderWay();
+  if (sample) {
+    navigate(sample.path, { replace, state: { from: "/check" } });
+  } else if (!first) {
+    startRun(company, { type: "company" });
+  } else if (first.company !== company) {
+    notice(`One check at a time. ${first.company} is still being checked.`);
+  }
 }
 
 const viewOf = run => {
@@ -81,9 +73,7 @@ function useFocusOnChange(view) {
       wanted.focus();
       if (wanted.matches("input")) wanted.select();
     } else {
-      const heading = document.querySelector("main h1");
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
+      focusHeading();
     }
   }, [view]);
   return useCallback(id => { field.current = id; }, []);
@@ -127,7 +117,7 @@ function LiveCheck() {
   // Home, and "Check again" in Reports, send people here to start at once. That
   // is taken out of the history entry, so Back or a reload can't start it again.
   useLayoutEffect(() => {
-    if (how === "push") forgetFailure();
+    if (how === "push" && !state.why) forgetFailure();
     if (!state.start) return;
     navigate("/check", { replace: true });
     setDraft({ company: state.company });
@@ -135,8 +125,7 @@ function LiveCheck() {
   }, [how, state]);
 
   useEffect(wakeServer, []);
-  useEffect(followRun, []);
-  useEffect(() => { if (run?.end?.report) openReport(run); }, [run]);
+  useEffect(() => { if (view === "failed") sawFailure(); }, [view]);
 
   /** Back to a form, with everything still in it. */
   function show(type, field = null) {

@@ -25,6 +25,11 @@
 .run-clock { font-weight: 700; font-variant-numeric: tabular-nums; }
 .run-clock span { font-variant-numeric: normal; }
 .run-note.lost { font-weight: 700; }
+.run-free { margin-top: 6px; color: var(--grey); }
+
+/* On every other page meanwhile. */
+.run-line { border-bottom: var(--line); font-size: var(--t-small); }
+.run-line p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
 
 /* The step it is at is the only bold line. */
 .run { margin-top: 48px; }

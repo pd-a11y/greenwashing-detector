@@ -2,6 +2,7 @@
 // chose. It stays until that check has a score: through a switch between the
 // three ways to start, an error, Back, and a reload.
 import { useSyncExternalStore } from "react";
+import { tidyName } from "../../lib/limits.js";
 
 const KEY = "gc.check.drafts";
 
@@ -45,8 +46,14 @@ export function setDraft(changes) {
 
 const USED = { company: { company: "" }, claim: { company: "", text: "" }, pdf: { pdf: null } };
 
-/** After a check with a score: what it was started with goes, the rest stays. */
-export const clearDraft = type => setDraft(USED[type]);
+/**
+ * After a check with a score: what it was started with goes, the rest stays.
+ * So does another name that was typed while the check ran.
+ */
+export function clearDraft({ company, input }) {
+  const { company: typed, pdf } = current();
+  if (tidyName(input.type === "pdf" ? pdf?.company ?? "" : typed) === company) setDraft(USED[input.type]);
+}
 
 const subscribe = listener => {
   listeners.add(listener);

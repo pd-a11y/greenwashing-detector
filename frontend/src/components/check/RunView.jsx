@@ -49,6 +49,7 @@ export function RunView({ run, onCancel }) {
           </button>
           <p className={run.lost ? "run-note lost" : "run-note"} role="status">{noteOn(run, seconds)}</p>
         </div>
+        <p className="run-free">You can look at other pages of this site meanwhile.</p>
       </section>
       <section className="run wrap" aria-label="Steps">
         <ol className="run-log" role="list" aria-live="polite">

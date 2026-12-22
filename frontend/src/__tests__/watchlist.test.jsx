@@ -115,6 +115,11 @@ describe("storage glue degrades, never throws", () => {
     expect(loadWatchlist(fake("{nope"))).toEqual([]);
   });
 
+  it("skips an entry without a name, so one of them can't break the page", () => {
+    const entries = [null, "Shell", {}, { company_name: 7 }, { company_name: " " }, snap("Shell", 78)];
+    expect(loadWatchlist({ getItem: () => JSON.stringify(entries) })).toEqual([snap("Shell", 78)]);
+  });
+
   it("a non-array payload loads as an empty list", () => {
     expect(loadWatchlist(fake('{"a":1}'))).toEqual([]);
   });

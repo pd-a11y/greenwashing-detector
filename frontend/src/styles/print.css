@@ -16,7 +16,7 @@
   /* ---------- every page but a report: its words, without the controls ---------- */
   :root { --gutter: 0px; --gap: 28pt; font-size: 10pt; }
   .page { padding-bottom: 0; }
-  .skip, .top nav, .foot-links, .notice, .tray, button, .btn, .field, .field-label, .r-pick,
+  .skip, .run-line, .top nav, .foot-links, .notice, .tray, button, .btn, .field, .field-label, .r-pick,
   .block:has(> .quick-check), .vs-before { display: none !important; }
   h2, h3 { break-after: avoid; }
   li, tr, figure { break-inside: avoid; }

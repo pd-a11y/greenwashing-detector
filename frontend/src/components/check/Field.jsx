@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { PUBLIC_SERVER } from "../../config.js";
+import { NAME_LIMIT } from "../../lib/limits.js";
 
 /**
  * For a form in which nothing may stay empty.
@@ -53,11 +54,8 @@ export function TextField({ id, label, lines, error, hint, onText, children, ...
 }
 
 export const CompanyField = ({ isMissing, ...rest }) => (
-  <TextField maxLength={120} spellCheck={false} error={isMissing && "Enter a company name."} {...rest} />
+  <TextField maxLength={NAME_LIMIT} spellCheck={false} error={isMissing && "Enter a company name."} {...rest} />
 );
-
-/** The name as it is sent and shown. */
-export const tidyName = name => name.trim().replace(/\s+/g, " ");
 
 export const WhereTextGoes = () => (
   <p className="check-privacy">

@@ -10,7 +10,7 @@ import { loadLocalHistory, onLocalHistoryChange } from "../localHistory.js";
 import { notice } from "../notice.js";
 import { compareReports } from "../lib/compare.js";
 import {
-  compareAddress, comparedIds, pairOptions, rowOf, rowOptions, sampleRows, savedRows,
+  compareAddress, comparedIds, namesBoth, pairOptions, rowOf, rowOptions, sampleRows, savedRows,
 } from "../lib/reportRows.js";
 import { sampleBySlug } from "../lib/samples.js";
 import { useStored } from "../lib/stored.js";
@@ -44,7 +44,7 @@ function groupsOf({ samples, saved }, open) {
 }
 
 export function ComparePage() {
-  const { path, search, state } = useLocation();
+  const { search, state } = useLocation();
   const heading = useRef(null);
   const here = useRowsHere();
   const pairs = pairOptions(useStored(loadComparisons, onComparisonsChange), [...here.samples, ...here.saved]);
@@ -64,8 +64,8 @@ export function ComparePage() {
 
   // An address without two ids gets them, so it can be shared as it stands.
   useEffect(() => {
-    if (`${path}${search}` !== address) navigate(address, { replace: true, state });
-  }, [path, search, address, state]);
+    if (!namesBoth(search)) navigate(address, { replace: true, state });
+  }, [search, address, state]);
 
   const isShown = comparison !== null;
   useEffect(() => {

@@ -30,9 +30,10 @@
 .notice {
   position: fixed; left: var(--gutter); bottom: 24px; z-index: 40;
   max-width: min(420px, 100vw - 2 * var(--gutter));
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px;
   background: var(--black); color: var(--white); padding: 16px 20px; font-weight: 600;
 }
-.notice button { margin-left: 16px; min-height: 0; padding: 4px 0; font-weight: 700; }
+.notice button { min-height: 0; padding: 4px 0; font-weight: 700; }
 .notice :focus-visible { outline-color: var(--white); }
 
 /* The title every page but Home and Report opens with. */

@@ -14,11 +14,13 @@ export const onWatchlistChange = changes.listen;
 const norm = (name) => (name || "").trim().toLowerCase();
 export const sameCompany = (a, b) => norm(a) === norm(b) && norm(a) !== "";
 
+const isEntry = entry => typeof entry?.company_name === "string" && norm(entry.company_name) !== "";
+
 export function loadWatchlist(storage = browserStorage()) {
   if (!storage) return [];
   try {
     const parsed = JSON.parse(storage.getItem(KEY) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.filter(isEntry) : [];
   } catch {
     return [];
   }

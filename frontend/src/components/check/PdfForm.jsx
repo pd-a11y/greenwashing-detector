@@ -1,10 +1,10 @@
 // "Upload a report (PDF)": choose a file, and confirm what was read in it. The
 // file is read here in the browser; only its text is sent, and only after that.
 import { useEffect, useRef, useState } from "react";
-import { TEXT_LIMIT, thousands } from "../../lib/limits.js";
+import { TEXT_LIMIT, thousands, tidyName } from "../../lib/limits.js";
 import { companyFromFileName, firstLines, readPdf } from "../../lib/pdfText.js";
 import { setDraft, useDrafts } from "./drafts.js";
-import { CompanyField, tidyName, useRequired, WhereTextGoes } from "./Field.jsx";
+import { CompanyField, useRequired, WhereTextGoes } from "./Field.jsx";
 
 const PROBLEMS = {
   unreadable: "We couldn’t read any text in this PDF. It may be a scan, or locked.",

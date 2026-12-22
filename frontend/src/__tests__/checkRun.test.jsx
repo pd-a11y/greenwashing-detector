@@ -47,9 +47,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The page is open, and someone presses the button. */
+/** Someone presses the button. */
 async function start() {
-  page.followRun();
   page.startRun(COMPANY, CLAIM);
   await seconds(1);
 }
@@ -80,7 +79,7 @@ describe("a reload", () => {
     expect(shown()).toMatchObject({ id: "j1", company: COMPANY, end: null });
 
     server.getReport.mockClear();
-    page.followRun();
+    page.resumeRun();
     await seconds(0);
     expect(server.getReport.mock.calls[0][0]).toBe("j1");
     expect(server.startCheck).toHaveBeenCalledTimes(1);
@@ -131,8 +130,7 @@ describe("asking how far it is", () => {
     expect(server.startCheck).toHaveBeenCalledTimes(1);
   });
 
-  // The web service answers "Job not found" as well when the database and the
-  // analysis service are only out of its reach for a moment.
+  // The server may not know a run yet that it has only just taken on.
   it("does not take one “not found” for an answer", async () => {
     await start();
     server.getReport.mockResolvedValue({ error: "Job not found" });
@@ -147,17 +145,8 @@ describe("asking how far it is", () => {
     expect(shown().end).toEqual({ reason: "not_found_on_server" });
   });
 
-  it("stops when the page is left, or the check is cancelled", async () => {
-    const leave = page.followRun();
-    page.startRun(COMPANY, CLAIM);
-    await seconds(1);
-    leave();
-    server.getReport.mockClear();
-    await seconds(10);
-    expect(server.getReport).not.toHaveBeenCalled();
-
-    page.followRun();
-    await seconds(0);
+  it("stops when the check is cancelled", async () => {
+    await start();
     expect(server.getReport).toHaveBeenCalled();
     page.forgetRun();
     server.getReport.mockClear();
@@ -166,5 +155,34 @@ describe("asking how far it is", () => {
     expect(shown()).toBeNull();
     await reload();
     expect(shown()).toBeNull();
+  });
+});
+
+// The visitor may be on another page when a check ends without a score.
+describe("a failure", () => {
+  it("is no longer news once the visitor has seen why, and goes when they check something else", async () => {
+    server.getReport.mockResolvedValue({ status: "failed", fail_reason: "analysis_failed" });
+    await start();
+    expect(shown()).toMatchObject({ end: { reason: "analysis_failed" }, seen: false });
+    page.sawFailure();
+    expect(shown()).toMatchObject({ end: { reason: "analysis_failed" }, seen: true });
+    page.forgetFailure();
+    expect(shown()).toBeNull();
+  });
+
+  it("is news again when trying once more fails as well", async () => {
+    await start();
+    server.getReport.mockRejectedValue(new Error("offline"));
+    await seconds(60);
+    page.sawFailure();
+    page.tryAgain();
+    expect(shown()).toMatchObject({ end: null, seen: false });
+  });
+
+  it("is not what a run that goes on has", async () => {
+    await start();
+    page.sawFailure();
+    page.forgetFailure();
+    expect(shown()).toMatchObject({ id: "j1", end: null, seen: false });
   });
 });

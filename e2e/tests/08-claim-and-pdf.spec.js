@@ -13,7 +13,18 @@ test("a pasted claim is sent word for word and shown in the report", async ({ pa
   await expect(main(page).getByText(claimOf("Nordwind Energy"), { exact: false })).toBeVisible();
 });
 
+/** A browser from 2023. The PDF reader works in the page and in a worker, so both lose the function. */
+async function useOlderBrowser(page) {
+  const without = "delete Promise.try;";
+  await page.addInitScript(without);
+  await page.route(/pdf\.worker/, async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: `${without}\n${await response.text()}` });
+  });
+}
+
 test("a PDF is read first, and checked only after the visitor confirms the name", async ({ page }) => {
+  await useOlderBrowser(page);
   const calls = watchServer(page);
   await page.goto("/check?with=pdf");
   await page.locator('input[type="file"]').setInputFiles({

@@ -99,31 +99,3 @@ export function restoreLocalReport(row, storage = browserStorage()) {
     .slice(0, LOCAL_HISTORY_LIMIT);
   return write(rows, storage);
 }
-
-/**
- * Merge backend summaries with browser snapshots by job_id, newest first.
- * A backend row owns persisted metadata/source; a matching browser snapshot
- * stays attached as an offline fallback for opening and comparison.
- */
-export function mergeHistoryRows(remoteRows, localRows) {
-  const merged = new Map();
-  const locals = Array.isArray(localRows) ? localRows.filter(validRow) : [];
-  const remotes = Array.isArray(remoteRows) ? remoteRows : [];
-
-  locals.forEach(row => merged.set(row.job_id, row));
-  remotes
-    .filter(row => row && row.job_id && row.company_name)
-    .forEach(row => {
-      const local = merged.get(row.job_id);
-      merged.set(row.job_id, {
-        ...local,
-        ...row,
-        source: row.source === "relay" ? "relay" : "db",
-        ...(local?.report ? { report: local.report } : {}),
-      });
-    });
-
-  return [...merged.values()].sort(
-    (a, b) => timeValue(b.completed_at) - timeValue(a.completed_at),
-  );
-}

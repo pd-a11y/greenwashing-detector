@@ -67,6 +67,11 @@ describe("liveReport", () => {
     expect(report.label).toBe("Live report.");
   });
 
+  it("reads a damaged copy without falling over", () => {
+    const report = liveReport({ ...answer, flags: [null, ...answer.flags], evidence: [null], events: [null] });
+    expect(report.findings).toHaveLength(1);
+  });
+
   it("calls a score without outside sources provisional", () => {
     expect(liveReport({ ...answer, evidence: [] }).provisional).toBe(true);
     expect(liveReport({ ...answer, evidence: [], score: null, dimension_scores: {} }).provisional).toBe(false);

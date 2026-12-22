@@ -1,7 +1,9 @@
 // /reports/bp and the other samples, and /reports/{id} for a check someone ran.
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "../router.jsx";
 import { LIVE_CHECKS } from "../config.js";
 import { explainFailure } from "../lib/failures.js";
+import { focusHeading } from "../lib/focusHeading.js";
 import { useReport } from "../lib/useReport.js";
 import { useTitle } from "../lib/useTitle.js";
 import { Page } from "../components/Shell.jsx";
@@ -78,7 +80,17 @@ const titleOf = ({ status, report }) => {
 
 export function ReportPage({ id }) {
   const answer = useReport(id);
+  const hasAsked = useRef(false);
   useTitle(titleOf(answer));
+
+  function again() {
+    hasAsked.current = true;
+    answer.again();
+  }
+
+  // The button that asked is gone with the page it was on.
+  useLayoutEffect(() => { if (hasAsked.current) focusHeading(); }, [answer.status]);
+
   if (answer.status === "ready") {
     const { report } = answer;
     return (
@@ -89,5 +101,5 @@ export function ReportPage({ id }) {
       />
     );
   }
-  return <Page><section className="page-head wrap"><NoReport {...answer} /></section></Page>;
+  return <Page><section className="page-head wrap"><NoReport {...answer} again={again} /></section></Page>;
 }
