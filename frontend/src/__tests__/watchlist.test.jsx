@@ -1,18 +1,18 @@
-// PROD-1 L3 — the local-first watchlist's pure core.
+// Watched companies, without the page around them.
 //
-// Identity is the COMPANY (trimmed, case-insensitive), not a job: watching
-// "Shell" means caring about the next analysis of Shell, whichever job_id
-// it gets. The stored snapshot is the baseline; watchDelta compares it to
-// the newest history row for that company:
-//   no_new  — no row, or the newest row IS the baseline job
-//   same    — a new run landed on the same score
-//   changed — delta = latest.score - baseline.score (▲ worse, ▼ better)
-// Storage is localStorage behind try/catch: corrupt JSON loads as [],
-// quota/privacy-mode failures never throw into the UI.
+// Watching is about the company, not one report: watching "Shell" means caring
+// about the next check of Shell, whatever its id. The report it was watched
+// from is the starting point; watchDelta compares it with the newest row:
+//   no_new   no row, or the newest row is the starting point itself
+//   same     a newer report has the same score
+//   changed  delta = newer score - old score, so above 0 is worse
+//   unknown  there is a newer report, but one of the two has no score
+// Broken or full storage never reaches the page.
 import { describe, it, expect } from "vitest";
 import {
-  loadWatchlist, saveWatchlist, toggleWatch, isWatched, watchDelta,
+  loadWatchlist, saveWatchlist, toggleWatch, isWatched, watchDelta, watchSnapshot,
 } from "../watchlist.js";
+import { liveReport } from "../lib/report.js";
 
 const snap = (company_name, score, job_id = "base-1") => ({
   company_name, score, job_id, completed_at: "2026-07-01T10:00:00+00:00",
@@ -74,6 +74,24 @@ describe("watchDelta", () => {
     const d = watchDelta(base, [row("  SHELL ", 70, "new-3")]);
     expect(d.status).toBe("changed");
     expect(d.delta).toBe(-8);
+  });
+
+  it("a score that is missing on either side → unknown, never a change from 0", () => {
+    expect(watchDelta(base, [row("Shell", null, "new-4")])).toMatchObject({ status: "unknown", delta: null });
+    expect(watchDelta(snap("Shell", null), [row("Shell", 70, "new-5")]).status).toBe("unknown");
+  });
+});
+
+describe("watchSnapshot", () => {
+  it("remembers the report a company is watched from", () => {
+    const report = liveReport({
+      id: "job-1", company_name: "Example Energy", score: 46, completed_at: "2026-10-03T09:00:00Z",
+    });
+    const entry = watchSnapshot(report);
+    expect(entry).toMatchObject({
+      company_name: "Example Energy", job_id: "job-1", score: 46, completed_at: "2026-10-03T09:00:00Z",
+    });
+    expect(watchDelta(entry, [row("Example Energy", 52, "job-2")])).toMatchObject({ status: "changed", delta: 6 });
   });
 });
 

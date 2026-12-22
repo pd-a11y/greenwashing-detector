@@ -1,0 +1,45 @@
+/* Header, footer and the small notice: the parts every page shares. */
+
+.skip { position: absolute; left: 0; top: -100px; z-index: 30; background: var(--black); color: var(--white); padding: 14px 20px; }
+.skip:focus { top: 0; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: 8px; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.3125rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+.brand:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+.top nav { width: 100%; }
+.top nav ul { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: var(--t-small); }
+.top nav a[aria-current] { text-decoration-thickness: 3px; }
+@media (min-width: 700px) {
+  .top { padding-block: 16px; }
+  .top nav { width: auto; }
+  .top nav ul { column-gap: 32px; }
+}
+
+.foot { margin-top: var(--gap); padding-block: 28px 56px; border-top: var(--line); }
+.foot .by { font-weight: 600; }
+.foot-links { display: flex; flex-wrap: wrap; column-gap: 28px; margin-top: 4px; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.legal { margin-top: 12px; color: var(--grey); font-size: var(--t-note); max-width: 46em; }
+@container page (min-width: 860px) {
+  .foot { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 32px; }
+  .foot-links { margin-top: 0; }
+  .legal { grid-column: 1 / -1; }
+}
+
+.notice {
+  position: fixed; left: var(--gutter); bottom: 24px; z-index: 40;
+  max-width: min(420px, 100vw - 2 * var(--gutter));
+  background: var(--black); color: var(--white); padding: 16px 20px; font-weight: 600;
+}
+.notice button { margin-left: 16px; min-height: 0; padding: 4px 0; font-weight: 700; }
+.notice :focus-visible { outline-color: var(--white); }
+
+/* The title every page but Home and Report opens with. */
+.page-head { padding-top: 32px; }
+.page-head .lead { margin-top: 18px; }
+.lead { font-size: var(--t-list); line-height: 1.5; color: var(--grey); max-width: 38em; }
+@media (min-width: 900px) {
+  .page-head { padding-top: 36px; }
+  .lead { font-size: 1.25rem; }
+}
