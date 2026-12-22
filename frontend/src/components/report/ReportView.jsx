@@ -1,15 +1,19 @@
-// A whole report: bar, verdict, score, findings, parts, sources, limits, citation.
+// A whole report. First what everybody needs: the score, what it means, and
+// what we found. Everything else is there too, but opens only when asked for.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, navigate, useLocation } from "../../router.jsx";
+import { Fold } from "../Fold.jsx";
+import { ScoreScale } from "../ScoreScale.jsx";
 import { SiteFooter } from "../Shell.jsx";
-import { ScoreBar } from "../ScoreBar.jsx";
-import { sumNote } from "../../lib/parts.js";
+import { WordNotes } from "../WordNotes.jsx";
 import { citationOf } from "../../lib/report.js";
 import { copyText } from "../../lib/copy.js";
+import { explainOnce, GREENWASHING, newWords } from "../../lib/words.js";
 import { notice } from "../../notice.js";
 import { SlimBar, VerdictBand } from "./ReportTop.jsx";
-import { Findings } from "./Findings.jsx";
+import { Findings, firstSight } from "./Findings.jsx";
 import { Parts } from "./Parts.jsx";
+import { ReportRules } from "./ReportRules.jsx";
 import { Sources } from "./Sources.jsx";
 import { SourceContext } from "./SourceLinks.jsx";
 import { SourcePanel } from "./SourcePanel.jsx";
@@ -31,15 +35,25 @@ const BACK_LABELS = {
 };
 
 /** Where "Back" leads: the page the reader came from, or Home for a shared link. */
-function backTarget(from) {
-  const path = String(from || "/").split("?")[0];
-  return BACK_LABELS[path] ? { to: from, label: BACK_LABELS[path] } : { to: "/", label: BACK_LABELS["/"] };
+function backTarget({ from, back }) {
+  const label = BACK_LABELS[from?.split("?")[0]];
+  return label ? { to: from, label, steps: back } : { to: "/", label: BACK_LABELS["/"] };
 }
 
 /** The number in #source-2, when the report has such a source. */
 function sourceInHash(hash, report) {
   const n = Number(/^#source-(\d+)$/.exec(hash)?.[1]);
   return n >= 1 && n <= report.sources.length ? n : null;
+}
+
+/** The link that opened a source, or the button that has hidden it meanwhile. */
+const reachable = link => (link.offsetParent ? link
+  : document.querySelector(`button[aria-controls="${link.closest("[hidden]")?.id}"]`));
+
+/** The link to a source that was opened by its address: in the finding the reader came from, or the first one. */
+function openerOf(n, finding) {
+  const links = [...document.querySelectorAll(`a[href="#source-${n}"]`)];
+  return links.find(link => link.closest(`#finding-${finding}`)) ?? links.find(link => link.offsetParent) ?? links[0];
 }
 
 /**
@@ -49,6 +63,7 @@ function sourceInHash(hash, report) {
  */
 function useSourcePanel(report) {
   const { path, search, hash, state } = useLocation();
+  const { finding = null } = state;
   const current = sourceInHash(hash, report);
   const isOpen = current !== null;
   const opener = useRef(null);
@@ -57,7 +72,7 @@ function useSourcePanel(report) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (isOpen && !opener.current) {
-      opener.current = document.querySelector(`.sources a[href="#source-${sourceInHash(window.location.hash, report)}"]`);
+      opener.current = openerOf(current, finding);
     }
     const element = opener.current;
     const before = element?.getBoundingClientRect().top;
@@ -66,17 +81,19 @@ function useSourcePanel(report) {
       window.scrollBy(0, element.getBoundingClientRect().top - before);
     }
     if (!isOpen && wasOpen.current && element) {
-      element.focus({ preventScroll: true });
-      element.scrollIntoView({ block: "nearest" });
+      const target = reachable(element);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest" });
       opener.current = null;
     }
     wasOpen.current = isOpen;
+    // Only when it opens or closes, not for every step to another source.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, report]);
 
   useEffect(() => () => document.documentElement.classList.remove("with-panel"), []);
 
   const here = `${path}${search}`;
-  const { finding = null } = state;
   const open = useCallback((n, element, fromFinding) => {
     opener.current = element;
     navigate(`${here}#source-${n}`, {
@@ -114,27 +131,57 @@ function Citation({ report }) {
   }, [copied]);
   async function copy() {
     setWidth(button.current.offsetWidth);
-    setCopied(await copyCitation(report));
+    const done = await copyText(citationOf(report));
+    notice(done ? "Text copied." : "Copying did not work. Select the text instead.");
+    setCopied(done);
   }
   return (
-    <section className="block wrap" id="citation">
-      <h2>Citation</h2>
-      <div className="body">
-        <p className="say">{citationOf(report)}</p>
-        <p>
-          <button className="btn" type="button" ref={button} style={width ? { minWidth: width } : undefined} onClick={copy}>
-            {copied ? "Copied" : "Copy citation"}
-          </button>
-        </p>
+    <>
+      <p className="say">{citationOf(report)}</p>
+      <p>
+        <button className="btn" type="button" ref={button} style={width ? { minWidth: width } : undefined} onClick={copy}>
+          {copied ? "Copied" : "Copy this text"}
+        </button>
+      </p>
+    </>
+  );
+}
+
+/** Everything behind the score, one line for each. */
+function MoreDetails({ report, explain }) {
+  const { sources } = report;
+  return (
+    <section className="more wrap" aria-labelledby="more-title">
+      <h2 id="more-title">More details</h2>
+      <div className="folds">
+        <Fold id="adds-up" title={report.addsUp ? `How we got ${report.score}` : "The five parts of the score"}>
+          <Parts report={report} explain={explain} />
+        </Fold>
+        {sources.length > 0 && (
+          <Fold id="sources" title={sources.length === 1 ? "The source" : `All ${sources.length} sources`}>
+            <Sources report={report} />
+          </Fold>
+        )}
+        <Fold id="rules" title="Laws and standards"><ReportRules report={report} /></Fold>
+        <Fold id="not-checked" title="What we did not check">
+          <ul className="lines" role="list">{report.notChecked.map(line => <li key={line}>{line}</li>)}</ul>
+        </Fold>
+        <Fold id="citation" title="How to quote this report"><Citation report={report} /></Fold>
       </div>
     </section>
   );
 }
 
-async function copyCitation(report) {
-  const done = await copyText(citationOf(report));
-  notice(done ? "Citation copied." : "Copying did not work. Select the text instead.");
-  return done;
+function WhatNext({ compareTo }) {
+  return (
+    <section className="next wrap" aria-labelledby="next-title">
+      <h2 id="next-title">What next?</h2>
+      <p className="acts">
+        <Link className="btn" to={compareTo}>Compare with another company</Link>
+        <Link className="tap" to="/">Look up another company</Link>
+      </p>
+    </section>
+  );
 }
 
 export function ReportView({ report, actions }) {
@@ -158,36 +205,31 @@ export function ReportView({ report, actions }) {
   }, []);
 
   const context = useMemo(() => ({ current, open }), [current, open]);
-  const other = report.id === "bp" ? "patagonia" : "bp";
+  const compareTo = `/compare?a=${encodeURIComponent(report.id)}&b=${report.id === "bp" ? "patagonia" : "bp"}`;
+  // A hard word is explained where it comes up first: in the verdict, or in a
+  // finding. A text that opens on demand explains the ones that only it has.
+  const atFirstSight = useMemo(() => [report.verdict ?? "", ...report.findings.map(firstSight)], [report]);
+  const [inVerdict, ...inFindings] = useMemo(() => explainOnce(atFirstSight), [atFirstSight]);
+  const explain = text => newWords(text, atFirstSight.join(" "));
 
   return (
     <SourceContext value={context}>
       <div className="page" inert={modal}>
-        <SlimBar report={report} back={backTarget(state.from)} overWhite={overWhite}>
-          <Link to={`/compare?a=${encodeURIComponent(report.id)}&b=${other}`}>Compare</Link>
+        <SlimBar report={report} back={backTarget(state)} overWhite={overWhite}>
+          <Link to={compareTo}>Compare</Link>
           <button className="quiet-btn" type="button" onClick={() => window.print()}>Save as PDF</button>
-          <button className="quiet-btn" type="button" onClick={() => copyCitation(report)}>Copy citation</button>
           {actions}
         </SlimBar>
         <main id="main" tabIndex={-1}>
           <VerdictBand report={report} bandRef={band} />
-          {report.parts.some(part => part.score !== null) && (
-            <section className="sum wrap" aria-labelledby="sum-title">
-              <h2 className="vh" id="sum-title">The score as one bar</h2>
-              <ScoreBar parts={report.parts} score={report.score} />
-              <p className="bar-note">{sumNote(report)} A higher number is worse.</p>
-            </section>
-          )}
-          <Findings report={report} />
-          <Parts report={report} />
-          <Sources report={report} />
-          <section className="block wrap" id="not-checked">
-            <h2>What this report did not check</h2>
-            <ul className="body lines" role="list">
-              {report.notChecked.map(line => <li key={line}>{line}</li>)}
-            </ul>
+          <section className="sum wrap" aria-labelledby="sum-title">
+            <h2 className="vh" id="sum-title">What the number means</h2>
+            {report.score !== null && <ScoreScale company={report.company} score={report.score} />}
+            <WordNotes words={[GREENWASHING, ...inVerdict]} />
           </section>
-          <Citation report={report} />
+          <Findings report={report} words={inFindings} explain={explain} />
+          <MoreDetails report={report} explain={explain} />
+          <WhatNext compareTo={compareTo} />
         </main>
         <SiteFooter />
       </div>
@@ -197,6 +239,7 @@ export function ReportView({ report, actions }) {
           n={current}
           finding={finding}
           modal={modal}
+          explain={explain}
           onStep={step}
           onClose={close}
         />

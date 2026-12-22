@@ -34,7 +34,7 @@ function PickSide({ label, value, missing, groups, onChange }) {
 export function PickSides({ ids, missing, groups, onChange }) {
   return (
     <div className="vs-picks wrap">
-      {["First report", "Second report"].map((label, index) => (
+      {["First company", "Second company"].map((label, index) => (
         <PickSide
           key={label}
           label={label}

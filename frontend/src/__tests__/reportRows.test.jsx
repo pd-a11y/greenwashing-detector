@@ -14,11 +14,11 @@ const saved = (id, company, score, at) => ({
 const listed = (id, company, score, at) => ({ job_id: id, company_name: company, score, completed_at: at, source: "db" });
 
 describe("the lists", () => {
-  it("shows the five samples, lowest score first, with the day their facts were checked", () => {
+  it("shows the five samples, lowest score first, and says what each company sells", () => {
     const rows = sampleRows();
     expect(rows.map(row => row.id)).toEqual(SAMPLES.map(sample => sample.id));
     expect(rows.map(row => row.score)).toEqual(rows.map(row => row.score).sort((a, b) => a - b));
-    rows.forEach(row => expect(row.when).toMatch(/^Facts checked \d+ \w+ \d{4}$/));
+    rows.forEach(row => expect(row).toMatchObject({ about: expect.stringMatching(/^[A-Z][a-z ]+$/), when: null }));
   });
 
   it("shows saved reports newest first and skips what can't be read", () => {

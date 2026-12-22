@@ -1,13 +1,13 @@
-// Home: one marked quote, the five sample reports, and how it works.
-import { Link, navigate } from "../router.jsx";
-import { LIVE_CHECKS, REPO_URL, SETUP_URL } from "../config.js";
-import { SAMPLES, sampleByName } from "../lib/samples.js";
-import { riskWord, TONES } from "../lib/parts.js";
-import { FACTS } from "../lib/facts.js";
+// Home: type a company name, or pick one of the five samples. Below that, one
+// sentence with the marks a report would give it, and how it works.
+import { Link } from "../router.jsx";
+import { explainOnce } from "../lib/words.js";
 import { useTitle } from "../lib/useTitle.js";
 import { MarkedQuote } from "../components/MarkedQuote.jsx";
+import { SampleStrip } from "../components/SampleStrip.jsx";
 import { Page } from "../components/Shell.jsx";
-import { CompanyForm } from "../components/check/CompanyForm.jsx";
+import { WordNotes } from "../components/WordNotes.jsx";
+import { LookUp } from "../components/check/LookUp.jsx";
 
 const QUOTE = [
   [
@@ -18,127 +18,50 @@ const QUOTE = [
 ];
 const QUOTE_SOURCE = "https://www.bp.com/about-us/sustainability/getting-to-net-zero";
 const NOTES = [
-  { phrase: "ambition", verdict: "too_vague", text: "An ambition is not a commitment." },
+  { phrase: "ambition", verdict: "too_vague", text: "An ambition is not a promise." },
   {
     phrase: "net zero company",
     verdict: "walked_back",
-    text: "In 2025 BP dropped its aim for the carbon in the oil and gas it produces.",
+    text: "In 2025 BP dropped a part of this goal.",
   },
   { phrase: "help the world", verdict: "too_vague", text: "No number, no date, no way to check it." },
 ];
+const [NET_ZERO] = explainOnce(["net zero"]);
 
 const STEPS = [
-  "It searches for the company’s sustainability page and reads the opening part of the first likely result.",
-  "It turns away text that is not about sustainability.",
-  "It collects up to five news articles, as short excerpts.",
-  "A language model scores the five parts against a fixed scale.",
+  "You type the name of a company.",
+  "GreenCheck reads what the company says, and what the news says about it.",
+  "You see how big the risk is, why, and where every fact comes from.",
 ];
 
-const FROM_HOME = { from: "/" };
-
-function SampleStrip() {
-  return (
-    <section className="reports-strip" aria-labelledby="samples-title" id="samples">
-      <h2 className="vh" id="samples-title">Sample reports</h2>
-      <ul className="strip" role="list">
-        {SAMPLES.map(sample => (
-          <li key={sample.id}>
-            <Link className={TONES[sample.level]} to={sample.path} state={FROM_HOME}>
-              <span className="co">{sample.company}</span>
-              <span className="num">{sample.score}</span>
-              <span className="risk">{riskWord(sample.score)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="wrap strip-note">
-        Sample reports, not live checks. The scores were set from the linked sources, using the
-        same scale.
-      </p>
-    </section>
-  );
-}
-
-/** One field on Home; the rest of the work happens on /check. */
-function QuickCheck() {
-  function check(company) {
-    const sample = sampleByName(company);
-    if (sample) navigate(sample.path, { state: FROM_HOME });
-    else navigate("/check", { state: { company, start: true } });
-  }
-  return (
-    <div className="body quick-check">
-      <CompanyForm onCheck={check} />
-      <div className="quick-check-other">
-        <Link className="tap" to="/check?with=claim">Paste a claim</Link>
-        <Link className="tap" to="/check?with=pdf">Upload a report (PDF)</Link>
-      </div>
-    </div>
-  );
-}
-
 export function HomePage() {
-  useTitle("GreenCheck: read a company’s green claims next to the evidence");
+  useTitle("GreenCheck: is this company as green as it says?");
   return (
     <Page>
       <section className="hero wrap">
-        <h1>Read a company’s green claims next to the evidence.</h1>
-        <p className="lead">
-          GreenCheck reads what a company says about sustainability, checks it against public
-          sources, and scores the risk of greenwashing from 0 to 100.
-        </p>
-        <MarkedQuote lines={QUOTE} notes={NOTES} by={<a href={QUOTE_SOURCE}>BP, on its website</a>} />
-        <Link className="btn" to="/reports/bp" state={FROM_HOME}>Open the BP report</Link>
+        <h1>Is this company as green as it says?</h1>
+        <p className="lead">Type a company name. We compare what it says with what others found.</p>
+        <LookUp from="/" />
       </section>
 
-      <SampleStrip />
+      <SampleStrip from="/" />
 
-      <section className="block wrap" id="check">
-        <h2>Check another company</h2>
-        {LIVE_CHECKS ? <QuickCheck /> : (
-          <div className="body">
-            <p className="say">
-              New checks are switched off on this site. The code is public, so you can run them
-              yourself with your own API keys.
-            </p>
-            <p><a className="tap" href={SETUP_URL}>Set it up</a></p>
-          </div>
-        )}
+      <section className="example wrap" aria-labelledby="example-title">
+        <h2 id="example-title">What we look for</h2>
+        <p className="lead">One sentence from BP, a British oil and gas company:</p>
+        <MarkedQuote lines={QUOTE} notes={NOTES} by={<a href={QUOTE_SOURCE}>BP, on its website</a>} />
+        <WordNotes words={NET_ZERO} />
+        <p><Link className="tap" to="/reports/bp" state={{ from: "/" }}>See the BP report</Link></p>
       </section>
 
       <section className="block wrap wide" id="how">
-        <h2>How a report is made</h2>
+        <h2>How it works</h2>
         <ol className="steps" role="list">
           {STEPS.map((step, index) => (
             <li key={step}><span className="n" aria-hidden="true">{index + 1}</span><p>{step}</p></li>
           ))}
         </ol>
-      </section>
-
-      <section className="block wrap" id="hood">
-        <h2>Under the hood</h2>
-        <div className="body">
-          <ul className="lines" role="list">
-            <li>
-              <b>Several language models in a chain</b>, tried one after the other. If every one
-              fails, there is no score at all.
-            </li>
-            <li>
-              <b>{FACTS.testCases} test cases</b>: {FACTS.scoringCases} for the scoring,{" "}
-              {FACTS.trickCases} of them tricks with hidden instructions, and {FACTS.refusalCases}{" "}
-              for text it should turn away.
-            </li>
-            <li>
-              <b>{FACTS.browserTests} browser tests</b> that start all three services together, with
-              stand-ins for the AI, the search and the database.
-            </li>
-            <li>
-              The scale, the weights and the vocabulary live <b>outside the engine</b>. A small
-              second set, for privacy policies, already runs through the same code in the tests.
-            </li>
-          </ul>
-          <p><a className="tap" href={REPO_URL}>Read the code on GitHub</a></p>
-        </div>
+        <p className="steps-more"><Link className="tap" to="/how-it-works">More about how it works</Link></p>
       </section>
     </Page>
   );

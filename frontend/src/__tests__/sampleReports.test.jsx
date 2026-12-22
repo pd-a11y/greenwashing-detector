@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import stored from "../data/sampleReports.json";
-import { SAMPLES, sampleByName, sampleBySlug } from "../lib/samples.js";
+import { SAMPLES, sampleByName, sampleBySlug, sampleLike } from "../lib/samples.js";
 import { PARTS, PART_MAX, scoreLevel } from "../lib/parts.js";
 import { citationOf, sampleReport } from "../lib/report.js";
 import { STANCES, VERDICTS } from "../lib/verdicts.js";
@@ -32,9 +32,28 @@ describe("the bundled sample reports", () => {
   it("are found by their full names only, never by a part of a name", () => {
     expect(sampleByName("shell plc")?.id).toBe("shell");
     expect(sampleByName("  H  &  M ")?.id).toBe("hm");
+    expect(sampleByName("Hennes and Mauritz")?.id).toBe("hm");
+    expect(sampleByName("H & M Hennes & Mauritz AB (publ)")?.id).toBe("hm");
+    expect(sampleByName("H&M Group AB")?.id).toBe("hm");
+    expect(sampleByName("Tesla, Inc.")?.id).toBe("tesla");
+    expect(sampleByName("British Petroleum")?.id).toBe("bp");
     ["", "b", "BPCE", "Bpost", "Patagonia competitor", "Shell Vacations", null, undefined, "constructor"]
       .forEach(name => expect(sampleByName(name)).toBeNull());
     expect(sampleBySlug("toString")).toBeNull();
+  });
+
+  it("are suggested for a misspelled name, but not for another company", () => {
+    expect(sampleLike("Telsa")?.id).toBe("tesla");
+    expect(sampleLike("Patagona")?.id).toBe("patagonia");
+    expect(sampleLike("shel")?.id).toBe("shell");
+    ["", "IKEA", "HP", "BMW", "Dell", "Nestle", "Patagonia Bank"].forEach(name => expect(sampleLike(name)).toBeNull());
+  });
+
+  it("say who each company is, for someone who has never heard the name", () => {
+    SAMPLES.forEach(({ company, about }) => {
+      expect(about.what.length).toBeLessThan(20);
+      expect(about.who).toMatch(new RegExp(`^${company} is a `));
+    });
   });
 });
 
@@ -61,6 +80,16 @@ describe.each(entries)("%s", (company, report) => {
       expect(side.text).toBeTruthy();
       expect(side.evidence_ids.length).toBeGreaterThan(0);
       side.evidence_ids.forEach(id => expect(ids).toContain(id));
+    });
+  });
+
+  it("sums up every record in one short sentence that adds nothing to it", () => {
+    const numbers = text => (text.match(/\d+(\.\d+)?/g) || []).flatMap(number => [number, String(Math.round(number))]);
+    report.findings.forEach(({ claim, record }) => {
+      expect(record.short).toMatch(/^[A-Z].*\.$/);
+      expect(record.short.split(" ").length).toBeLessThan(18);
+      const known = numbers(`${claim.text} ${record.period} ${record.text}`);
+      numbers(record.short).forEach(number => expect(known).toContain(number));
     });
   });
 
@@ -128,7 +157,7 @@ describe("a sample report never looks like a live check", () => {
     entries.forEach(([, report, key]) => {
       const shown = sampleReport(key, report);
       expect(shown.kind).toBe("sample");
-      expect(shown.label).toMatch(/^Sample report, not a live check\./);
+      expect(shown.label).toMatch(/^Example, not a live check\./);
       expect(shown.date).toBe("22 December 2026");
       expect(shown.model).toBeNull();
       expect(JSON.stringify(shown)).not.toContain("2031");

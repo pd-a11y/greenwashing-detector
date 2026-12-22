@@ -8,11 +8,11 @@
   "golden_dir": "evals/golden",
 
   "dimensions": [
-    { "key": "specificity",               "label": "Vague claims" },
-    { "key": "data_consistency",          "label": "Conflicting data" },
+    { "key": "specificity",               "label": "Unclear goals" },
+    { "key": "data_consistency",          "label": "Facts that differ" },
     { "key": "third_party_certification", "label": "No outside check" },
-    { "key": "negative_news",             "label": "Critical news" },
-    { "key": "greenwashing_language",     "label": "Loaded wording" }
+    { "key": "negative_news",             "label": "Bad news" },
+    { "key": "greenwashing_language",     "label": "Big words" }
   ],
   "dimension_max": 20,
 

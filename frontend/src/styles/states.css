@@ -7,7 +7,7 @@
 .state-text > p + p { margin-top: 12px; }
 .state-acts { margin-top: 24px; }
 .state-details { margin-top: 20px; }
-.state-details summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
+.state-details summary, .p-weight summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
 .state-details p { font-size: var(--t-small); color: var(--grey); overflow-wrap: anywhere; }
 @media (max-width: 699.98px) {
   .state-text { margin-top: 8px; }

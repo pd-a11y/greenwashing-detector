@@ -1,4 +1,4 @@
-// "Paste a claim": who said it, and what they said.
+// "Paste a text": who said it, and what they said.
 import { TEXT_LIMIT, thousands, tidyName } from "../../lib/limits.js";
 import { setDraft, useDrafts } from "./drafts.js";
 import { CompanyField, TextField, useRequired, WhereTextGoes } from "./Field.jsx";
@@ -33,7 +33,7 @@ export function ClaimForm({ onCheck }) {
         hint={claim.length > TEXT_LIMIT && `Only the first ${thousands(TEXT_LIMIT)} characters will be read.`}
       />
       <WhereTextGoes />
-      <button className="btn" type="submit">Check this claim</button>
+      <button className="btn" type="submit">Check this text</button>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 // The score as one bar of five segments on a scale from 0 to 100.
 import { useLayoutEffect, useRef } from "react";
-import { PARTS, SCORE_LIMITS, TONES } from "../lib/parts.js";
+import { SCORE_LIMITS, TONES } from "../lib/parts.js";
 
 /** Each part with the place where its segment starts. */
 function segmentsOf(parts) {
@@ -86,20 +86,6 @@ export function ScoreBar({ parts, score }) {
           <b>High risk</b><span>{SCORE_LIMITS.medium + 1} to 100</span>
         </p>
       </div>
-    </div>
-  );
-}
-
-/** The same bar in one line, for lists. `parts` may miss some or all scores. */
-export function MiniBar({ parts, score }) {
-  const known = PARTS.map(part => parts.find(item => item.key === part.key))
-    .filter(part => part && part.score !== null);
-  if (known.length === 0) return null;
-  return (
-    <div className="mini-bar" role="img" aria-label={spoken(parts, score)}>
-      {known.map(part => (
-        <span className={TONES[part.level]} key={part.key} style={{ width: `${part.score}%` }} />
-      ))}
     </div>
   );
 }

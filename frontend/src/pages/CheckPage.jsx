@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { Link, navigate, useLocation } from "../router.jsx";
 import { wakeServer } from "../api/client.js";
-import { LIVE_CHECKS, SETUP_URL } from "../config.js";
+import { LIVE_CHECKS } from "../config.js";
 import { notice } from "../notice.js";
 import {
   forgetFailure, forgetRun, runUnderWay, sawFailure, startRun, tryAgain, useRun,
@@ -13,18 +13,20 @@ import { explainFailure } from "../lib/failures.js";
 import { focusHeading } from "../lib/focusHeading.js";
 import { sampleByName } from "../lib/samples.js";
 import { useTitle } from "../lib/useTitle.js";
+import { SampleStrip } from "../components/SampleStrip.jsx";
 import { Page } from "../components/Shell.jsx";
 import { ClaimForm } from "../components/check/ClaimForm.jsx";
 import { CompanyForm } from "../components/check/CompanyForm.jsx";
 import { setDraft } from "../components/check/drafts.js";
+import { LookUp } from "../components/check/LookUp.jsx";
 import { PdfForm } from "../components/check/PdfForm.jsx";
 import { RunFailed } from "../components/check/RunFailed.jsx";
 import { RunView } from "../components/check/RunView.jsx";
 
 const WAYS = [
   { type: "company", to: "/check", label: "Company name" },
-  { type: "claim", to: "/check?with=claim", label: "Paste a claim" },
-  { type: "pdf", to: "/check?with=pdf", label: "Upload a report (PDF)" },
+  { type: "claim", to: "/check?with=claim", label: "Paste a text" },
+  { type: "pdf", to: "/check?with=pdf", label: "Upload a PDF" },
 ];
 const wayOf = search => {
   const asked = new URLSearchParams(search).get("with");
@@ -36,6 +38,7 @@ function checkCompany(company, replace = false) {
   const sample = sampleByName(company);
   const first = runUnderWay();
   if (sample) {
+    setDraft({ company: "" });
     navigate(sample.path, { replace, state: { from: "/check" } });
   } else if (!first) {
     startRun(company, { type: "company" });
@@ -158,21 +161,16 @@ function LiveCheck() {
   );
 }
 
+/** Without live checks this address still has the field and the five samples, as Home does. */
 function ChecksAreOff() {
   useTitle("Check a company | GreenCheck");
   return (
     <Page>
       <section className="page-head wrap">
         <h1>Check a company</h1>
-        <p className="lead">
-          New checks are switched off on this site. The code is public, so you can run them yourself
-          with your own API keys.
-        </p>
-        <p className="acts state-acts">
-          <a className="tap" href={SETUP_URL}>Set it up</a>
-          <Link className="tap" to="/reports">See the sample reports</Link>
-        </p>
+        <LookUp from="/check" />
       </section>
+      <SampleStrip from="/check" />
     </Page>
   );
 }

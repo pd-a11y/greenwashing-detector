@@ -286,7 +286,7 @@ async def process(req: RunRequest):
     Full analysis pipeline:
       1. Scrape ESG content (or use manual_content)
          scraper.py returns (content, fail_reason) — save_failed lists the reasons
-      2. Collect news about the company (Serper News, The Guardian)
+      2. Collect news about the company (Serper News)
       3. Score with AI (Gemini → Groq → Claude; fail closed in production)
       4. Persist to Supabase
     """

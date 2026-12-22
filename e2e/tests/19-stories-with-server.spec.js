@@ -1,0 +1,63 @@
+// 19: The same kind of story on a site with a server: a company nobody has
+// checked yet, from its name to a report that is kept, compared and deleted.
+//
+// These tests have no search key, so the server can't look for the company's
+// page. The browser sends the text of that page along instead. All that comes
+// after it is real: the check, its progress, the report and where it is kept.
+import { test, expect } from "@playwright/test";
+import { MOCK, claimOf, expectReport, lookUp, main, sample, show } from "./helpers.js";
+
+const COMPANY = "Fjordlight Power";
+const heading = page => page.getByRole("heading", { level: 1 });
+const menu = (page, name) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
+
+test("I check a company nobody has checked, keep the report, compare it, and delete it", async ({ page }) => {
+  await page.route("**/api/analyze", route => route.continue({
+    postData: { ...route.request().postDataJSON(), manual_content: claimOf(COMPANY) },
+  }));
+
+  await page.goto("/");
+  await lookUp(page, COMPANY);
+  await expect(page.getByRole("heading", { name: `Checking ${COMPANY}` })).toBeVisible();
+  await expect(page.getByText("Find the company’s page")).toBeVisible();
+  await expectReport(page, { company: COMPANY, ...MOCK });
+  await expect(main(page).getByText(/^Live check, /)).toBeVisible();
+  await expect(main(page).getByText("0 is best, 100 is worst.")).toBeVisible();
+  await show(page, `How we got ${MOCK.score}`);
+  await expect(page.locator("#adds-up .part:visible")).toHaveCount(5);
+  const address = page.url();
+
+  // Which is worse, this one or BP?
+  await page.getByRole("link", { name: "Compare with another company" }).click();
+  await expect(heading(page)).toHaveText(`${COMPANY} and BP`);
+  await expect(page.getByText(`BP has the lower risk: ${sample("BP").score} against ${MOCK.score}.`)).toBeVisible();
+
+  // The report is kept. It is there after a reload, and opens from the list.
+  await menu(page, "Reports").click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Saved in this browser" })).toBeVisible();
+  const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: `Delete the report on ${COMPANY}` }) });
+  await row.getByRole("link", { name: COMPANY }).click();
+  await expect(page).toHaveURL(address);
+  await expectReport(page, { company: COMPANY, ...MOCK });
+  await page.getByRole("link", { name: "Back to reports" }).click();
+
+  // Deleted by mistake, brought back, and deleted for good.
+  await row.getByRole("button", { name: /^Delete/ }).click();
+  await expect(row).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: /^Delete/ }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Five examples" })).toBeVisible();
+  await expect(row).toHaveCount(0);
+});
+
+test("I type one of the five on a site with a server, and it opens at once, without a new check", async ({ page }) => {
+  let started = 0;
+  page.on("request", request => { if (request.method() === "POST") started += 1; });
+  await page.goto("/");
+  await lookUp(page, "H & M");
+  await expectReport(page, sample("H&M"));
+  expect(started).toBe(0);
+});
