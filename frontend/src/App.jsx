@@ -1,6 +1,6 @@
 // The address decides which page is shown. Nothing else is kept up here.
 import { Component, useEffect, useLayoutEffect } from "react";
-import { savedScroll, useLocation } from "./router.jsx";
+import { scrollToPlace, useLocation } from "./router.jsx";
 import { LIVE_CHECKS } from "./config.js";
 import { focusHeading } from "./lib/focusHeading.js";
 import { RunLine } from "./components/check/RunLine.jsx";
@@ -74,7 +74,7 @@ export default function App() {
   // A new page starts at the top with focus on its heading. Back returns to
   // where the reader was.
   useLayoutEffect(() => {
-    window.scrollTo(0, savedScroll(location));
+    scrollToPlace(location);
     if (location.how !== "load") focusHeading();
     // Only when the page itself changes, not for every hash or state change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,10 +82,10 @@ export default function App() {
 
   // Fonts and pictures can move things after the first drawing.
   useEffect(() => {
-    if (location.how !== "load") return undefined;
+    const at = window.scrollY;
+    if (location.how !== "load" || at === 0) return undefined;
     let live = true;
-    const wanted = savedScroll(location);
-    document.fonts?.ready.then(() => { if (live && wanted) window.scrollTo(0, wanted); });
+    document.fonts?.ready.then(() => { if (live && window.scrollY === at) scrollToPlace(location); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

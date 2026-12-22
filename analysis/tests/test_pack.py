@@ -135,8 +135,8 @@ def test_greenwash_identity():
         "negative_news", "greenwashing_language",
     ]
     assert [d["label"] for d in GW["dimensions"]] == [
-        "Vague claims", "Conflicting data", "No outside check",
-        "Critical news", "Loaded wording",
+        "Unclear goals", "Facts that differ", "No outside check",
+        "Bad news", "Big words",
     ]
     assert GW["flag_types"] == [
         "Vague Claims", "Data Contradiction", "Lack of Certification",

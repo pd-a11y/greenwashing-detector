@@ -15,15 +15,9 @@ function Group({ id, title, intro, heading, children }) {
 }
 
 /** What the columns hold. A screen reader hears it in the row itself, a phone has no columns. */
-function Columns({ rows }) {
-  return (
-    <div className="r-head" aria-hidden="true">
-      <span>Company</span>
-      <span>Score</span>
-      {rows.some(row => row.parts.length > 0) && <span>The five parts</span>}
-    </div>
-  );
-}
+const Columns = () => (
+  <div className="r-head" aria-hidden="true"><span>Company</span><span>Risk of greenwashing</span></div>
+);
 
 /** `lists` is what every group needs to know: { picked, onPick, from, notes, onStop }. */
 function Rows({ rows, lists, onDelete, children }) {
@@ -34,7 +28,7 @@ function Rows({ rows, lists, onDelete, children }) {
   };
   return (
     <>
-      {rows.length > 0 && <Columns rows={rows} />}
+      {rows.length > 0 && <Columns />}
       <ul className="r-rows" role="list">
         {rows.map((row, index) => (
           <ReportRow
@@ -55,7 +49,7 @@ function Rows({ rows, lists, onDelete, children }) {
 }
 
 export function SampleGroup({ rows, lists }) {
-  return <Group id="samples" title="Sample reports"><Rows rows={rows} lists={lists} /></Group>;
+  return <Group id="samples" title="Five examples"><Rows rows={rows} lists={lists} /></Group>;
 }
 
 const FULL = `This browser keeps the last ${LOCAL_HISTORY_LIMIT} reports.`;

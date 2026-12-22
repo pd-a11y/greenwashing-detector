@@ -1,19 +1,19 @@
 // The paper version of a report: verdict, parts and findings first, then the
-// sources. It is always on the page and only shows when printing (print.css),
+// sources and the rules. It is always on the page and only shows when printing (print.css),
 // so "Save as PDF" and the browser's own print command give the same pages.
 import { opening, thousands } from "../../lib/limits.js";
-import { PARTS, PART_MAX, SCORE_LIMITS, sumNote, TONES } from "../../lib/parts.js";
+import { numbered, upperFirst } from "../../lib/lists.js";
+import { PART_MAX, SCORE_LIMITS, SCORE_MAX, sumNote, TONES } from "../../lib/parts.js";
 import { citationOf } from "../../lib/report.js";
 import { VERDICTS } from "../../lib/verdicts.js";
+import { familiesIn } from "../Rules.jsx";
 import { quoted, Words } from "./Findings.jsx";
+import { rulesOf } from "./ReportRules.jsx";
 
-const SCORE_MAX = PARTS.length * PART_MAX;
 const LONGEST_QUOTE = 900;
-const inWords = new Intl.ListFormat("en-GB");
 
 /** "Source 1", "Sources 2, 3 and 4", or null when there are none. */
-const sourceNumbers = numbers => (numbers.length === 0 ? null
-  : `${numbers.length > 1 ? "Sources" : "Source"} ${inWords.format(numbers.map(String))}`);
+const sourceNumbers = numbers => (numbers.length === 0 ? null : numbered("Source", numbers));
 
 /**
  * Text as a CSS string. Everything but plain letters and digits is written as
@@ -53,12 +53,12 @@ function Verdict({ report }) {
         </p>
         {provisional && (
           <p className="pr-verdict">
-            Provisional. No outside sources found. This score rests only on the company’s own words,
-            so treat it as a first read.
+            Only a first impression. We found no other sources, so this number rests on the
+            company’s own words.
           </p>
         )}
         {verdict && <p className={provisional || verdict.length > 180 ? "pr-summary" : "pr-verdict"}>{verdict}</p>}
-        <p className="pr-label pr-even">{report.label}</p>
+        <p className="pr-label pr-even">{report.about && `${report.about.who} `}{report.label}{score !== null && " 0 is best, 100 is worst."}</p>
       </div>
     </header>
   );
@@ -92,7 +92,7 @@ function Bar({ parts }) {
 function Parts({ report }) {
   return (
     <section>
-      <h2>{report.addsUp ? `How the ${report.score} adds up` : "The five parts"}</h2>
+      <h2>{report.addsUp ? `How we got ${report.score}` : "The five parts of the score"}</h2>
       <Bar parts={report.parts} />
       {report.score !== null && !report.addsUp && <p className="pr-label">{sumNote(report)}</p>}
       <ol className="pr-rows pr-parts" role="list">
@@ -134,7 +134,7 @@ function Finding({ finding }) {
   }
   const origin = [
     sourceNumbers(finding.sources),
-    finding.named.length > 0 && `Source named by the model: ${finding.named.join("; ")}`,
+    finding.named.length > 0 && `The AI names this source: ${finding.named.join("; ")}`,
   ].filter(Boolean).join(". ");
   return (
     <li>
@@ -153,14 +153,14 @@ function Findings({ report }) {
   if (findings.length === 0 && !pasted) {
     return (
       <section>
-        <h2>Findings</h2>
+        <h2>What we found</h2>
         <p>We found nothing to question in what we read. That doesn’t prove the claims are true.</p>
       </section>
     );
   }
   return (
     <section>
-      <h2>{report.kind === "sample" ? `What ${report.company} says, and what the record shows` : "What this check found"}</h2>
+      <h2>{report.kind === "sample" ? `What ${report.company} says, and what we found` : "What we found"}</h2>
       {pasted && (
         <div className="pr-pasted">
           <p>
@@ -184,7 +184,7 @@ function Sources({ report }) {
     <section>
       <h2>Sources</h2>
       {sources.some(source => source.weight) && (
-        <p className="pr-intro">The weight ranks sources. It does not change the score.</p>
+        <p className="pr-intro">The weight shows how strong a source is. It does not change the score.</p>
       )}
       <ol className="pr-rows pr-sources" role="list">
         {sources.map(source => (
@@ -205,6 +205,32 @@ function Sources({ report }) {
   );
 }
 
+function Rules({ report }) {
+  const { rows, intro, note } = rulesOf(report);
+  return (
+    <section>
+      <h2>Laws and standards</h2>
+      <p className="pr-intro">{intro}</p>
+      <ol className="pr-rows pr-rules" role="list">
+        {rows.map(({ head, rules, none }) => (
+          <li key={head}>
+            <p><b>{head}</b></p>
+            <div>
+              {rules.map(({ id, href, name, asks }) => <p key={id}>{upperFirst(asks)}: <a href={href}>{name}</a>.</p>)}
+              {none && <p>{none}</p>}
+            </div>
+          </li>
+        ))}
+        <li>
+          <p><b>Who has to follow them</b></p>
+          <div>{familiesIn(rows).map(({ name, says }) => <p key={name}><b>{name}</b>{says}</p>)}</div>
+        </li>
+      </ol>
+      <p className="pr-label">{note}</p>
+    </section>
+  );
+}
+
 export function PrintReport({ report }) {
   return (
     <article className="print-report">
@@ -215,14 +241,15 @@ export function PrintReport({ report }) {
         <Findings report={report} />
       </div>
       <Sources report={report} />
+      <Rules report={report} />
       <section>
-        <h2>What this report did not check</h2>
+        <h2>What we did not check</h2>
         <ul className="pr-lines" role="list">
           {report.notChecked.map(line => <li key={line}>{line}</li>)}
         </ul>
       </section>
       <section className="pr-citation">
-        <h2>Citation</h2>
+        <h2>How to quote this report</h2>
         <p className="pr-even">{citationOf(report)}</p>
       </section>
     </article>

@@ -26,7 +26,8 @@ async function useOlderBrowser(page) {
 test("a PDF is read first, and checked only after the visitor confirms the name", async ({ page }) => {
   await useOlderBrowser(page);
   const calls = watchServer(page);
-  await page.goto("/check?with=pdf");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Upload a PDF instead" }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: "Baltic-Paper-Group.pdf",
     mimeType: "application/pdf",

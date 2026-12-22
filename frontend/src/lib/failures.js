@@ -41,17 +41,17 @@ const FAILURES = {
   },
   text_not_relevant: {
     title: "Nothing to score",
-    text: () => "This text has too few sustainability terms for us to score it. Paste a longer passage, with the sentences about emissions, materials, energy or certification.",
+    text: () => "This text says too little about the environment for us to score it. Paste a longer part, with the sentences about emissions, materials, energy or labels.",
     next: "edit",
   },
   pdf_not_relevant: {
     title: "Nothing to score",
-    text: () => "The pages we read have too few sustainability terms for us to score them. Paste the passage about emissions, materials, energy or certification instead.",
+    text: () => "The pages we read say too little about the environment for us to score them. Paste the part about emissions, materials, energy or labels instead.",
     next: "edit",
   },
   analysis_failed: {
     title: "The check failed",
-    text: () => "None of the language models gave a usable answer, so there is no score. We never show a guess instead.",
+    text: () => "The AI gave no usable answer, so there is no score. We never show a guess instead.",
     next: "again",
   },
   not_found_on_server: {

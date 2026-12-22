@@ -172,16 +172,18 @@ def test_weight_clamp_none_returns_midpoint():
 
 # ── Enricher tests ─────────────────────────────────────────────────────────────
 
+@pytest.fixture
+def no_search_keys(monkeypatch):
+    """No request leaves this computer, also when .env has real keys."""
+    for name in ("SERPER_API_KEY", "GUARDIAN_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.mark.asyncio
-async def test_enricher_returns_list_without_api_key():
-    """
-    Enricher returns an empty list when SERPER_API_KEY is not set
-    or is a placeholder — does not raise an exception.
-    """
+async def test_enricher_returns_an_empty_list_without_api_key(no_search_keys):
+    """Without SERPER_API_KEY there is no news, and no exception."""
     from enricher import fetch_news_serper
-    result = await fetch_news_serper("Patagonia")
-    assert isinstance(result, list)
-    # Empty list is acceptable — enricher fails gracefully
+    assert await fetch_news_serper("Patagonia") == []
 
 
 @pytest.mark.asyncio
@@ -202,9 +204,9 @@ async def test_enricher_quote_extraction():
 
 
 @pytest.mark.asyncio
-async def test_enrich_returns_tuple():
+async def test_enrich_returns_tuple(no_search_keys):
     """enrich() always returns a (list, string) tuple."""
     from enricher import enrich
     evidence_list, cdp_summary = await enrich("Patagonia")
-    assert isinstance(evidence_list, list)
+    assert evidence_list == []
     assert isinstance(cdp_summary, str)

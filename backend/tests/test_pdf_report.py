@@ -101,7 +101,7 @@ def test_missing_score_and_parts_are_not_zero(html_of):
 
 def test_a_sample_names_no_model(html_of):
     html = html_of(kind="sample", model_used="local-cache")
-    assert html.count("Sample report, not a live check") == 2
+    assert html.count("Example, not a live check") == 2
     assert "AI engine" not in html and "local-cache" not in html
     assert html_of(model_used="backup-1").count("AI engine: backup-1") == 2
 

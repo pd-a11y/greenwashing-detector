@@ -106,7 +106,8 @@ export default defineConfig({
       cwd: "..",
       url: "http://127.0.0.1:8000/health",
       env: PY_ENV,
-      reuseExistingServer: !process.env.CI,
+      // Never the one from `python server.py`: it may have real keys.
+      reuseExistingServer: false,
       timeout: 30_000,
     },
     site(5173, "true"),

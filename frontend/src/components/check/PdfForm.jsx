@@ -1,4 +1,4 @@
-// "Upload a report (PDF)": choose a file, and confirm what was read in it. The
+// "Upload a PDF": choose a file, and confirm what was read in it. The
 // file is read here in the browser; only its text is sent, and only after that.
 import { useEffect, useRef, useState } from "react";
 import { TEXT_LIMIT, thousands, tidyName } from "../../lib/limits.js";

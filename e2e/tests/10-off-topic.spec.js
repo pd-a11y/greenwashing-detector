@@ -1,4 +1,4 @@
-// 10: A text that is not about sustainability is turned away, not scored.
+// 10: A text that is not about the environment is turned away, not scored.
 //
 // This began with a homework PDF that got a confident greenwashing score.
 import { test, expect } from "@playwright/test";
@@ -10,7 +10,7 @@ test("a recipe gets no score, and the visitor can edit the text", async ({ page 
   await checkClaim(page, "Sweet Crumbs Bakery", recipe);
 
   await expect(page.getByRole("heading", { name: "Nothing to score" })).toBeVisible();
-  await expect(page.getByText("too few sustainability terms", { exact: false })).toBeVisible();
+  await expect(page.getByText("too little about the environment", { exact: false })).toBeVisible();
   await expect(page.locator(".band")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Edit the text" }).click();

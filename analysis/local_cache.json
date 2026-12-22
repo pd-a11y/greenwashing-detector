@@ -42,6 +42,12 @@
         "id": 1,
         "verdict": "walked_back",
         "part": "data_consistency",
+        "rules": [
+          {
+            "id": "ifrs-change",
+            "who": "For Shell, a UK version counts from 2027 on."
+          }
+        ],
         "claim": {
           "period": "until March 2024",
           "text": "The emissions per unit of energy it sells would fall 45% by 2035, compared with 2016.",
@@ -54,6 +60,7 @@
         },
         "record": {
           "period": "March 2024 to end of 2025",
+          "short": "Shell dropped this target in March 2024.",
           "text": "Shell dropped this target in March 2024 and eased the one for 2030 from 20% to between 15% and 20%. At the end of 2025 the cut stood at 9%.",
           "is_quote": false,
           "evidence_ids": [
@@ -66,6 +73,12 @@
         "id": 2,
         "verdict": "contradicted",
         "part": "greenwashing_language",
+        "rules": [
+          {
+            "id": "uk-tv",
+            "who": "The UK regulator used this rule here."
+          }
+        ],
         "claim": {
           "period": "June 2022",
           "text": "TV and YouTube adverts said “The UK is READY for Cleaner Energy” and presented a wind project and electric car chargers.",
@@ -78,6 +91,7 @@
         },
         "record": {
           "period": "June 2023",
+          "short": "The UK advertising regulator said these adverts were likely to mislead people.",
           "text": "The UK advertising regulator ruled them likely to mislead: they made low-carbon energy look like a significant part of a business that was mostly oil and gas. A second point was not upheld.",
           "is_quote": false,
           "evidence_ids": [
@@ -89,6 +103,12 @@
         "id": 3,
         "verdict": "contradicted",
         "part": "third_party_certification",
+        "rules": [
+          {
+            "id": "esrs-limit",
+            "who": "Shell chose to use this EU standard."
+          }
+        ],
         "claim": {
           "period": "March 2026",
           "text": "Shell believes that its 2030 target for the energy it sells is in line with limiting warming to 1.5°C.",
@@ -101,6 +121,7 @@
         },
         "record": {
           "period": "June 2026",
+          "short": "A research centre in London says the 2030 target is not in line with this.",
           "text": "The TPI Centre at the London School of Economics, which rates company targets, finds this one not aligned. It does find Shell’s target for 2050 in line with 1.5°C.",
           "is_quote": false,
           "evidence_ids": [
@@ -112,6 +133,16 @@
         "id": 4,
         "verdict": "not_there_yet",
         "part": "specificity",
+        "rules": [
+          {
+            "id": "uk-act",
+            "who": "UK law for large companies, such as Shell."
+          },
+          {
+            "id": "esrs-progress",
+            "who": "Shell chose to use this EU standard."
+          }
+        ],
         "claim": {
           "period": "March 2026",
           "text": "Shell aims to halve the emissions from its own operations by 2030, compared with 2016.",
@@ -124,6 +155,7 @@
         },
         "record": {
           "period": "end of 2025",
+          "short": "By the end of 2025 they were down 36%, not yet half.",
           "text": "They were down 36% by the end of 2025, from 83 to 53 million tonnes. By Shell’s own count, sold sites account for more of the cut than its reduction measures.",
           "is_quote": false,
           "evidence_ids": [
@@ -135,6 +167,12 @@
         "id": 5,
         "verdict": "backed_up",
         "part": "greenwashing_language",
+        "rules": [
+          {
+            "id": "uk-tv",
+            "who": "The UK regulator used this rule here, and the advert passed."
+          }
+        ],
         "claim": {
           "period": "June 2024",
           "text": "A TV advert said that 68% of its investment in 2023 went into oil and gas and 23% into low-carbon energy.",
@@ -147,6 +185,7 @@
         },
         "record": {
           "period": "April 2025",
+          "short": "The UK advertising regulator checked the numbers and accepted them.",
           "text": "The UK advertising regulator examined 75 complaints, accepted the figures and found no breach. Under the EU’s classification the low-carbon share was 13%, but Shell did not have to use it.",
           "is_quote": false,
           "evidence_ids": [
@@ -413,8 +452,8 @@
     "rubric_version": "3.3",
     "score": 34,
     "risk_level": "Medium Risk",
-    "verdict": "H&M’s climate targets are validated and roughly on track, but its green product claims have drawn criticism and a lawsuit.",
-    "summary": "H&M’s climate targets are validated and roughly on track, but its green product claims have drawn criticism and a lawsuit.",
+    "verdict": "H&M’s climate targets have been approved and are roughly on track, but its claims about green products led to criticism and a lawsuit.",
+    "summary": "H&M’s climate targets have been approved and are roughly on track, but its claims about green products led to criticism and a lawsuit.",
     "dimension_scores": {
       "specificity": 3,
       "data_consistency": 8,
@@ -449,6 +488,16 @@
         "id": 1,
         "verdict": "contradicted",
         "part": "data_consistency",
+        "rules": [
+          {
+            "id": "eu-facts",
+            "who": "EU law for what companies tell consumers."
+          },
+          {
+            "id": "us-compare",
+            "who": "Guidance for sellers, not a law."
+          }
+        ],
         "claim": {
           "period": "2022",
           "text": "A scorecard in H&M’s online shop says a dress was made with 20% less water.",
@@ -461,6 +510,7 @@
         },
         "record": {
           "period": "June and July 2022",
+          "short": "A news site found that the dress used 20% more water, not less.",
           "text": "The news site Quartz found it used 20% more, and that over half of the scorecards made clothes look better than they were. H&M removed them all and said it had found a few errors.",
           "is_quote": false,
           "evidence_ids": [
@@ -473,6 +523,16 @@
         "id": 2,
         "verdict": "too_vague",
         "part": "greenwashing_language",
+        "rules": [
+          {
+            "id": "eu-left-out",
+            "who": "EU law for what companies tell consumers."
+          },
+          {
+            "id": "eu-words",
+            "who": "New EU law since 27 September 2026, after this claim was made."
+          }
+        ],
         "claim": {
           "period": "2019",
           "text": "Clothes in the “Conscious” collection are made of sustainable materials or with sustainable methods.",
@@ -485,6 +545,7 @@
         },
         "record": {
           "period": "2019 and 2022",
+          "short": "Authorities in Norway and the Netherlands said this was not explained clearly.",
           "text": "In 2019 Norway’s consumer authority found this misleading because H&M did not explain it. In 2022 the Dutch regulator found “Conscious” unclear too, and H&M promised clearer claims.",
           "is_quote": false,
           "evidence_ids": [
@@ -497,6 +558,12 @@
         "id": 3,
         "verdict": "walked_back",
         "part": "negative_news",
+        "rules": [
+          {
+            "id": "esrs-actions",
+            "who": "H&M has to use this EU standard."
+          }
+        ],
         "claim": {
           "period": "March 2026",
           "text": "H&M supports the start-up Syre so that textile waste can be recycled into new polyester on a large scale.",
@@ -509,6 +576,7 @@
         },
         "record": {
           "period": "21 December 2026",
+          "short": "H&M is selling its share in Syre, and the deal to buy from it ends.",
           "text": "H&M told its staff it is selling its stake in Syre. The seven-year deal to buy recycled polyester from Syre for 600 million dollars ends completely.",
           "is_quote": false,
           "evidence_ids": [
@@ -520,6 +588,12 @@
         "id": 4,
         "verdict": "not_there_yet",
         "part": "specificity",
+        "rules": [
+          {
+            "id": "esrs-progress",
+            "who": "H&M has to use this EU standard."
+          }
+        ],
         "claim": {
           "period": "March 2026",
           "text": "By 2030 H&M wants to cut its emissions by 56% compared with 2019, not counting how customers wash and dry clothes.",
@@ -532,6 +606,7 @@
         },
         "record": {
           "period": "year to November 2025",
+          "short": "H&M reports a cut of 41% in its own operations and about 35% elsewhere.",
           "text": "H&M reports 41% less than in 2019 from its own operations and 34.6% less from its supply chain and other indirect sources. An independent review in June 2025 saw it roughly on track.",
           "is_quote": false,
           "evidence_ids": [
@@ -544,6 +619,12 @@
         "id": 5,
         "verdict": "backed_up",
         "part": "third_party_certification",
+        "rules": [
+          {
+            "id": "esrs-limit",
+            "who": "H&M has to use this EU standard."
+          }
+        ],
         "claim": {
           "period": "March 2026",
           "text": "H&M’s climate targets for 2030 and 2040 are in line with limiting global warming to 1.5°C.",
@@ -556,6 +637,7 @@
         },
         "record": {
           "period": "2022 to 2026",
+          "short": "The body that checks companies’ climate targets has approved both.",
           "text": "The Science Based Targets initiative, which checks company targets, lists both as validated. The NewClimate Institute rated the targets high in 2025, but the plan as a whole only moderate.",
           "is_quote": false,
           "evidence_ids": [
@@ -843,8 +925,8 @@
     "rubric_version": "3.3",
     "score": 24,
     "risk_level": "Low Risk",
-    "verdict": "Patagonia has validated climate targets and admits its problems openly, but its emissions are higher than in fiscal 2017.",
-    "summary": "Patagonia has validated climate targets and admits its problems openly, but its emissions are higher than in fiscal 2017.",
+    "verdict": "Patagonia’s climate targets have been approved and it admits its problems openly, but its emissions are higher than in 2017.",
+    "summary": "Patagonia’s climate targets have been approved and it admits its problems openly, but its emissions are higher than in 2017.",
     "dimension_scores": {
       "specificity": 3,
       "data_consistency": 7,
@@ -879,6 +961,12 @@
         "id": 1,
         "verdict": "not_there_yet",
         "part": "data_consistency",
+        "rules": [
+          {
+            "id": "gri-targets",
+            "who": "Companies choose whether to use it."
+          }
+        ],
         "claim": {
           "period": "on its website",
           "text": "Patagonia aims to cut emissions from purchases, transport and business travel by 55% by fiscal 2030, compared with fiscal 2017.",
@@ -891,6 +979,7 @@
         },
         "record": {
           "period": "year to April 2025",
+          "short": "In 2025 its total emissions were about 19% higher than in 2017.",
           "text": "Patagonia’s total emissions fell after fiscal 2023, then rose 2% to 182,646 tonnes in fiscal 2025. That is about 19% more than in fiscal 2017, reports the news site Trellis.",
           "is_quote": false,
           "evidence_ids": [
@@ -903,6 +992,16 @@
         "id": 2,
         "verdict": "walked_back",
         "part": "specificity",
+        "rules": [
+          {
+            "id": "ifrs-change",
+            "who": "We know of no rule that makes Patagonia use it."
+          },
+          {
+            "id": "ifrs-credits",
+            "who": "We know of no rule that makes Patagonia use it."
+          }
+        ],
         "claim": {
           "period": "November 2020",
           "text": "Patagonia will be carbon neutral by 2025, across its business and supply chain.",
@@ -915,6 +1014,7 @@
         },
         "record": {
           "period": "since 2021",
+          "short": "Patagonia dropped this goal and set a new one for 2040.",
           "text": "Patagonia dropped this goal because it would have relied on offsets, which pay for cuts elsewhere. It now aims to cut all its emissions by 90% and reach net zero by fiscal 2040.",
           "is_quote": false,
           "evidence_ids": [
@@ -927,6 +1027,16 @@
         "id": 3,
         "verdict": "backed_up",
         "part": "third_party_certification",
+        "rules": [
+          {
+            "id": "ifrs-checked",
+            "who": "We know of no rule that makes Patagonia use it."
+          },
+          {
+            "id": "gri-targets",
+            "who": "Companies choose whether to use it."
+          }
+        ],
         "claim": {
           "period": "on its website",
           "text": "Patagonia is confident that its climate goals fit the aim of limiting warming to 1.5°C.",
@@ -939,6 +1049,7 @@
         },
         "record": {
           "period": "December 2026",
+          "short": "The body that checks companies’ climate targets has approved them.",
           "text": "The Science Based Targets initiative, which checks companies’ climate targets, lists Patagonia’s targets for fiscal 2030 and 2040 as validated and in line with 1.5°C.",
           "is_quote": false,
           "evidence_ids": [
@@ -950,6 +1061,7 @@
         "id": 4,
         "verdict": "too_vague",
         "part": "greenwashing_language",
+        "rules": [],
         "claim": {
           "period": "as its mission since 2018",
           "text": "We’re in business to save our home planet.",
@@ -963,6 +1075,7 @@
         },
         "record": {
           "period": "November 2025",
+          "short": "There is no number, date or measure for this.",
           "text": "No number, date or measure goes with this sentence. In Patagonia’s report of 2025, its chief executive wrote that the company’s existence seems to run counter to its purpose.",
           "is_quote": false,
           "evidence_ids": [
@@ -1207,8 +1320,8 @@
     "rubric_version": "3.3",
     "score": 63,
     "risk_level": "High Risk",
-    "verdict": "Tesla has figures to back its cars, but no detailed plan for net zero, and a regulator was investigating its emissions reports.",
-    "summary": "Tesla has figures to back its cars, but no detailed plan for net zero, and a regulator was investigating its emissions reports.",
+    "verdict": "Tesla has numbers to back its cars, but no detailed plan for net zero, and a regulator was investigating its emissions reports.",
+    "summary": "Tesla has numbers to back its cars, but no detailed plan for net zero, and a regulator was investigating its emissions reports.",
     "dimension_scores": {
       "specificity": 10,
       "data_consistency": 9,
@@ -1243,6 +1356,16 @@
         "id": 1,
         "verdict": "not_there_yet",
         "part": "specificity",
+        "rules": [
+          {
+            "id": "ca-net-zero",
+            "who": "Law in California. It is not clear whether it covers goals for the future."
+          },
+          {
+            "id": "ifrs-plan",
+            "who": "We know of no rule that makes Tesla use it."
+          }
+        ],
         "claim": {
           "period": "July 2026",
           "text": "Tesla will reach net zero by 2040, from its suppliers to the use of its products.",
@@ -1255,6 +1378,7 @@
         },
         "record": {
           "period": "2023 to 2026",
+          "short": "There is no detailed plan. Emissions from suppliers and products rose 14% from 2023 to 2025.",
           "text": "It set no target before 2040 and gave no detailed plan. Emissions from suppliers and products rose 14% from 2023 to 2025, to about 56 million tonnes.",
           "is_quote": false,
           "evidence_ids": [
@@ -1267,6 +1391,12 @@
         "id": 2,
         "verdict": "backed_up",
         "part": "data_consistency",
+        "rules": [
+          {
+            "id": "eu-proof",
+            "who": "EU law for what companies tell consumers."
+          }
+        ],
         "claim": {
           "period": "July 2026",
           "text": "In Europe a long-range Model 3 or Model Y causes 73% fewer emissions over its life than a comparable premium petrol car.",
@@ -1279,6 +1409,7 @@
         },
         "record": {
           "period": "July 2025",
+          "short": "An independent study found the same 73% for the average electric car in the EU.",
           "text": "An independent study puts electric cars sold in the EU at 73% below petrol cars, with production included. It covers the average medium car, not Tesla in particular.",
           "is_quote": false,
           "evidence_ids": [
@@ -1290,6 +1421,7 @@
         "id": 3,
         "verdict": "walked_back",
         "part": "data_consistency",
+        "rules": [],
         "claim": {
           "period": "in its sustainability report for 2022",
           "text": "By 2030 Tesla would build and deliver 20 million vehicles a year.",
@@ -1302,6 +1434,7 @@
         },
         "record": {
           "period": "May 2024",
+          "short": "The goal was missing from Tesla’s report in May 2024.",
           "text": "The goal was missing from the report published in May 2024. Reuters called this another sign that Tesla was scaling back its car plans and turning to self-driving taxis.",
           "is_quote": false,
           "evidence_ids": [
@@ -1313,6 +1446,7 @@
         "id": 4,
         "verdict": "too_vague",
         "part": "greenwashing_language",
+        "rules": [],
         "claim": {
           "period": "November 2023",
           "text": "Tesla has done more to help the environment than all other companies combined.",
@@ -1325,6 +1459,7 @@
         },
         "record": {
           "period": "2023 to 2026",
+          "short": "Elon Musk said this on stage and gave no number for it.",
           "text": "Elon Musk said this on stage and gave no figure for it. Tesla does publish an estimate of its own: its products avoided almost 37 million tonnes of emissions in 2025.",
           "is_quote": false,
           "evidence_ids": [
@@ -1337,6 +1472,12 @@
         "id": 5,
         "verdict": "not_there_yet",
         "part": "third_party_certification",
+        "rules": [
+          {
+            "id": "ifrs-checked",
+            "who": "We know of no rule that makes Tesla use it."
+          }
+        ],
         "claim": {
           "period": "October 2021",
           "text": "By October 2023 Tesla would hand in climate targets for the Science Based Targets initiative to check.",
@@ -1349,6 +1490,7 @@
         },
         "record": {
           "period": "2022 to 2026",
+          "short": "The date passed, and no approved target is listed for Tesla.",
           "text": "The pledge has expired, and the initiative lists no approved target for Tesla. It had paused its checks of carmakers’ targets from March 2022 to March 2024.",
           "is_quote": false,
           "evidence_ids": [
@@ -1640,6 +1782,12 @@
         "id": 1,
         "verdict": "walked_back",
         "part": "data_consistency",
+        "rules": [
+          {
+            "id": "ifrs-earlier",
+            "who": "For BP, a UK version counts from 2027 on."
+          }
+        ],
         "claim": {
           "period": "August 2020",
           "text": "BP’s oil and gas production would fall 40% by 2030, compared with 2019.",
@@ -1652,6 +1800,7 @@
         },
         "record": {
           "period": "2025 and 2026",
+          "short": "BP dropped this goal in February 2025.",
           "text": "BP first lowered the cut to 25%, then dropped it in February 2025. Production is to fall until 2027 and then grow by 2% a year until 2030. It would still be below the level of 2019.",
           "is_quote": false,
           "evidence_ids": [
@@ -1665,6 +1814,12 @@
         "id": 2,
         "verdict": "walked_back",
         "part": "specificity",
+        "rules": [
+          {
+            "id": "ifrs-change",
+            "who": "For BP, a UK version counts from 2027 on."
+          }
+        ],
         "claim": {
           "period": "2020 to early 2025",
           "text": "By 2050 or sooner, BP would cut the carbon in the oil and gas it produces to net zero.",
@@ -1677,6 +1832,7 @@
         },
         "record": {
           "period": "since February 2025",
+          "short": "BP dropped this goal in February 2025.",
           "text": "BP retired this aim, which covered about 360 million tonnes of CO2 in 2019. Its two remaining aims cover its own operations and the emissions per unit of energy it sells.",
           "is_quote": false,
           "evidence_ids": [
@@ -1688,6 +1844,16 @@
         "id": 3,
         "verdict": "not_there_yet",
         "part": "data_consistency",
+        "rules": [
+          {
+            "id": "uk-act",
+            "who": "UK law for large companies, such as BP."
+          },
+          {
+            "id": "ifrs-progress",
+            "who": "For BP, a UK version counts from 2027 on."
+          }
+        ],
         "claim": {
           "period": "December 2026",
           "text": "BP aims to cut emissions from its own operations by 45 to 50% by 2030, compared with 2019.",
@@ -1701,6 +1867,7 @@
         },
         "record": {
           "period": "end of 2025",
+          "short": "By the end of 2025 they were down 37%.",
           "text": "BP’s own emissions had fallen 37%, from 54.5 to 34.3 million tonnes. By its count, selling assets took away 18 million tonnes. Until February 2025 the aim was 50%.",
           "is_quote": false,
           "evidence_ids": [
@@ -1713,6 +1880,16 @@
         "id": 4,
         "verdict": "too_vague",
         "part": "negative_news",
+        "rules": [
+          {
+            "id": "eu-left-out",
+            "who": "EU law for what companies tell consumers."
+          },
+          {
+            "id": "eu-neutral",
+            "who": "New EU law since 27 September 2026, after these adverts were stopped."
+          }
+        ],
         "claim": {
           "period": "before September 2024",
           "text": "BP’s adverts in Germany called some of its lubricants and motor oils climate neutral.",
@@ -1725,7 +1902,8 @@
         },
         "record": {
           "period": "September 2024",
-          "text": "A court in Hamburg stopped these adverts because they did not explain well enough how that was achieved. This comes from Deutsche Umwelthilfe, the environmental group that sued BP.",
+          "short": "A court in Hamburg stopped these adverts. They did not explain it well enough.",
+          "text": "BP had paid for cuts made elsewhere, among others in a forest project in Zambia. A court in Hamburg stopped these adverts because they did not explain this well enough. This comes from Deutsche Umwelthilfe, the environmental group that sued BP.",
           "is_quote": false,
           "evidence_ids": [
             "E-06"
@@ -1736,6 +1914,12 @@
         "id": 5,
         "verdict": "too_vague",
         "part": "greenwashing_language",
+        "rules": [
+          {
+            "id": "ifrs-earlier",
+            "who": "For BP, a UK version counts from 2027 on."
+          }
+        ],
         "claim": {
           "period": "March 2026",
           "text": "BP’s ambition is to help the world get to net zero.",
@@ -1749,6 +1933,7 @@
         },
         "record": {
           "period": "since February 2025",
+          "short": "BP’s report for 2025 gives no target and no date for this.",
           "text": "BP’s report for 2025 names no target, date or measure for this. In February 2025 BP retired the five aims that were meant to help the world get there.",
           "is_quote": false,
           "evidence_ids": [
@@ -1937,7 +2122,7 @@
         "date": "2024-09-03",
         "url": "https://www.duh.de/presse/pressemitteilungen/pressemitteilung/klimaklage-der-deutschen-umwelthilfe-erfolgreich-mineraloelkonzern-bp-darf-motorenoel-nicht-mehr-wie/",
         "speaker": "campaign_group",
-        "says": "Press release in German by the environmental group that sued BP. It says that the regional court in Hamburg ruled against the “climate neutral” adverts, because they gave consumers too little information.",
+        "says": "Press release in German by the environmental group that sued BP. It says that the regional court in Hamburg ruled against the “climate neutral” adverts, because they gave consumers too little information. BP based the claim on buying emission credits, among others from a forest project in Zambia.",
         "stance": [
           {
             "finding": 4,

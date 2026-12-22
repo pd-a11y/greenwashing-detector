@@ -1,6 +1,8 @@
-// "How the 74 adds up": one row per part, in the order of the bar.
-import { useState } from "react";
-import { PART_LIMITS, PART_MAX, sumNote, TONES } from "../../lib/parts.js";
+// "How we got 74": one row per part, in the order of the bar.
+import { useOpen } from "../../router.jsx";
+import { PART_MAX, sumNote, TONES } from "../../lib/parts.js";
+import { ScoreBar } from "../ScoreBar.jsx";
+import { WordNotes } from "../WordNotes.jsx";
 import { SourceLinks } from "./SourceLinks.jsx";
 
 /** The three levels of the scale, with this company put between them. */
@@ -21,24 +23,25 @@ function Levels({ part, company, id, hidden }) {
   return <ol className="levels" id={id} role="list" hidden={hidden}>{rows}</ol>;
 }
 
-function PartRow({ part, report }) {
-  const [open, setOpen] = useState(false);
+function PartRow({ part, report, explain }) {
   const id = `scale-${part.key}`;
+  const [open, toggle] = useOpen(id);
   return (
     <li className="part" id={`part-${part.key}`}>
       <div className="p-name">
-        <h3>{part.name}</h3>
+        <h4>{part.name}</h4>
         <p>{part.question}</p>
       </div>
       <div className="p-why">
         {part.reason && <p>{part.reason}</p>}
+        <WordNotes words={explain(part.reason)} />
         <SourceLinks report={report} numbers={part.sources} />
         <button
           className="quiet-btn scale-btn"
           type="button"
           aria-expanded={open}
           aria-controls={id}
-          onClick={() => setOpen(!open)}
+          onClick={toggle}
         >
           {open ? "Hide the scale" : "Show the scale"}
           <span className="vh"> for {part.name.toLowerCase()}</span>
@@ -54,18 +57,18 @@ function PartRow({ part, report }) {
   );
 }
 
-export function Parts({ report }) {
-  const isBare = report.score !== null && report.parts.every(part => part.score === null);
+/** @param explain gives the hard words of a text that were not explained above, see newWords() */
+export function Parts({ report, explain }) {
+  const isBare = report.parts.every(part => part.score === null);
   return (
-    <section className="adds wrap" id="adds-up">
-      <h2>{report.addsUp ? `How the ${report.score} adds up` : "The five parts"}</h2>
+    <div className="adds">
       <p className="intro">
-        Each part runs from 0 to {PART_MAX}. It is low from 0 to {PART_LIMITS.low}, medium
-        from {PART_LIMITS.low + 1} to {PART_LIMITS.medium}, high from {PART_LIMITS.medium + 1} to {PART_MAX}.
-        {isBare && ` ${sumNote(report)}`}
+        {report.score !== null && `${sumNote(report)} `}
+        Each part gets 0 to {PART_MAX} points. 0 is best.
       </p>
+      {!isBare && <ScoreBar parts={report.parts} score={report.score} />}
       <ol className="parts" role="list">
-        {report.parts.map(part => <PartRow part={part} report={report} key={part.key} />)}
+        {report.parts.map(part => <PartRow part={part} report={report} explain={explain} key={part.key} />)}
       </ol>
       {report.addsUp && (
         <div className="total">
@@ -73,6 +76,6 @@ export function Parts({ report }) {
           <p className={`p-score ${TONES[report.level]}`}><b>{report.score}</b><span>of 100, {report.level}</span></p>
         </div>
       )}
-    </section>
+    </div>
   );
 }

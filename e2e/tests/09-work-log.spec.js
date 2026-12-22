@@ -1,7 +1,7 @@
 // 09: While a check runs, the page shows what really happened, and nothing else.
 // The visitor can go and read something else meanwhile.
 import { test, expect } from "@playwright/test";
-import { MOCK, checkClaim, expectReport, main } from "./helpers.js";
+import { MOCK, checkClaim, expectReport, lookUp, main } from "./helpers.js";
 
 const goTo = (page, name) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
 const runLine = page => page.getByRole("complementary", { name: "Your check" });
@@ -31,7 +31,7 @@ test("the steps, the model and the scale come from the run itself", async ({ pag
   release.done = true;
   release();
   await expectReport(page, { company: "Nordwind Energy", ...MOCK });
-  await expect(main(page).getByText(/^Live report, .*Scored by mock.*scale v3\.3\.$/)).toBeVisible();
+  await expect(main(page).getByText(/^Live check, .*An AI gave the points \(mock.*scale v3\.3\)\.$/)).toBeVisible();
 });
 
 test("a check goes on after a reload, and Cancel gives the text back", async ({ page }) => {
@@ -64,8 +64,7 @@ test("a check goes on while its visitor reads something else, and its report is 
   await expect(runLine(page)).toContainText("Checking Nordwind Energy.");
 
   // A second check would take the place of the first, so it has to wait.
-  await page.getByLabel("Company name").fill("Baltic Paper Group");
-  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await lookUp(page, "Baltic Paper Group");
   await expect(page.getByText("One check at a time. Nordwind Energy is still being checked.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Checking Nordwind Energy" })).toBeVisible();
 
