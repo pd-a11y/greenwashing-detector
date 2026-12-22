@@ -63,11 +63,10 @@ They describe real companies. If you find a mistake, please [open an issue](http
 
 ```mermaid
 flowchart TB
-    browser["Browser<br/>React"] <-- "keeps the reports" --> storage[("localStorage")]
-    browser -- "starts a check,<br/>asks for the result" --> web["Web service<br/>FastAPI :8000"]
+    browser["Browser<br/>React"] -- "starts a check,<br/>asks for the result" --> web["Web service<br/>FastAPI :8000"]
+    browser <-- "keeps the reports" --> storage[("localStorage")]
     web --> analysis["Scoring service<br/>FastAPI :8001"]
-    analysis -- "page and news" --> serper["Serper"]
-    analysis -- "scores" --> models["Gemini, Groq<br/>or Claude"]
+    analysis -- "searches,<br/>asks for the scores" --> outside["Serper, Gemini,<br/>Groq, Claude"]
 ```
 
 1. **Find the company's page** with a web search (Serper).
