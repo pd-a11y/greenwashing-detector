@@ -2,8 +2,9 @@
 // again after a reload.
 //
 // Every start costs money. So the same check is never started twice at once,
-// and a run the server knows is asked for again, not started again. Nothing
-// here can stop the server: leaving the page or cancelling ends the waiting.
+// and a run the server knows is asked for again, not started again. The asking
+// goes on while the visitor looks at other pages of the site. Nothing here can
+// stop the server: cancelling only ends the waiting.
 import { useSyncExternalStore } from "react";
 import { getReport, startCheck } from "../api/client.js";
 import { firstPart } from "./limits.js";
@@ -14,8 +15,8 @@ const ANSWER_WITHIN = 10_000;
 const PAGE_IS_LEAVING = 1_000;
 const ASK_EVERY = 2_000;
 
-// How long something may go on before it is believed. The server also says
-// that it doesn't know a run when it can't reach its own other half.
+// How long something may go on before it is believed. The server may not know
+// a run yet that it has only just taken on.
 const PATIENCE = { lost_contact: 45_000, not_found_on_server: 15_000 };
 
 /*
@@ -27,9 +28,9 @@ const PATIENCE = { lost_contact: 45_000, not_found_on_server: 15_000 };
  *   events     what the server has reported, in the order it happened
  *   lost       the last question had no answer
  *   end        null, { report }, or { reason } when there is no score
+ *   seen       the visitor has seen the page that says why there is no score
  */
 let run;
-let isOpen = false;
 let request = null;
 const listeners = new Set();
 
@@ -45,7 +46,7 @@ function restore() {
     // Without an id there is nothing to ask for. Say so once, not on every reload.
     if (!id) sessionStorage.removeItem(KEY);
     return {
-      id, company, input, startedAt, events: [], lost: false, end: id ? null : { reason: "interrupted" },
+      id, company, input, startedAt, events: [], lost: false, end: id ? null : { reason: "interrupted" }, seen: false,
     };
   } catch {
     return null;
@@ -82,6 +83,9 @@ const subscribe = listener => {
 };
 
 export const useRun = () => useSyncExternalStore(subscribe, current, current);
+
+/** The run that hasn't ended, or null. */
+export const runUnderWay = () => (current() && !run.end ? run : null);
 
 /* ---------- requests ---------- */
 
@@ -134,7 +138,7 @@ function gapIn(answer) {
   return answer.error === "Job not found" ? "not_found_on_server" : null;
 }
 
-/** Asks until the run has ended, the page is left, or there was nothing to learn for too long. */
+/** Asks until the run has ended, or there was nothing to learn for too long. */
 async function ask() {
   const signal = takeOver();
   let lasted = {};
@@ -162,12 +166,12 @@ async function ask() {
 /** @param given { type, text, length, pages, pagesRead }; only the type for a company name */
 export async function startRun(company, given) {
   const input = { ...given, text: given.text ? firstPart(given.text) : null };
-  const isUnderWay = current() && !run.end && run.company === company &&
+  const isTheSame = runUnderWay() && run.company === company &&
     run.input.type === input.type && run.input.text === input.text;
-  if (isUnderWay) return;
+  if (isTheSame) return;
 
   const signal = takeOver();
-  change({ id: null, company, input, startedAt: Date.now(), events: [], lost: false, end: null });
+  change({ id: null, company, input, startedAt: Date.now(), events: [], lost: false, end: null, seen: false });
   const answer = await within(START_WITHIN, signal, own => startCheck({ company, text: input.text }, own))
     .catch(async error => {
       if (error.kind === "limit_reached") return { error: error.kind };
@@ -182,13 +186,18 @@ export async function startRun(company, given) {
   hear(answer || {});
   if (run.end) return;
   if (!run.id) change({ end: { reason: "The server sent no id for this check." } });
-  else if (isOpen) ask();
+  else ask();
+}
+
+/** Call it when the site opens: it goes on asking about a run from before a reload. */
+export function resumeRun() {
+  if (runUnderWay()?.id) ask();
 }
 
 /** Goes on asking for the same run when only the contact was lost. Otherwise it starts a new one. */
 export function tryAgain() {
   if (isOutOfReach(run)) {
-    change({ end: null });
+    change({ end: null, seen: false });
     ask();
   } else {
     startRun(run.company, run.input);
@@ -201,21 +210,12 @@ export function forgetRun() {
   change(null);
 }
 
+/** Call it when the page says why there is no score. */
+export function sawFailure() {
+  if (current()?.end?.reason && !run.seen) change({ seen: true });
+}
+
 /** For someone who comes to check something else: an earlier failure is no longer of interest. */
 export function forgetFailure() {
   if (current()?.end?.reason) forgetRun();
-}
-
-/**
- * Call it when the page opens: it goes on asking about a run that hasn't
- * ended. The function it returns stops that when the page is left. A start
- * that is under way is not stopped, or its number would be lost.
- */
-export function followRun() {
-  isOpen = true;
-  if (current()?.id && !run.end) ask();
-  return () => {
-    isOpen = false;
-    if (run?.id) request?.abort();
-  };
 }

@@ -84,6 +84,12 @@ export function comparedIds(search, last = FIRST_PAIR) {
   return given.map((id, index) => id || (given[1 - index] === last[index] ? last[1 - index] : last[index]));
 }
 
+/** Whether the address names both reports itself. */
+export function namesBoth(search) {
+  const query = new URLSearchParams(search);
+  return Boolean(query.get("a") && query.get("b"));
+}
+
 /** "BP and Patagonia", or "Example Energy, two reports". */
 export const pickedNames = ([a, b]) => {
   if (!b) return a.company;

@@ -7,12 +7,28 @@ import { firstPart, opening, TEXT_LIMIT } from "./limits.js";
 // The server turns away anything shorter (min_chars in pack.json), and a scan
 // often carries a few stray letters.
 const FEWEST_LETTERS = 40;
+// For one step, such as a page. In a browser it can't run in, pdf.js may say nothing at all.
+const ANSWER_WITHIN = 30_000;
 
+// The build for older browsers. The other one uses functions they don't have,
+// such as Promise.try, and then never finishes reading.
 async function loadReader() {
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc =
-    new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).href;
+    new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).href;
   return pdfjs;
+}
+
+async function inTime(step) {
+  let timer;
+  const tooLate = new Promise((_, fail) => {
+    timer = setTimeout(() => fail(new Error("The worker doesn’t answer.")), ANSWER_WITHIN);
+  });
+  try {
+    return await Promise.race([step, tooLate]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const tidy = text => text
@@ -33,7 +49,7 @@ async function readPages(pdf) {
   let pagesRead = 0;
   while (pagesRead < pages && text.length < TEXT_LIMIT) {
     pagesRead += 1;
-    text = [text, await textOfPage(pdf, pagesRead)].filter(Boolean).join("\n\n");
+    text = [text, await inTime(textOfPage(pdf, pagesRead))].filter(Boolean).join("\n\n");
   }
   if ((text.match(/\p{L}/gu) || []).length < FEWEST_LETTERS) return { status: "unreadable" };
   return { status: "read", text: firstPart(text), length: text.length, pages, pagesRead };
@@ -43,7 +59,7 @@ async function readPages(pdf) {
  * Never throws. The answer is one of
  *   { status: "read", text, length, pages, pagesRead }  length is before the cut
  *   { status: "unreadable" }  no text, a scan, locked, broken or not a PDF
- *   { status: "no_reader" }   pdf.js itself could not be loaded
+ *   { status: "no_reader" }   pdf.js itself could not be loaded, or doesn't answer
  */
 export async function readPdf(file) {
   let task;
@@ -55,7 +71,7 @@ export async function readPdf(file) {
     return { status: "no_reader" };
   }
   try {
-    return await readPages(await task.promise);
+    return await readPages(await inTime(task.promise));
   } catch (error) {
     return { status: /worker/i.test(error?.message) ? "no_reader" : "unreadable" };
   } finally {

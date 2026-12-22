@@ -1,6 +1,9 @@
 // The address decides which page is shown. Nothing else is kept up here.
 import { Component, useEffect, useLayoutEffect } from "react";
 import { savedScroll, useLocation } from "./router.jsx";
+import { LIVE_CHECKS } from "./config.js";
+import { focusHeading } from "./lib/focusHeading.js";
+import { RunLine } from "./components/check/RunLine.jsx";
 import { Notice, Page, SkipLink } from "./components/Shell.jsx";
 import { StateMessage } from "./components/StateMessage.jsx";
 import { HomePage } from "./pages/HomePage.jsx";
@@ -72,11 +75,7 @@ export default function App() {
   // where the reader was.
   useLayoutEffect(() => {
     window.scrollTo(0, savedScroll(location));
-    if (location.how === "load") return;
-    const heading = document.querySelector("main h1");
-    if (!heading) return;
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
+    if (location.how !== "load") focusHeading();
     // Only when the page itself changes, not for every hash or state change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn]);
@@ -94,7 +93,10 @@ export default function App() {
   return (
     <>
       <SkipLink />
-      <CatchErrors turn={turn}><CurrentPage path={path} /></CatchErrors>
+      <CatchErrors turn={turn}>
+        {LIVE_CHECKS && <RunLine />}
+        <CurrentPage path={path} />
+      </CatchErrors>
       <Notice />
     </>
   );

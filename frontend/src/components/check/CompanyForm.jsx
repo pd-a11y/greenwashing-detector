@@ -1,7 +1,8 @@
 // "Company name" and "Check": on the Check page, and on Home.
 import { wakeServer } from "../../api/client.js";
+import { tidyName } from "../../lib/limits.js";
 import { setDraft, useDrafts } from "./drafts.js";
-import { CompanyField, tidyName, useRequired } from "./Field.jsx";
+import { CompanyField, useRequired } from "./Field.jsx";
 
 /** @param onCheck called with the name */
 export function CompanyForm({ onCheck }) {

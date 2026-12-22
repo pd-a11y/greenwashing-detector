@@ -306,7 +306,7 @@ export function liveReport(payload, input = null) {
     date: formatDay(ranAt),
     ranAt,
     parts,
-    findings: list(payload.flags).map((flag, index) => liveFinding(flag, index, sources)),
+    findings: list(payload.flags).filter(Boolean).map((flag, index) => liveFinding(flag, index, sources)),
     sources,
     notChecked,
     snippetsOnly,

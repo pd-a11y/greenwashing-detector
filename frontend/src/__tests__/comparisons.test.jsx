@@ -1,7 +1,7 @@
 // The pairs of reports compared last: what is kept, and what the page lists.
 import { describe, it, expect } from "vitest";
 import { changePair, loadComparisons, rememberPair, saveComparisons } from "../comparisons.js";
-import { comparedIds, pairOptions, sampleRows, savedRows } from "../lib/reportRows.js";
+import { compareAddress, comparedIds, namesBoth, pairOptions, sampleRows, savedRows } from "../lib/reportRows.js";
 
 const KEY = "gwd.comparisons";
 const fakeStorage = initial => {
@@ -89,5 +89,12 @@ describe("what the Compare page makes of them", () => {
     expect(comparedIds("?a=hm&b=bp", ["shell", "tesla"])).toEqual(["hm", "bp"]);
     expect(comparedIds("?a=tesla", ["shell", "tesla"])).toEqual(["tesla", "shell"]);
     expect(comparedIds("?b=hm", ["shell", "tesla"])).toEqual(["shell", "hm"]);
+  });
+
+  it("is only filled in when a side is missing, or the page would go on writing it", () => {
+    ["", "?a=bp", "?a=&b=bp"].forEach(search => expect(namesBoth(search), search).toBe(false));
+    // A browser writes the apostrophe in another way than encodeURIComponent does.
+    ["?a=o%27x&b=bp", compareAddress("o'x", "bp").replace("/compare", "")]
+      .forEach(search => expect(namesBoth(search), search).toBe(true));
   });
 });

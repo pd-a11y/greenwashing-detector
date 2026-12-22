@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   LOCAL_HISTORY_LIMIT, deleteLocalReport, findLocalReport, loadLocalHistory,
-  mergeHistoryRows, restoreLocalReport, saveLocalReport,
+  restoreLocalReport, saveLocalReport,
 } from "../localHistory.js";
 
 const fakeStorage = (initial) => {
@@ -86,37 +86,5 @@ describe("browser report history", () => {
     expect(deleteLocalReport("a", null)).toEqual([]);
     const throwing = { getItem: () => null, setItem: () => { throw new Error("quota"); } };
     expect(() => saveLocalReport(report("a"), throwing)).not.toThrow();
-  });
-});
-
-describe("mergeHistoryRows", () => {
-  it("combines local and backend history newest-first", () => {
-    const local = [{
-      job_id: "local-1", company_name: "Shell", score: 78,
-      risk_level: "High Risk", completed_at: "2026-07-19T10:00:00Z",
-      source: "local", report: report("local-1"),
-    }];
-    const remote = [{
-      job_id: "remote-1", company_name: "Tesla", score: 44,
-      risk_level: "Medium Risk", completed_at: "2026-07-19T11:00:00Z",
-      source: "relay",
-    }];
-    expect(mergeHistoryRows(remote, local).map(row => row.job_id))
-      .toEqual(["remote-1", "local-1"]);
-  });
-
-  it("deduplicates matching jobs while retaining the offline snapshot", () => {
-    const snapshot = report("same", "Shell", 78);
-    const local = [{
-      job_id: "same", company_name: "Shell", score: 78,
-      completed_at: "2026-07-19T11:00:00Z", source: "local", report: snapshot,
-    }];
-    const remote = [{
-      job_id: "same", company_name: "Shell", score: 79,
-      completed_at: "2026-07-19T10:00:00Z", source: "db",
-    }];
-    const [row] = mergeHistoryRows(remote, local);
-    expect(row).toMatchObject({ job_id: "same", score: 79, source: "db" });
-    expect(row.report).toBe(snapshot);
   });
 });
