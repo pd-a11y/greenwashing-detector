@@ -1,6 +1,6 @@
 # Putting GreenCheck online
 
-The site works on its own: five sample reports, comparing, and How it works. That is all the public site needs. Live checks need the server as well.
+The site works on its own: five examples, comparing, and How it works. That is all the public site needs. Live checks need the server as well.
 
 ## 1. The site, on Vercel
 
@@ -64,7 +64,7 @@ There is no login: everyone who opens the site can start checks, and every check
 | `LIST_REPORTS` | false | nobody sees what other people checked |
 | `ALLOWED_ORIGINS` | the site's address | other websites can't use the server from a visitor's browser. Change it when your site has another address |
 
-A sample report or a report that is still stored doesn't count as a check. The count starts again when the server restarts.
+Opening one of the five examples, or a report that is still stored, doesn't count as a check. The count starts again when the server restarts.
 
 ### When a model is retired
 
@@ -88,4 +88,4 @@ Then set `VITE_SERVER_URL` to the new address and deploy the site again. The hos
 1. Open the BP report and one of its sources.
 2. Reload `/reports/bp`.
 3. Compare BP with Patagonia.
-4. With live checks on: check a company that is not a sample, and paste a claim.
+4. With live checks on: check a company that is not one of the five, and paste a text.
