@@ -11,6 +11,10 @@ from functools import lru_cache
 from fastapi import FastAPI
 from pydantic import BaseModel
 from dotenv import load_dotenv
+
+# analyzer.py reads which models to ask while it is loaded, so .env comes first
+load_dotenv()
+
 from scraper import scrape
 from enricher import enrich
 from sanitize import sanitize_text, sanitize_evidence
@@ -18,8 +22,6 @@ from analyzer import analyze
 from tracing import Trace, StageMeta, run_stage
 from relevance import check_relevance
 import os
-
-load_dotenv()
 
 app = FastAPI(title="GreenCheck Analysis Service")
 _DB_TIMEOUT_SECONDS = float(os.environ.get("SUPABASE_TIMEOUT_SECONDS", "5"))

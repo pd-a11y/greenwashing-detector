@@ -96,9 +96,19 @@ def test_history_never_5xx_when_db_down():
     assert res.json()["results"] == []
 
 
-def test_unknown_job_error_envelope():
-    data = client.get("/api/report/no-such-job").json()
-    assert data == {"error": "Job not found"}
+def test_a_report_nobody_can_look_up_is_not_called_missing(monkeypatch):
+    """The site gives up on a missing report, and asks again after a 503."""
+    import httpx
+    import routes.analyze as routes_mod
+
+    monkeypatch.setattr(routes_mod, "get_job", lambda job_id: None)
+    monkeypatch.setenv("ANALYSIS_SERVICE_URL", "http://127.0.0.1:9")
+    assert client.get("/api/report/abc").status_code == 503
+    assert client.get("/api/report/abc/pdf").status_code == 503
+
+    monkeypatch.setattr(routes_mod.httpx, "get", lambda url, timeout: httpx.Response(
+        200, json={"id": "abc", "status": "unknown"}, request=httpx.Request("GET", url)))
+    assert client.get("/api/report/abc").json() == {"error": "Job not found"}
 
 
 # ── NFR-09 relay: DB miss → analysis-service in-memory result ─────────────────

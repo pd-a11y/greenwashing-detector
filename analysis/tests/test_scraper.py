@@ -4,8 +4,11 @@ scrape(): which page is read, how, and why there is no text when there is none.
 No request leaves this machine. The search and the pages are answered by a
 stand-in, and so is the browser.
 """
+import asyncio
+import gzip
 import os
 import sys
+import tracemalloc
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
@@ -29,7 +32,9 @@ def result(url, snippet="s" * 80):
 
 
 def html(body, status=200, **headers):
-    return httpx.Response(status, html=body, headers=headers)
+    """An answer whose body still has to be fetched, as from a real website."""
+    body = httpx.ByteStream(body.encode()) if isinstance(body, str) else body
+    return httpx.Response(status, stream=body, headers={"content-type": "text/html; charset=utf-8", **headers})
 
 
 @pytest.fixture
@@ -184,6 +189,45 @@ async def test_what_the_browser_can_run_into(monkeypatch, web, browser, reason):
     with_browser(monkeypatch, web, **browser)
     web.pages[PAGE] = html("<div id=app></div>")
     assert await scrape("Acme") == (None, reason)
+
+
+@pytest.mark.asyncio
+async def test_a_packed_page_is_read(web):
+    web.pages[PAGE] = html(httpx.ByteStream(gzip.compress(LONG.encode())), **{"content-encoding": "gzip"})
+    assert SENTENCE.strip() in await scraper._read_page(PAGE)
+
+
+@pytest.mark.asyncio
+async def test_a_small_answer_cannot_fill_the_memory():
+    packed = gzip.compress(b"a" * 60_000_000)
+    tracemalloc.start()
+    try:
+        page = await scraper._unpacked(html(httpx.ByteStream(packed), **{"content-encoding": "gzip"}))
+        most = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert len(page) == scraper.PAGE_MAX_BYTES
+    assert most < 5 * scraper.PAGE_MAX_BYTES
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("packing", ["gzip, gzip", "br"])
+async def test_a_page_packed_in_another_way_is_left_alone(web, packing):
+    web.pages[PAGE] = html(LONG, **{"content-encoding": packing})
+    assert await scraper._read_page(PAGE) is None
+
+
+@pytest.mark.asyncio
+async def test_a_page_that_never_ends_is_left(monkeypatch, web):
+    class Drip(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            while True:
+                yield b"."
+                await asyncio.sleep(0.01)
+
+    monkeypatch.setattr(scraper, "PAGE_WITHIN", 0.1)
+    web.pages[PAGE] = html(Drip())
+    assert await asyncio.wait_for(scraper._read_page(PAGE), 5) is None
 
 
 @pytest.mark.asyncio

@@ -254,6 +254,12 @@ def test_serper_relative_dates_normalise_to_iso():
     assert _normalise_serper_date("Mar 12, 2024") == "2024-03-12"
     assert _normalise_serper_date("") == ""        # unknown stays empty, never "Unknown"
 
+def test_old_news_is_never_dated_today():
+    # The rubric asks what happened in the past 12 months
+    assert _recency(_normalise_serper_date("1 year ago")) == _recency(_days_ago(400))
+    assert _recency(_normalise_serper_date("3 years ago")) == _recency(_days_ago(1200))
+    assert _normalise_serper_date("a while back") == ""
+
 def test_extract_quote_bounds():
     assert _extract_quote("short") is None                       # < 20 chars
     assert len(_extract_quote("x" * 500)) == 300                 # truncated

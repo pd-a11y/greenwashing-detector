@@ -1,8 +1,7 @@
 import os
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -17,11 +16,27 @@ app = FastAPI(title="Greenwashing Detector API")
 _MAX_REQUEST_BYTES = 1_000_000
 
 
-@app.middleware("http")
-async def refuse_huge_requests(request: Request, call_next):
-    if int(request.headers.get("content-length") or 0) > _MAX_REQUEST_BYTES:
-        return JSONResponse({"error": "The request is too large"}, status_code=413)
-    return await call_next(request)
+class RefuseHugeRequests:
+    """Counts what really arrives, because a request doesn't have to say how large it is."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        arrived = 0
+
+        async def count():
+            nonlocal arrived
+            message = await receive()
+            arrived += len(message.get("body", b""))
+            if arrived > _MAX_REQUEST_BYTES:
+                raise HTTPException(413, "The request is too large")
+            return message
+
+        await self.app(scope, count, send)
+
+
+app.add_middleware(RefuseHugeRequests)
 
 
 # The sites whose pages may ask this server, separated by commas. Any site may
