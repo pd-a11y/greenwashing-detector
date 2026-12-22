@@ -35,7 +35,7 @@ import routes.analyze as analyze_routes
 client = TestClient(app)
 
 PUBLIC_KEYS = {"job_id", "company_name", "score", "risk_level",
-               "completed_at", "source"}
+               "completed_at", "provisional", "source"}
 
 
 def _row(job_id, company, score, completed_at, **extra):
@@ -140,6 +140,20 @@ def test_history_rows_stay_thin_whatever_the_relay_carried(monkeypatch):
 
     row = client.get("/api/history").json()["results"][0]
     assert set(row) == PUBLIC_KEYS
+
+
+def test_history_says_which_scores_are_provisional(monkeypatch):
+    from db.supabase import history_row
+
+    db_rows = [history_row({"id": f"db-{n}", "company_name": "A", "score": 40, "sources": sources})
+               for n, sources in enumerate(([{"id": "E-01"}], [], None))]
+    monkeypatch.setattr(analyze_routes, "get_history", lambda: db_rows)
+    monkeypatch.setattr(analyze_routes, "_fetch_relay_history",
+                        lambda: [_row("r-1", "B", 72, None, provisional=True)])
+
+    rows = client.get("/api/history").json()["results"]
+    assert {r["job_id"]: r["provisional"] for r in rows} == {
+        "db-0": False, "db-1": True, "db-2": True, "r-1": True}
 
 
 # ── merge_history as a pure function ─────────────────────────────────────────

@@ -4,9 +4,9 @@ backend/db/supabase.py
 
 import os
 import json
+from functools import lru_cache
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from supabase import ClientOptions, create_client
 
 # ─── Cache TTL ────────────────────────────────────────────────────────────────
 # Completed jobs are reused as cache hits only if completed within this window.
@@ -31,16 +31,22 @@ def _load_local_cache() -> dict:
 
 _LOCAL_CACHE = _load_local_cache()
 
+# Other names the sample companies go by. frontend/src/lib/samples.js has the
+# same list.
+_ALIASES = {
+    "patagonia inc": "patagonia", "patagonia inc.": "patagonia",
+    "tesla inc": "tesla", "tesla inc.": "tesla",
+    "h & m": "h&m", "h and m": "h&m", "hm": "h&m", "h&m group": "h&m",
+    "bp plc": "bp",
+    "shell plc": "shell",
+}
+
 
 def _cache_lookup(company_name: str) -> dict | None:
-    """Case-insensitive partial match against local_cache.json."""
-    key = company_name.strip().lower()
-    if key in _LOCAL_CACHE:
-        return _LOCAL_CACHE[key]
-    for cache_key, result in _LOCAL_CACHE.items():
-        if cache_key in key or key in cache_key:
-            return result
-    return None
+    """The sample with exactly this name or alias. Capitals and repeated spaces
+    don't matter, but a part of a name never counts: "BPCE" is not BP."""
+    name = " ".join(company_name.lower().split())
+    return _LOCAL_CACHE.get(_ALIASES.get(name, name))
 
 
 def coerce_evidence_objects(evidence) -> list[dict]:
@@ -72,6 +78,10 @@ def coerce_evidence_objects(evidence) -> list[dict]:
                 "weight": 0.5,
             })
     return out
+
+
+# What a sample has besides the fields of a job. Passed on as it is stored.
+SAMPLE_FIELDS = ("verdict", "findings", "parts", "kind", "facts_checked_at", "not_checked")
 
 
 def _cache_to_job(company_name: str, cached: dict) -> dict:
@@ -115,17 +125,26 @@ def _cache_to_job(company_name: str, cached: dict) -> dict:
             }
             for f in (cached.get("flags") or [])
         ],
+        **{key: cached[key] for key in SAMPLE_FIELDS if key in cached},
     }
 
 
 # ─── Supabase helpers ─────────────────────────────────────────────────────────
 
+@lru_cache(maxsize=1)
+def _connect(url: str, key: str):
+    """Loading and setting up the client takes far longer than a request, so it is
+    done once, and only by a service that has a database."""
+    from supabase import ClientOptions, create_client
+    return create_client(url, key, options=ClientOptions(postgrest_client_timeout=_DB_TIMEOUT_SECONDS))
+
+
 def get_client():
-    return create_client(
-        os.environ["SUPABASE_URL"],
-        os.environ["SUPABASE_ANON_KEY"],
-        options=ClientOptions(postgrest_client_timeout=_DB_TIMEOUT_SECONDS),
-    )
+    """Raises when there is no database. Every caller can go on without one."""
+    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")
+    if not (url and key):
+        raise RuntimeError("no database is set up")
+    return _connect(url, key)
 
 
 def create_job(job_id: str, company_name: str):
@@ -238,6 +257,8 @@ def history_row(row: dict) -> dict:
     /report/{job_id}) — the raw DB column `id` never leaves this layer.
     Regression guard for audit C-2, where the UI read job_id while the
     endpoint sent id and every Reports row rendered 'undefined'.
+
+    A score without outside sources is provisional, and the list says so.
     """
     return {
         "job_id":       row.get("id"),
@@ -245,6 +266,7 @@ def history_row(row: dict) -> dict:
         "score":        row.get("score"),
         "risk_level":   row.get("risk_level"),
         "completed_at": row.get("completed_at"),
+        "provisional":  not row.get("sources"),
     }
 
 
@@ -253,7 +275,7 @@ def get_history() -> list[dict]:
         res = (
             get_client()
             .table("analysis_jobs")
-            .select("id, company_name, score, risk_level, completed_at")
+            .select("id, company_name, score, risk_level, completed_at, sources")
             .eq("status", "completed")
             .order("completed_at", desc=True)
             .limit(10)

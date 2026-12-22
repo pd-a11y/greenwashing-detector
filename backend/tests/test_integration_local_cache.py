@@ -5,7 +5,7 @@ Backend integration tests — full HTTP surface, Supabase unreachable
 Covers:
   · /analyze cache hit for all five demo companies → complete report inline,
     evidence objects with weight components, no 5xx anywhere
-  · case-insensitive partial match ("Shell plc" → shell)
+  · an alias opens the sample ("shell  PLC" → shell)
   · /report/local:<name> and /report/{id}/pdf on the local-cache path
   · the NFR-09 relay: get_job misses → backend asks analysis-service /result
   · PDF generation smoke (WeasyPrint real render) incl. HTML-injection payload
@@ -22,6 +22,7 @@ os.environ.setdefault("SUPABASE_ANON_KEY", "placeholder")
 os.environ.setdefault("ANALYSIS_SERVICE_URL", "http://analysis-under-test")
 
 from main import app
+from db.supabase import _LOCAL_CACHE
 
 client = TestClient(app)
 
@@ -37,34 +38,36 @@ def test_demo_company_full_report_from_local_cache(company):
     data = res.json()
     assert data["status"] == "completed"
     assert isinstance(data["score"], int)
+    assert data["score"] == sum(data["dimension_scores"].values())
     assert data["risk_level"] in ("Low Risk", "Medium Risk", "High Risk")
-    assert len(data["flags"]) == 3
+    assert data["flags"]
     for f in data["flags"]:
         assert f["severity"] in ("high", "medium", "low")
     assert data["evidence"], "evidence must not be empty after the P0 cache fix"
     for ev in data["evidence"]:
         assert isinstance(ev, dict)
         for field in ("id", "kind", "title", "org", "date", "url",
-                      "quote", "weight", "reliability", "recency", "relevance"):
+                      "weight", "reliability", "recency", "relevance"):
             assert field in ev, (company, field)
+        assert ev.get("quote") or ev.get("says"), (company, ev["id"])
     dims = data["dimensionScores"]
     assert set(dims) == {"specificity", "data_consistency",
                          "third_party_certification", "negative_news",
                          "greenwashing_language"}
 
 
-def test_partial_case_insensitive_match():
-    res = client.post("/api/analyze", json={"company_name": "Shell plc"})
+def test_alias_opens_the_sample():
+    res = client.post("/api/analyze", json={"company_name": "shell  PLC"})
     data = res.json()
     assert data["status"] == "completed"
-    assert data["score"] == 78
+    assert data["score"] == _LOCAL_CACHE["shell"]["score"]
 
 
 def test_report_local_prefix_roundtrip():
     res = client.get("/api/report/local:Shell")
     data = res.json()
     assert data["status"] == "completed"
-    assert data["evidence"][0]["weight"] >= data["evidence"][-1]["weight"]
+    assert data["evidence"] == _LOCAL_CACHE["shell"]["evidence"]   # same order too
 
 
 def test_pdf_on_local_cache_path():

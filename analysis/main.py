@@ -3,8 +3,11 @@ analysis/main.py — GreenCheck Analysis Service (port 8001)
 """
 import asyncio
 import sys
+import threading
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+from functools import lru_cache
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -15,7 +18,6 @@ from analyzer import analyze
 from tracing import Trace, StageMeta, run_stage
 from relevance import check_relevance
 import os
-from supabase import ClientOptions, create_client
 
 load_dotenv()
 
@@ -25,12 +27,20 @@ _DB_TIMEOUT_SECONDS = float(os.environ.get("SUPABASE_TIMEOUT_SECONDS", "5"))
 
 # ── DB client ────────────────────────────────────────────────────────────────
 
+@lru_cache(maxsize=1)
+def _connect(url: str, key: str):
+    """Loading and setting up the client takes far longer than a request, so it is
+    done once, and only by a service that has a database."""
+    from supabase import ClientOptions, create_client
+    return create_client(url, key, options=ClientOptions(postgrest_client_timeout=_DB_TIMEOUT_SECONDS))
+
+
 def get_db():
-    return create_client(
-        os.environ["SUPABASE_URL"],
-        os.environ["SUPABASE_ANON_KEY"],
-        options=ClientOptions(postgrest_client_timeout=_DB_TIMEOUT_SECONDS),
-    )
+    """Raises when there is no database. Every caller can go on without one."""
+    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_ANON_KEY")
+    if not (url and key):
+        raise RuntimeError("no database is set up")
+    return _connect(url, key)
 
 
 # ── Models ───────────────────────────────────────────────────────────────────
@@ -176,9 +186,14 @@ def save_failed(job_id: str, reason: str):
     Mark job as failed with a specific reason code.
 
     Reason codes:
-      scraping_not_found — Google search found no relevant ESG link
-      scraping_blocked   — Found URL but access was blocked / timed out
-      analysis_failed    — AI scoring pipeline failed
+      search_failed        — The search never ran (no key, or the request failed)
+      scraping_not_found   — Google search found no relevant ESG link
+      scraping_blocked     — Found URL but access was blocked / timed out,
+                             or the page had no text
+      scraping_failed      — Our own browser didn't start, or the scraper crashed
+      content_not_relevant — Text has too few signals of the topic to be scored
+      analysis_failed      — AI scoring pipeline failed
+      unexpected_error (…) — Anything else, with the kind of error
     """
     _relay_put(job_id, {"id": job_id, "status": "failed", "fail_reason": reason})
     try:
@@ -233,7 +248,7 @@ def relay_list():
     in the thin public shape so the web-service can merge them into
     /api/history — analyses whose DB write failed still count as "recent".
 
-    Only the five list fields leave this endpoint; the relay's full record
+    Only the list fields leave this endpoint; the relay's full record
     (summary, sources, events) stays server-side. In-memory FIFO(50): the
     list is honest only about this process's lifetime, and the UI says so.
     """
@@ -244,8 +259,9 @@ def relay_list():
             "score":        rec.get("score"),
             "risk_level":   rec.get("risk_level"),
             "completed_at": rec.get("completed_at"),
+            "provisional":  not rec.get("sources"),   # no outside source was found
         }
-        for rec in _RELAY.values()
+        for rec in list(_RELAY.values())   # a running check may add one meanwhile
         if rec.get("status") == "completed"
     ]
     rows.sort(key=lambda r: r.get("completed_at") or "", reverse=True)
@@ -253,8 +269,11 @@ def relay_list():
 
 
 @app.post("/run")
-async def run(req: RunRequest):
-    asyncio.create_task(process(req))
+def run(req: RunRequest):
+    # Every check gets a thread and an event loop of its own. It asks the
+    # database and the language models with blocking calls, and GET /result has
+    # to answer meanwhile: the web-service gives up on it after 3 seconds.
+    threading.Thread(target=lambda: asyncio.run(process(req)), daemon=True).start()
     return {"status": "started", "job_id": req.job_id}
 
 
@@ -264,10 +283,8 @@ async def process(req: RunRequest):
     """
     Full analysis pipeline:
       1. Scrape ESG content (or use manual_content)
-         scraper.py now returns (content, fail_reason) — two distinct failure modes:
-           scraping_not_found — no ESG page found in Google results
-           scraping_blocked   — page found but access denied / timed out
-      2. Enrich with external evidence (NewsAPI + CDP stub)
+         scraper.py returns (content, fail_reason) — save_failed lists the reasons
+      2. Collect news about the company (Serper News, The Guardian)
       3. Score with AI (Gemini → Groq → Claude; fail closed in production)
       4. Persist to Supabase
     """
@@ -288,7 +305,7 @@ async def process(req: RunRequest):
             # scrape() returns (content, reason). Three shapes:
             #   (text, None)                        → full scrape OK
             #   (text, "scraping_snippet_fallback") → degraded source, continue
-            #   (None, blocked/not_found)           → hard failure
+            #   (None, any other reason)            → hard failure
             r = await run_stage(trace, StageMeta(name="scrape", kind="network"),
                                 scrape, req.company_name)
             content, fail_reason = r.data if r.ok else (None, "scraping_failed")
@@ -382,5 +399,6 @@ async def process(req: RunRequest):
         print(f"[{req.job_id}] pipeline exception: {e}")
         trace.emit("pipeline", "error", "pipeline_exception",
                    error=type(e).__name__, message=str(e)[:300])
-        save_failed(req.job_id, str(e))
+        # Only the kind of error: its text can hold a path or an address with a key.
+        save_failed(req.job_id, f"unexpected_error ({type(e).__name__})")
         trace.dump_jsonl()

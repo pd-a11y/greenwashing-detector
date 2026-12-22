@@ -51,10 +51,12 @@ def _validate(pack: dict, pack_id: str) -> None:
             and all(d.get("key") and d.get("label") for d in dims)):
         raise PackError(f"pack '{pack_id}': dimensions must be a non-empty "
                         "list of {key, label}")
-    bands = pack["risk_bands"]
-    maxes = [b["max"] for b in bands]
-    if maxes != sorted(maxes) or maxes[-1] < 100:
-        raise PackError(f"pack '{pack_id}': risk_bands must ascend and cover 100")
+    for name, top in (("risk_bands", 100), ("part_bands", pack["dimension_max"])):
+        if name not in pack:
+            continue   # part_bands are optional
+        maxes = [b["max"] for b in pack[name]]
+        if maxes != sorted(maxes) or maxes[-1] < top:
+            raise PackError(f"pack '{pack_id}': {name} must ascend and cover {top}")
     comp = pack["weights"]["components"]
     if abs(sum(comp.values()) - 1.0) > 1e-9:
         raise PackError(f"pack '{pack_id}': weight components must sum to 1.0")

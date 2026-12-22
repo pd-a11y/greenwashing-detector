@@ -1,6 +1,5 @@
 import html as _html
 import tempfile
-from datetime import datetime
 
 
 def _esc(value) -> str:
@@ -10,7 +9,8 @@ def _esc(value) -> str:
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
-def _risk_color(score: int) -> str:
+def _risk_color(score: int | None) -> str:
+    if score is None: return "#6B7280"
     if score > 60: return "#A64236"
     if score > 30: return "#B0741A"
     return "#4F7A4D"
@@ -18,51 +18,38 @@ def _risk_color(score: int) -> str:
 def _severity_color(severity: str) -> str:
     return {"high": "#A64236", "medium": "#B0741A", "low": "#4F7A4D"}.get(severity, "#6B7280")
 
-def _bar_color(score: int, max_score: int = 20) -> str:
-    pct = score / max_score
-    if pct >= 0.7: return "#A64236"
-    if pct >= 0.4: return "#B0741A"
+def _bar_color(score: int | None) -> str:
+    if score is None: return "#6B7280"
+    if score > 12: return "#A64236"
+    if score > 6: return "#B0741A"
     return "#4F7A4D"
 
+# Labels and limits are the ones of analysis/packs/greenwash/pack.json
 DIMENSION_META = [
-    ("specificity",               "Claim Specificity",        "TCFD"),
-    ("data_consistency",          "Data Consistency",          "GRI 305"),
-    ("third_party_certification", "Third-Party Verification",  "EU Taxonomy"),
-    ("negative_news",             "Negative News",             "GRI 2-27"),
-    ("greenwashing_language",     "Greenwashing Language",     "EU GCD 2024"),
+    ("specificity",               "Vague claims"),
+    ("data_consistency",          "Conflicting data"),
+    ("third_party_certification", "No outside check"),
+    ("negative_news",             "Critical news"),
+    ("greenwashing_language",     "Loaded wording"),
 ]
-
-STANDARD_COLORS = {
-    "TCFD":        ("#1A56C4", "#E8F0FB"),
-    "GRI 305":     ("#1A7A4A", "#E6F4EC"),
-    "EU Taxonomy": ("#003399", "#EAF0FB"),
-    "GRI 2-27":    ("#1A7A4A", "#E6F4EC"),
-    "EU GCD 2024": ("#B45309", "#FFF3E0"),
-}
-
-def _std_badge(standard: str) -> str:
-    color, bg = STANDARD_COLORS.get(standard, ("#6B7280", "#F4F4EF"))
-    return (
-        f'<span style="display:inline-block;padding:2px 7px;border-radius:4px;'
-        f'background:{bg};color:{color};border:1px solid {color}40;'
-        f'font-family:monospace;font-size:10px;font-weight:600;'
-        f'letter-spacing:.05em;margin-right:4px;">{standard}</span>'
-    )
 
 
 # ─── Main generator ───────────────────────────────────────────────────────────
 
 def generate_pdf(job: dict) -> str:
-    """Generate a full credibility report PDF and return the temp file path."""
+    """Generate a full risk report PDF and return the temp file path."""
     from weasyprint import HTML
 
     company     = _esc(job.get("company_name", "Unknown Company"))
-    score       = job.get("score", 0) or 0
-    risk_level  = _esc(job.get("risk_level", "—"))
-    summary     = _esc(job.get("summary", "—"))
-    completed   = (job.get("completed_at") or "")[:10] or datetime.now().strftime("%Y-%m-%d")
+    score       = job.get("score")
+    risk_level  = "Not scored" if score is None else _esc(job.get("risk_level") or "—")
+    summary     = _esc(job.get("verdict") or job.get("summary") or "—")
+    completed   = (job.get("completed_at") or "")[:10]
+    analysed    = f"Analysed: {completed} · " if completed else ""
     job_id      = _esc(job.get("id", "—"))
-    model_used  = _esc(job.get("model_used") or "configured model chain")
+    # No model of this service scored a sample, so its report doesn't name one
+    made_by     = ("Sample report, not a live check" if job.get("kind") == "sample"
+                   else f"AI engine: {_esc(job.get('model_used') or 'configured model chain')}")
     rubric_ver  = _esc(job.get("rubric_version") or "3.3")
     dim         = job.get("dimension_scores") or {}
     flags       = job.get("analysis_flags") or job.get("flags") or []
@@ -70,17 +57,15 @@ def generate_pdf(job: dict) -> str:
     risk_color  = _risk_color(score)
 
     # ── §1 Score arc (SVG) ────────────────────────────────────────────────────
-    pct     = min(100, max(0, score))
+    pct     = min(100, max(0, score or 0))
     r       = 54
     cx, cy  = 70, 70
     import math
     angle   = math.pi - (pct / 100) * math.pi
     nx      = cx + r * math.cos(angle)
     ny      = cy - r * math.sin(angle)
-    arc_svg = f"""
-    <svg viewBox="0 0 140 90" width="160" height="104" style="display:block;margin:0 auto 8px;">
-      <path d="M {cx-r} {cy} A {r} {r} 0 0 1 {cx+r} {cy}"
-            stroke="#E6E5DD" stroke-width="10" fill="none"/>
+    # Without a score the arc stays empty, and the label under it says so
+    arc_score = "" if score is None else f"""
       <path d="M {cx-r} {cy} A {r} {r} 0 0 1 {nx:.1f} {ny:.1f}"
             stroke="{risk_color}" stroke-width="10" fill="none"/>
       <line x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}"
@@ -91,20 +76,24 @@ def generate_pdf(job: dict) -> str:
             font-family="Georgia,serif">{score}</text>
       <text x="{cx}" y="{cy+14}" text-anchor="middle"
             font-size="9" fill="#6B7280" font-family="monospace"
-            letter-spacing="1">/ 100</text>
+            letter-spacing="1">/ 100</text>"""
+    arc_svg = f"""
+    <svg viewBox="0 0 140 90" width="160" height="104" style="display:block;margin:0 auto 8px;">
+      <path d="M {cx-r} {cy} A {r} {r} 0 0 1 {cx+r} {cy}"
+            stroke="#E6E5DD" stroke-width="10" fill="none"/>{arc_score}
     </svg>"""
 
     # ── §2 Dimension bars ─────────────────────────────────────────────────────
     dim_rows = ""
-    for key, label, standard in DIMENSION_META:
-        val     = dim.get(key, 0) or 0
-        pct_bar = (val / 20) * 100
+    for key, label in DIMENSION_META:
+        val     = dim.get(key)
+        shown   = "Not scored" if val is None else f"{val}/20"
+        pct_bar = ((val or 0) / 20) * 100
         color   = _bar_color(val)
         dim_rows += f"""
         <tr>
           <td style="padding:8px 10px;font-size:12px;width:180px;">
-            <strong>{label}</strong><br>
-            {_std_badge(standard)}
+            <strong>{label}</strong>
           </td>
           <td style="padding:8px 10px;">
             <div style="background:#F4F4EF;border-radius:4px;height:10px;overflow:hidden;">
@@ -112,14 +101,15 @@ def generate_pdf(job: dict) -> str:
             </div>
           </td>
           <td style="padding:8px 10px;text-align:right;font-family:monospace;
-                     font-size:13px;font-weight:600;color:{color};width:60px;">
-            {val}/20
+                     font-size:13px;font-weight:600;color:{color};width:60px;
+                     white-space:nowrap;">
+            {shown}
           </td>
         </tr>"""
 
     # ── §3 Flag cards ─────────────────────────────────────────────────────────
     flags_html = ""
-    for i, f in enumerate(flags[:3]):
+    for i, f in enumerate(flags):
         sev   = f.get("severity", "medium")
         color = _severity_color(sev)
         flags_html += f"""
@@ -132,7 +122,7 @@ def generate_pdf(job: dict) -> str:
             <strong style="font-size:14px;">{_esc(f.get('type',''))}</strong>
             <span style="margin-left:auto;font-family:monospace;font-size:10px;
                          font-weight:600;color:{color};text-transform:uppercase;">
-              {sev}
+              {_esc(sev)}
             </span>
           </div>
           <p style="margin:0 0 6px;font-size:12.5px;color:#3A3F37;line-height:1.5;">
@@ -148,10 +138,12 @@ def generate_pdf(job: dict) -> str:
     ev_rows = ""
     evidence_items = evidence if isinstance(evidence, list) else []
     # Handle both evidence objects and plain URL strings
-    for i, ev in enumerate(evidence_items[:5]):
+    for i, ev in enumerate(evidence_items):
         if isinstance(ev, dict):
             weight  = ev.get("weight", 0) or 0
-            w_pct   = int(weight * 100)
+            w_pct   = round(weight * 100)
+            # "says" is our own wording of a source, so it gets no quotation marks
+            words   = f'"{_esc(ev["quote"])}"' if ev.get("quote") else _esc(ev.get("says"))
             ev_rows += f"""
             <tr style="border-bottom:.5px solid #E6E5DD;">
               <td style="padding:8px 10px;font-family:monospace;font-size:10px;
@@ -164,7 +156,7 @@ def generate_pdf(job: dict) -> str:
                   {_esc(ev.get('org',''))} · {_esc(ev.get('date',''))}
                 </div>
                 <div style="font-size:11px;color:#3A3F37;font-style:italic;
-                            margin-top:4px;">"{_esc(ev.get('quote',''))}"</div>
+                            margin-top:4px;">{words}</div>
               </td>
               <td style="padding:8px 10px;text-align:right;width:80px;">
                 <div style="background:#F4F4EF;border-radius:3px;height:4px;
@@ -184,9 +176,6 @@ def generate_pdf(job: dict) -> str:
               <td style="padding:8px 10px;font-size:11px;color:#3A3F37;"
                   colspan="2">{_esc(ev)}</td>
             </tr>"""
-
-    # ── Standards row ─────────────────────────────────────────────────────────
-    standards_html = "".join([_std_badge(s) for _, _, s in DIMENSION_META])
 
     # ── Full HTML ─────────────────────────────────────────────────────────────
     html = f"""<!DOCTYPE html>
@@ -227,16 +216,13 @@ def generate_pdf(job: dict) -> str:
 
 <!-- Masthead -->
 <div style="border-bottom:2px solid #0F1A14;padding-bottom:16px;margin-bottom:24px;">
-  <div class="kicker">GREENCHECK ESG FACT-CHECKING ENGINE · CREDIBILITY REPORT</div>
+  <div class="kicker">GREENCHECK ESG FACT-CHECKING ENGINE · RISK REPORT</div>
   <h1 style="font-size:32px;letter-spacing:-.02em;margin:8px 0 12px;">
     {company}
   </h1>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    {standards_html}
-  </div>
   <div class="mono" style="font-size:10px;color:#9AA0A1;margin-top:8px;">
-    Report ID: {job_id} · Analysed: {completed} ·
-    AI engine: {model_used} · Rubric v{rubric_ver} · 5 dimensions
+    Report ID: {job_id} · {analysed}
+    {made_by} · Rubric v{rubric_ver} · 5 dimensions
   </div>
 </div>
 
@@ -267,15 +253,10 @@ def generate_pdf(job: dict) -> str:
           FLAGS RAISED</td>
         <td style="padding:7px 0;">{len(flags)}</td>
       </tr>
-      <tr style="border-bottom:.5px solid #E6E5DD;">
+      <tr>
         <td style="padding:7px 0;color:#6B7280;font-family:monospace;font-size:10px;">
           EVIDENCE SOURCES</td>
         <td style="padding:7px 0;">{len(evidence_items)} cited</td>
-      </tr>
-      <tr>
-        <td style="padding:7px 0;color:#6B7280;font-family:monospace;font-size:10px;">
-          STANDARDS APPLIED</td>
-        <td style="padding:7px 0;">{standards_html}</td>
       </tr>
     </table>
   </div>
@@ -315,7 +296,7 @@ def generate_pdf(job: dict) -> str:
   <div class="section-head">
     <div>
       <div class="kicker">§ 3 · FLAGGED FINDINGS</div>
-      <h2 style="font-size:20px;">Three highest-risk findings</h2>
+      <h2 style="font-size:20px;">Findings</h2>
     </div>
   </div>
   {flags_html if flags_html else '<p style="color:#9AA0A1;font-size:12px;">No flags raised.</p>'}
@@ -326,7 +307,7 @@ def generate_pdf(job: dict) -> str:
   <div class="section-head">
     <div>
       <div class="kicker">§ 4 · EVIDENCE TRAIL</div>
-      <h2 style="font-size:20px;">Sources ranked by weight</h2>
+      <h2 style="font-size:20px;">Sources</h2>
     </div>
   </div>
   {'<table><tbody>' + ev_rows + '</tbody></table>'
@@ -339,12 +320,12 @@ def generate_pdf(job: dict) -> str:
   <div class="section-head">
     <div>
       <div class="kicker">§ 5 · METHODOLOGY</div>
-      <h2 style="font-size:20px;">Scoring rubric &amp; regulatory alignment</h2>
+      <h2 style="font-size:20px;">Scoring rubric</h2>
     </div>
   </div>
   <p style="font-size:12px;color:#3A3F37;line-height:1.6;margin:0 0 10px;">
     GreenCheck scores each claim across five dimensions (0–20 per dimension,
-    0–100 total), each aligned to an international regulatory standard.
+    0–100 total). One dimension: 0–6 low · 7–12 medium · 13–20 high.
     Evidence weights are clamped to source-kind-specific bands.
     Risk thresholds: 0–30 Low Risk · 31–60 Medium Risk · 61–100 High Risk.
   </p>
@@ -354,8 +335,6 @@ def generate_pdf(job: dict) -> str:
         <th style="text-align:left;padding:6px 10px;font-family:monospace;
                    font-size:10px;font-weight:500;color:#6B7280;">DIMENSION</th>
         <th style="text-align:left;padding:6px 10px;font-family:monospace;
-                   font-size:10px;font-weight:500;color:#6B7280;">STANDARD</th>
-        <th style="text-align:left;padding:6px 10px;font-family:monospace;
                    font-size:10px;font-weight:500;color:#6B7280;">0 — LOW RISK</th>
         <th style="text-align:left;padding:6px 10px;font-family:monospace;
                    font-size:10px;font-weight:500;color:#6B7280;">20 — HIGH RISK</th>
@@ -363,32 +342,27 @@ def generate_pdf(job: dict) -> str:
     </thead>
     <tbody>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Claim Specificity</td>
-        <td style="padding:8px 10px;">{_std_badge("TCFD")}</td>
+        <td style="padding:8px 10px;font-weight:500;">Vague claims</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Time-bound quantifiable targets</td>
         <td style="padding:8px 10px;color:#A64236;">Slogans only, no commitments</td>
       </tr>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Data Consistency</td>
-        <td style="padding:8px 10px;">{_std_badge("GRI 305")}</td>
+        <td style="padding:8px 10px;font-weight:500;">Conflicting data</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Claims align with databases</td>
         <td style="padding:8px 10px;color:#A64236;">Contradicts verified data</td>
       </tr>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Third-Party Verification</td>
-        <td style="padding:8px 10px;">{_std_badge("EU Taxonomy")}</td>
+        <td style="padding:8px 10px;font-weight:500;">No outside check</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Multiple credible certifications</td>
         <td style="padding:8px 10px;color:#A64236;">No independent verification</td>
       </tr>
       <tr style="border-bottom:.5px solid #E6E5DD;">
-        <td style="padding:8px 10px;font-weight:500;">Negative News</td>
-        <td style="padding:8px 10px;">{_std_badge("GRI 2-27")}</td>
+        <td style="padding:8px 10px;font-weight:500;">Critical news</td>
         <td style="padding:8px 10px;color:#4F7A4D;">No negative coverage</td>
         <td style="padding:8px 10px;color:#A64236;">Active regulatory investigation</td>
       </tr>
       <tr>
-        <td style="padding:8px 10px;font-weight:500;">Greenwashing Language</td>
-        <td style="padding:8px 10px;">{_std_badge("EU GCD 2024")}</td>
+        <td style="padding:8px 10px;font-weight:500;">Loaded wording</td>
         <td style="padding:8px 10px;color:#4F7A4D;">Precise data-backed language</td>
         <td style="padding:8px 10px;color:#A64236;">Heavy buzzword use, no data</td>
       </tr>
@@ -402,9 +376,8 @@ def generate_pdf(job: dict) -> str:
             font-family:monospace;font-size:10px;color:#9AA0A1;">
   <div>
     GreenCheck · Greenwashing Detection Engine<br>
-    AI engine: {model_used} · Rubric v{rubric_ver} · Standards: TCFD · GRI 305 · GRI 2-27 · EU Taxonomy · EU GCD 2024<br>
-    This report is generated by an AI fact-checking system.
-    Findings are analytical opinions, not legal determinations.
+    {made_by} · Rubric v{rubric_ver}<br>
+    Automated screening to support a human review. Not legal advice.
   </div>
   <div style="text-align:right;">
     Report ID<br>

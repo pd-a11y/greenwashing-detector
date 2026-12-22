@@ -1,10 +1,10 @@
 """
 Snippet-fallback contract tests (Phase 6).
 
-The middle state `scraping_snippet_fallback` sits BESIDE the two hard
-failures — it must only fire when blocked AND the search snippets are rich
+The middle state `scraping_snippet_fallback` sits BESIDE the hard failures —
+it must only fire when the page gave no text AND the search snippets are rich
 enough, and it must never replace `scraping_blocked` (which drives the
-manual-input UI).
+manual-input UI). Which failure gets which reason is in test_scraper.py.
 """
 
 import sys, os
@@ -23,7 +23,7 @@ def _organic(n_items=5, snippet_len=80):
 
 
 def test_marker_string_is_the_agreed_contract():
-    # Cross-team string — A consumes it for the banner, B passes it through.
+    # The front end reads it for the banner, the web service passes it through.
     assert SNIPPET_FALLBACK == "scraping_snippet_fallback"
 
 
