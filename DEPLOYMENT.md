@@ -33,7 +33,7 @@ Groq's free plan [allows](https://console.groq.com/docs/rate-limits) 8,000 token
 
 ### Setting it up
 
-1. The files have to be on `main`, because Render builds what is there. The server will run in Oregon, USA. To have it closer to your visitors, add `region: frankfurt` or `region: singapore` to `render.yaml` first. It can't be changed later.
+1. The files have to be on `main`, because Render builds what is there. The server will run in Singapore. To have it closer to your visitors, change `region` in `render.yaml` first, for example to `frankfurt` or `oregon`. It can't be changed later.
 2. [dashboard.render.com](https://dashboard.render.com) → sign in with GitHub → **New → Blueprint** → choose this repository. Render reads `render.yaml`.
 3. Render asks for the keys. Fill in the ones you have. The others can be added later under **Environment**.
 4. After the first build, open `https://YOUR-SERVICE.onrender.com/health`. It answers `{"status":"ok"}`.
