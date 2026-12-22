@@ -11,7 +11,7 @@ import { StateMessage } from "../components/StateMessage.jsx";
 import { ReportView } from "../components/report/ReportView.jsx";
 import { WatchButton } from "../components/report/WatchButton.jsx";
 
-const seeSamples = <Link className="tap" to="/reports">See the sample reports</Link>;
+const seeSamples = <Link className="tap" to="/reports">See the examples</Link>;
 
 /** Everything a report address can show when there is no report to show. */
 function NoReport({ status, reason, company, inputType, details, again }) {
@@ -59,13 +59,13 @@ function NoReport({ status, reason, company, inputType, details, again }) {
     <StateMessage
       as="h1"
       title="There is no report at this address."
-      action={<Link className="btn" to="/reports">See the sample reports</Link>}
+      action={<Link className="btn" to="/reports">See the examples</Link>}
       other={<Link className="tap" to="/">Go to the home page</Link>}
     >
       <p>
         {LIVE_CHECKS
           ? "It may have been deleted, or the address is incomplete."
-          : "It isn’t one of the five sample reports, and new checks are switched off on this site."}
+          : "This demo has five companies, and this is none of them."}
       </p>
     </StateMessage>
   );

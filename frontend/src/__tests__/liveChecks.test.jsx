@@ -27,7 +27,7 @@ describe("the work log", () => {
   it("ticks what the server reported, and is at the step after that", () => {
     const run = runOf("company", event("page_found", { chars: 8000 }), event("relevance_checked", { signals: 14 }));
     expect(states(run)).toEqual(["done", "done", "done", "now", "waiting"]);
-    expect(found(run)).toEqual([null, "8,000 characters read", "14 sustainability terms found", null, null]);
+    expect(found(run)).toEqual([null, "8,000 characters read", "14 words about the environment found", null, null]);
   });
 
   it("starts with the text for a claim and a PDF", () => {
@@ -101,7 +101,7 @@ describe("a live report with gaps", () => {
   it("doesn't claim a sum when a part has no score", () => {
     const report = liveReport({ ...answer, dimension_scores: { ...scores, negative_news: undefined } });
     expect(report).toMatchObject({ score: 52, addsUp: false });
-    expect(sumNote(report)).toBe("Critical news has no score. The other parts add up to 46.");
+    expect(sumNote(report)).toBe("Bad news has no score. The other parts add up to 46.");
   });
 
   it("doesn't believe the zeros the old site stored for missing parts", () => {
@@ -118,7 +118,7 @@ describe("a live report with gaps", () => {
 
   it("names no time that was not stored, and no model as the scorer without a score", () => {
     const stored = { ...answer, analyzedAt: "2026-05-01", model_used: "backup-1" };
-    expect(liveReport(stored).label).toBe("Live report, 1 May 2026. Scored by gemini-2.5-flash.");
-    expect(liveReport({ ...stored, score: null, dimension_scores: {} }).label).toBe("Live report, 1 May 2026.");
+    expect(liveReport(stored).label).toBe("Live check, 1 May 2026. An AI gave the points (gemini-2.5-flash).");
+    expect(liveReport({ ...stored, score: null, dimension_scores: {} }).label).toBe("Live check, 1 May 2026.");
   });
 });

@@ -3,16 +3,11 @@
 // can be tested.
 import { PARTS } from "./parts.js";
 import { formatDateTime, formatDay } from "./dates.js";
+import { inWords as and, upperFirst } from "./lists.js";
 import { sameCompany } from "../watchlist.js";
 
-const COUNTS = ["", "One more part has", "Two more parts have", "Three more parts have"];
-
-const upperFirst = text => text.charAt(0).toUpperCase() + text.slice(1);
 const points = number => `${number} ${number === 1 ? "point" : "points"}`;
 const sentences = (...all) => all.filter(Boolean).join(" ");
-const and = items => (items.length < 2
-  ? items.join("")
-  : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 
 const timeOf = report => {
   const time = Date.parse(report.ranAt ?? "");
@@ -25,10 +20,10 @@ const timeOf = report => {
  * `inText` is the name inside a sentence, `findings` the heading above its
  * findings. A name that is only a date also has `about`, for a screen reader.
  */
-const side = (report, name, inText = name, findings = `Findings on ${name}`) =>
+const side = (report, name, inText = name, findings = `What we found on ${name}`) =>
   ({ report, name, inText, findings });
 
-const plainSide = (report, word) => side(report, upperFirst(word), `the ${word}`, `Findings in the ${word}`);
+const plainSide = (report, word) => side(report, upperFirst(word), `the ${word}`, `What we found in the ${word}`);
 
 function twoChecks(earlier, later) {
   const oneDay = formatDay(earlier.ranAt) === formatDay(later.ranAt);
@@ -53,10 +48,10 @@ function arrange(first, second) {
     };
   }
   if (first.kind !== second.kind) {
-    const words = { sample: "sample report", live: "live check" };
+    const words = { sample: "example", live: "live check" };
     return {
       kind: "sample",
-      title: `${first.company}, sample report and live check`,
+      title: `${first.company}, example and live check`,
       sides: [plainSide(first, words[first.kind]), plainSide(second, words[second.kind])],
     };
   }
@@ -73,14 +68,7 @@ function arrange(first, second) {
 
 /* ---------- the five parts ---------- */
 
-/** "+10", "−3" or "Equal". Two checks count from the earlier one, everything else from the left. */
-function signed(left, right, kind) {
-  const difference = kind === "checks" ? right - left : left - right;
-  if (difference === 0) return "Equal";
-  return difference > 0 ? `+${difference}` : `−${-difference}`;
-}
-
-function compareParts([left, right], kind) {
+function compareParts([left, right]) {
   return PARTS.map(({ key, name }) => {
     const [a, b] = [left, right].map(({ report }) => {
       const { score, level } = report.parts.find(part => part.key === key);
@@ -92,37 +80,11 @@ function compareParts([left, right], kind) {
       name,
       scores: [a, b],
       gap: known ? Math.abs(a.score - b.score) : null,
-      difference: known ? signed(a.score, b.score, kind) : null,
     };
   });
 }
 
-/** What the sign in front of a difference means, when there is one. */
-function plusNote({ kind, sides }, parts) {
-  if (!parts.some(part => part.gap > 0)) return null;
-  return kind === "checks" ? "A plus means the number went up." : `A plus means ${sides[0].inText} is higher.`;
-}
-
 /* ---------- the conclusion ---------- */
-
-/** "The widest gap is critical news, 12 against 2." `order` says whose number comes first. */
-function widestGap(parts, order) {
-  const known = parts.filter(part => part.gap !== null);
-  if (known.length === 0) return "";
-  const width = Math.max(...known.map(part => part.gap));
-  if (width === 0) {
-    return known.length === parts.length ? "They are equal in every part." : "They are equal in every other part.";
-  }
-  const widest = known.filter(part => part.gap === width);
-  const named = widest.slice(0, 2).map(part =>
-    `${part.name.toLowerCase()}, ${order.map(index => part.scores[index].score).join(" against ")}`);
-  if (named.length === 1) return `The widest gap is ${named[0]}.`;
-  const others = widest.length - named.length;
-  return sentences(
-    `The widest gaps are ${named.join(", and ")}.`,
-    others > 0 && `${COUNTS[others]} the same gap.`,
-  );
-}
 
 /** Which parts can't be compared, and why. */
 function leftOut(parts, sides) {
@@ -130,7 +92,7 @@ function leftOut(parts, sides) {
   if (missing.length === 0) return "";
   const what = missing.length === parts.length
     ? "The five parts"
-    : upperFirst(and(missing.map(part => part.name.toLowerCase())));
+    : and(missing.map(part => `“${part.name}”`));
   const one = missing.length === 1;
   const without = sides.filter((_, index) => missing.some(part => part.scores[index].score === null));
   const why = without.length === 1
@@ -156,15 +118,13 @@ function conclude({ kind, sides }, parts) {
       missing,
     );
   }
-  // The higher score is named first, and its number comes first in the gap.
-  const order = right > left ? [1, 0] : [0, 1];
-  const [high, low] = order.map(index => sides[index].inText);
+  // The better one is named first, and so is its number.
+  const [low, high] = (left <= right ? sides : [...sides].reverse()).map(({ inText }) => inText);
   return sentences(
     left === right
-      ? `${upperFirst(high)} and ${low} have the same score, ${left}.`
-      : `${upperFirst(high)} scores ${points(Math.abs(left - right))} higher than ${low}.`,
+      ? `${upperFirst(low)} and ${high} have the same score, ${left}.`
+      : `${upperFirst(low)} has the lower ${kind === "companies" ? "risk" : "score"}: ${Math.min(left, right)} against ${Math.max(left, right)}.`,
     missing,
-    widestGap(parts, order),
   );
 }
 
@@ -198,7 +158,7 @@ function cautionOf({ kind, sides }, parts) {
   if (left === null || right === null || !changed) return null;
   if (kind === "checks") return materialNote(sides);
   return kind === "sample"
-    ? "The sample report was set from its linked sources, not by a live check, so part of this difference may come from that."
+    ? "The example was not made by a live check, so part of this difference may come from that."
     : null;
 }
 
@@ -224,13 +184,12 @@ function findingNotes({ kind, sides }) {
  *   sides       left and right: { report, name, inText, findings, notes }
  *   conclusion  one or two sentences
  *   caution     why part of the difference may not be about the company, or null
- *   parts       { key, name, scores: [left, right], gap, difference }; both null without two scores.
+ *   parts       { key, name, scores: [left, right], gap }; no gap without two scores.
  *               Empty when there is nothing to compare.
- *   plus        what a plus in front of a difference means, or null
  */
 export function compareReports(first, second) {
   const pair = arrange(first, second);
-  const parts = compareParts(pair.sides, pair.kind);
+  const parts = compareParts(pair.sides);
   const notes = findingNotes(pair);
   const comparable = pair.sides.every(({ report }) => report.score !== null) && parts.some(part => part.gap !== null);
   return {
@@ -240,6 +199,5 @@ export function compareReports(first, second) {
     conclusion: conclude(pair, parts),
     caution: cautionOf(pair, parts),
     parts: comparable ? parts : [],
-    plus: plusNote(pair, parts),
   };
 }

@@ -36,19 +36,16 @@ function Ranges() {
 export function SourceWeight() {
   const { reliability, recency, relevance } = WEIGHT_SHARES;
   return (
-    <section className="block wrap" id="weight">
-      <h2>How a source is weighed</h2>
-      <div className="body">
-        <p className="formula">
-          <span>Weight = reliability × {twoDecimals(reliability)}</span>{" "}
-          <span>+ recency × {twoDecimals(recency)}</span>{" "}
-          <span>+ relevance × {twoDecimals(relevance)}.</span>
-        </p>
-        <p>The result is kept inside a range that depends on the type of source.</p>
-        <Ranges />
-        <p>Reliability and recency follow fixed rules. The language model judges only relevance.</p>
-        <p>The weight ranks the sources. It does not change the score.</p>
-      </div>
-    </section>
+    <>
+      <p className="say">Every source gets a weight. It shows how strong the source is. It does not change the score.</p>
+      <p className="formula">
+        <span>Weight = reliability × {twoDecimals(reliability)}</span>{" "}
+        <span>+ recency × {twoDecimals(recency)}</span>{" "}
+        <span>+ relevance × {twoDecimals(relevance)}.</span>
+      </p>
+      <p>The result is kept inside a range that depends on the type of source.</p>
+      <Ranges />
+      <p>Reliability and recency follow fixed rules. The AI judges only relevance.</p>
+    </>
   );
 }

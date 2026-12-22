@@ -2,16 +2,16 @@
 // Every marker colour on the site comes from here or from TONES in parts.js.
 
 export const VERDICTS = {
-  contradicted:  { word: "Contradicted",  tone: "coral" },
-  walked_back:   { word: "Walked back",   tone: "coral" },
-  too_vague:     { word: "Too vague",     tone: "yellow" },
-  not_there_yet: { word: "Not there yet", tone: "yellow" },
-  backed_up:     { word: "Backed up",     tone: "mint" },
+  contradicted:  { word: "Others disagree", tone: "coral" },
+  walked_back:   { word: "Dropped",         tone: "coral" },
+  too_vague:     { word: "Not clear",       tone: "yellow" },
+  not_there_yet: { word: "Not there yet",   tone: "yellow" },
+  backed_up:     { word: "Others agree",    tone: "mint" },
 };
 
 export const STANCES = {
-  contradicts: { word: "Contradicts this claim", tone: "coral" },
-  supports:    { word: "Supports this claim",    tone: "mint" },
-  states:      { word: "States this claim",      tone: "plain" },
-  context:     { word: "Only gives context",     tone: "plain" },
+  contradicts: { word: "Disagrees with this",    tone: "coral" },
+  supports:    { word: "Agrees with this",       tone: "mint" },
+  states:      { word: "This is where it says so", tone: "plain" },
+  context:     { word: "Background only",        tone: "plain" },
 };

@@ -18,8 +18,7 @@
 .p-says h2 { font-size: var(--t-body); line-height: 1.4; font-weight: 700; letter-spacing: 0; }
 .p-says p { margin-top: 6px; font-size: 1.25rem; line-height: 1.4; }
 .p-pub { margin-top: 18px; }
-.p-weight { margin-top: 18px; padding-top: 20px; border-top: var(--line); }
-.p-weight h3 { font-size: var(--t-body); }
+.p-weight { margin-top: 18px; padding-top: 8px; border-top: var(--line); }
 .p-weight table { margin-top: 8px; border-collapse: collapse; }
 .p-weight th { font-weight: 400; text-align: left; padding: 3px 24px 3px 0; }
 .p-weight td { padding: 3px 12px 3px 0; }
@@ -40,5 +39,5 @@
   .p-body { padding-block: 16px 24px; }
   .p-claim, .p-says p { font-size: var(--t-say); }
   .p-says { margin-top: 16px; padding-top: 14px; }
-  .p-weight { padding-top: 14px; }
+  .p-weight { margin-top: 10px; padding-top: 4px; }
 }

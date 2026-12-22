@@ -8,14 +8,16 @@ import { StateMessage } from "../StateMessage.jsx";
 
 /** Name, score and risk word are one link to the report. */
 function ReportField({ report, name, about, from }) {
+  const what = report.about?.what;
   const filled = report.level && !report.provisional;
   return (
     <Link className={`vs-field ${filled ? TONES[report.level] : "open"}`} to={report.path} state={{ from }}>
       <span className="vs-name">{about && <span className="vh">{about} </span>}{name}<span className="vh">, </span></span>
+      {what && <span className="vs-about">{what}<span className="vh">, </span></span>}
       {report.score === null ? <span className="vs-none">Not scored</span> : (
         <>
           <span className={`vs-score${report.provisional ? " outline" : ""}`}>{report.score}<span className="vh">, </span></span>
-          <span className="vs-risk">{riskWord(report.score)}{report.provisional && ", provisional"}</span>
+          <span className="vs-risk">{riskWord(report.score)}{report.provisional && ", only a first impression"}</span>
         </>
       )}
     </Link>

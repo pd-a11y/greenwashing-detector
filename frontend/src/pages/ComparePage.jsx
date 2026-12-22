@@ -16,6 +16,7 @@ import { sampleBySlug } from "../lib/samples.js";
 import { useStored } from "../lib/stored.js";
 import { useReport } from "../lib/useReport.js";
 import { useTitle } from "../lib/useTitle.js";
+import { Fold } from "../components/Fold.jsx";
 import { Page } from "../components/Shell.jsx";
 import { BothFindings } from "../components/compare/BothFindings.jsx";
 import { ComparedBefore } from "../components/compare/ComparedBefore.jsx";
@@ -38,7 +39,7 @@ function useRowsHere() {
 function groupsOf({ samples, saved }, open) {
   const listed = new Set([...samples, ...saved].map(row => row.id));
   const others = open.filter(report => report && !listed.has(report.id)).map(report => rowOf(report));
-  return [["Sample reports", samples], ["Saved in this browser", saved], ["On the server", others]]
+  return [["Five examples", samples], ["Saved in this browser", saved], ["On the server", others]]
     .filter(([, rows]) => rows.length > 0)
     .map(([name, rows]) => ({ name, options: rowOptions(rows) }));
 }
@@ -59,7 +60,7 @@ export function ComparePage() {
   );
   const groups = groupsOf(here, same ? [first.report] : [first.report, second.report]);
   const others = pairs.filter(({ ids }) => !samePair(ids, [a, b]));
-  const title = comparison?.title ?? "Compare two reports";
+  const title = comparison?.title ?? "Compare two companies";
   useTitle(`${title} | GreenCheck`);
 
   // An address without two ids gets them, so it can be shared as it stands.
@@ -86,13 +87,13 @@ export function ComparePage() {
 
   const sides = comparison?.sides ??
     [first, second].map(answer => ({ answer, report: answer.report, name: answer.report?.company }));
-  const missing = [first, second].map(answer => (answer.status === "loading" ? "Loading the report…" : "Pick a report"));
+  const missing = [first, second].map(answer => (answer.status === "loading" ? "Loading the report…" : "Pick a company"));
 
   return (
     <Page>
       <section className="page-head wrap">
         <h1 tabIndex={-1} ref={heading}>{title}</h1>
-        <p className="verdict vs-say" role="status">{same ? "Pick two different reports." : comparison?.conclusion}</p>
+        <p className="verdict vs-say" role="status">{same ? "Pick two different ones." : comparison?.conclusion}</p>
       </section>
       <PickSides
         ids={comparison ? comparison.sides.map(side => side.report.id) : [a, b]}
@@ -102,7 +103,14 @@ export function ComparePage() {
       />
       {!same && <ScoreFields sides={sides} from={address} />}
       {comparison?.parts.length > 0 && <PartBars comparison={comparison} />}
-      {comparison?.sides.every(side => side.report.score !== null) && <BothFindings sides={comparison.sides} />}
+      {comparison?.sides.every(side => side.report.score !== null) && (
+        <section className="more wrap" aria-labelledby="more-title">
+          <h2 id="more-title">More details</h2>
+          <div className="folds">
+            <Fold id="findings" title="What we found on both"><BothFindings sides={comparison.sides} /></Fold>
+          </div>
+        </section>
+      )}
       {others.length > 0 && <ComparedBefore pairs={others} onClear={clear} />}
     </Page>
   );

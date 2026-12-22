@@ -2,7 +2,6 @@
 // buttons lie on top of it.
 import { Link, navigate } from "../../router.jsx";
 import { riskWord, TONES } from "../../lib/parts.js";
-import { MiniBar } from "../ScoreBar.jsx";
 
 /** The form in the tray. Enter on a checkbox compares, as in any form. */
 export const PICK_FORM = "compare-picks";
@@ -42,11 +41,10 @@ export function ReportRow({ row, picked, onPick, onDelete, from, children }) {
       <p className={`r-score ${toneOf(row)}`}>
         {row.score !== null && <b>{row.score}</b>} <span>{riskWord(row.score)}</span>
       </p>
-      <MiniBar parts={row.parts} score={row.score} />
       <p className="r-when">
         <span id={whenId}>
-          {row.when ? keepTogether(row.when) : "No date"}
-          {row.provisional && <span className="prov">Provisional score</span>}
+          {row.about ?? (row.when ? keepTogether(row.when) : "No date")}
+          {row.provisional && <span className="prov">Only a first impression</span>}
         </span>
         {onDelete && (
           <button className="quiet-btn" type="button" onClick={onDelete}>

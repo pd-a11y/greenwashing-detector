@@ -5,6 +5,7 @@ import { PART_MAX } from "../../lib/parts.js";
 import { sourceCitation } from "../../lib/report.js";
 import { copyText } from "../../lib/copy.js";
 import { notice } from "../../notice.js";
+import { WordNotes } from "../WordNotes.jsx";
 import { Words } from "./Findings.jsx";
 
 /** The claim or part this source belongs to, and how it relates to it. */
@@ -34,8 +35,8 @@ function Weight({ source }) {
   const { weight } = source;
   if (!weight) return null;
   return (
-    <div className="p-weight">
-      <h3>Weight {weight.total}</h3>
+    <details className="p-weight">
+      <summary>How strong this source is</summary>
       <table>
         <tbody>
           {weight.rows.map(row => (
@@ -46,12 +47,13 @@ function Weight({ source }) {
         </tbody>
       </table>
       {weight.rule && <p>{weight.rule}</p>}
-      <p className="p-small">The weight ranks sources. It does not change the score.</p>
-    </div>
+      <p className="p-small">The weight shows how strong a source is. It does not change the score.</p>
+    </details>
   );
 }
 
-export function SourcePanel({ report, n, finding, modal, onStep, onClose }) {
+/** @param explain gives the hard words of a text that were not explained in the report, see newWords() */
+export function SourcePanel({ report, n, finding, modal, explain = () => [], onStep, onClose }) {
   const panel = useRef(null);
   const closeButton = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -94,6 +96,7 @@ export function SourcePanel({ report, n, finding, modal, onStep, onClose }) {
         <div className="p-says">
           <h2 id="panel-title">{source.title}</h2>
           {source.says && <p>{source.isExcerpt ? `“${source.says}”` : source.says}</p>}
+          <WordNotes words={explain(source.says)} />
         </div>
         <div className="p-pub">
           {source.publisher && <p>{source.publisher}</p>}

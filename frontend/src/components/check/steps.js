@@ -29,8 +29,8 @@ const readGiven = name => ({
   },
 });
 const TOPIC = {
-  name: "Make sure it is about sustainability",
-  doneBy: { relevance_checked: ({ signals }) => counted(signals, "sustainability term", "found") },
+  name: "Make sure it is about the environment",
+  doneBy: { relevance_checked: ({ signals }) => counted(signals, "word", "about the environment found") },
 };
 const NEWS = {
   name: "Collect news",
