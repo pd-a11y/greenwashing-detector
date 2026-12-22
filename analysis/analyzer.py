@@ -2,6 +2,8 @@ import httpx
 import json
 import math
 import os
+import re
+import time
 from contextlib import contextmanager
 
 from sanitize import neutralise_sentinels
@@ -286,7 +288,8 @@ def _parse_json(text: str) -> dict:
 # All three providers are asked with a plain request. Their own packages would
 # make a small server slow to start and take a good part of its memory.
 
-ANSWER_WITHIN = 60   # seconds
+ANSWER_WITHIN = 60     # seconds
+ANSWER_TOKENS = 3000   # at most. The JSON needs about a third of it
 
 
 def _models(setting: str, default: str) -> list[str]:
@@ -299,7 +302,9 @@ def _models(setting: str, default: str) -> list[str]:
 # model, for the day the other two are switched off.
 GEMINI_MODELS = _models("GEMINI_MODELS", "gemini-3.5-flash-lite, gemini-3.8-flash, gemini-flash-latest")
 # Another company, for the day Google doesn't answer. Free within a limit too.
-GROQ_MODELS = _models("GROQ_MODELS", "openai/gpt-oss-120b, qwen/qwen3.6-27b")
+GROQ_MODELS = _models("GROQ_MODELS", "openai/gpt-oss-120b, qwen/qwen3.8-27b")
+# These models think before they answer, and that takes from the same tokens.
+GROQ_THINKING = {"gpt-oss": "low", "qwen3": "none"}
 # Costs money. Used last, and only with a key.
 CLAUDE_MODELS = _models("CLAUDE_MODELS", "claude-sonnet-5-6")
 
@@ -329,6 +334,7 @@ def analyze_with_gemini(company_name, content, evidence_list, cdp, model: str | 
 
 def analyze_with_groq(company_name, content, evidence_list, cdp, model: str | None = None) -> dict:
     model = model or GROQ_MODELS[0]
+    thinking = next((effort for name, effort in GROQ_THINKING.items() if name in model), None)
     answer = _ask(
         "https://api.groq.com/openai/v1/chat/completions",
         {"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
@@ -340,9 +346,8 @@ def analyze_with_groq(company_name, content, evidence_list, cdp, model: str | No
             ],
             "response_format": {"type": "json_object"},
             "temperature": 0.2,
-            "max_completion_tokens": 3000,
-            # These models think before they answer, and that counts as well.
-            **({"reasoning_effort": "low"} if "gpt-oss" in model else {}),
+            "max_completion_tokens": ANSWER_TOKENS,
+            **({"reasoning_effort": thinking} if thinking else {}),
         },
     )
     return _parse_json(answer["choices"][0]["message"]["content"])
@@ -354,12 +359,66 @@ def analyze_with_claude(company_name, content, evidence_list, cdp, model: str | 
         {"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"},
         {
             "model": model or CLAUDE_MODELS[0],
-            "max_tokens": 3000,
+            "max_tokens": ANSWER_TOKENS,
             "system": SYSTEM_PROMPT,
             "messages": [{"role": "user", "content": build_user_prompt(company_name, content, evidence_list, cdp)}],
         },
     )
     return _parse_json("".join(b["text"] for b in answer["content"] if b["type"] == "text"))
+
+
+# ─── Small plans ──────────────────────────────────────────────────────────────
+# A free plan allows so many tokens a minute for each model. A request that is
+# larger than that on its own gets 413, however long one waits. A request that
+# comes too soon after another gets 429 and the time it has to wait.
+
+SHORTEST_TEXT = 1000   # characters. Less of a company's text says too little
+LONGEST_WAIT = 60      # seconds
+
+
+def _cut_to_fit(args: tuple, refusal: str) -> tuple | None:
+    """
+    The same question with less of the company's text, or None when too little
+    would be left. The refusal says "Limit 8000, Requested 8971". The second
+    number is the prompt and the longest answer together.
+    """
+    company_name, content, evidence, cdp = args
+    keep = len(content) // 2
+    numbers = re.search(r"Limit (\d+)\b.*?Requested (\d+)", refusal)
+    if numbers:
+        limit, requested = map(int, numbers.groups())
+        # Without the answer and our own words, which have about four characters
+        # a token, the rest is this text. How many it has depends on its language.
+        ours = len(SYSTEM_PROMPT) + len(build_user_prompt(company_name, "", evidence, cdp))
+        tokens = requested - ANSWER_TOKENS - ours / 4
+        if tokens > 0:
+            keep = len(content) - math.ceil(1.1 * (requested - limit) * len(content) / tokens)
+    if not SHORTEST_TEXT <= keep < len(content):
+        return None
+    return company_name, content[:keep], evidence, cdp
+
+
+def _answer(ask, args: tuple, model: str) -> tuple[dict, int]:
+    """What one model says, and how many characters of the company's text it got."""
+    cuts = 0
+    while True:
+        try:
+            return ask(*args, model), len(args[1])
+        except httpx.HTTPStatusError as e:
+            shorter = _cut_to_fit(args, e.response.text) if e.response.status_code == 413 else None
+            if not shorter or cuts == 2:
+                raise
+            args, cuts = shorter, cuts + 1
+            print(f"{model} takes less at once — asking again with {len(args[1])} characters")
+
+
+def _worth_waiting(response: httpx.Response) -> float | None:
+    """How many seconds a busy provider asks for, unless that is too long for a visitor."""
+    try:
+        seconds = float(response.headers.get("retry-after", ""))
+    except ValueError:
+        return None
+    return seconds if response.status_code == 429 and 0 <= seconds <= LONGEST_WAIT else None
 
 
 def _noop_emit(*args, **kwargs):
@@ -395,15 +454,19 @@ def _has_key(setting: str) -> bool:
     return bool(key) and not key.startswith("your_")
 
 
-def _try_provider(provider: str, models: list[str], ask, args: tuple, emit, layer: int) -> dict | None:
-    """Ask one provider's models in turn. None when none gave a usable answer."""
-    evidence = args[2]
+def _try_provider(provider: str, models: list[str], ask, args: tuple, emit, layer: int,
+                  busy: list | None = None) -> dict | None:
+    """Ask one provider's models in turn. None when none gave a usable answer.
+    A model that will take requests again in a moment is added to `busy`."""
+    _, content, evidence, _ = args
     for i, model in enumerate(models):
         try:
             with _layer(emit, model, layer + i):
-                result = _annotate(_process_result(ask(*args, model), evidence), model, layer + i)
+                raw, read = _answer(ask, args, model)
+                result = _annotate(_process_result(raw, evidence), model, layer + i)
             print(f"{provider} {model}: success")
-            emit("success", "model_used", level="user", model=model, layer=layer + i)
+            emit("success", "model_used", level="user", model=model, layer=layer + i,
+                 **({"shortened_to": read} if read < len(content) else {}))
             return result
         except httpx.HTTPStatusError as e:
             status = e.response.status_code
@@ -411,6 +474,9 @@ def _try_provider(provider: str, models: list[str], ask, args: tuple, emit, laye
             if status in (401, 403) or "api key" in e.response.text.lower():
                 print(f"[CONFIG_ERROR] {provider} refused the key ({status})")
                 return None
+            seconds = _worth_waiting(e.response)
+            if busy is not None and seconds is not None:
+                busy.append((seconds, layer + i, provider, model, ask))
             print(f"[TRANSIENT] {provider} {model} answered {status} — trying next model")
         except httpx.HTTPError as e:
             print(f"[TRANSIENT] {provider} {model} didn't answer ({type(e).__name__}) — trying next model")
@@ -430,7 +496,8 @@ def analyze(company_name: str, content: str,
     """
     Score one text. With USE_MOCK=true the answer is a fixture. Otherwise the
     models are asked in turn, Gemini, then Groq, then Claude, until one gives a
-    usable answer. A provider without a key is left out.
+    usable answer. A provider without a key is left out. When none answered and
+    one was only busy for the moment, that one is asked once more.
 
     None when nobody could answer: production fails closed, and a failed run
     never turns into demo content. The web-service owns company-cache lookup
@@ -446,20 +513,28 @@ def analyze(company_name: str, content: str,
         _e("success", "model_used", level="user", model="mock", layer=1)
         return result
 
-    layer = 2
+    args, busy, layer = (company_name, content, ev, cdp), [], 2
     for provider, key, models, ask in (
         ("Gemini", "GEMINI_API_KEY",    GEMINI_MODELS, analyze_with_gemini),
         ("Groq",   "GROQ_API_KEY",      GROQ_MODELS,   analyze_with_groq),
         ("Claude", "ANTHROPIC_API_KEY", CLAUDE_MODELS, analyze_with_claude),
     ):
         if _has_key(key):
-            result = _try_provider(provider, models, ask, (company_name, content, ev, cdp), _e, layer)
+            result = _try_provider(provider, models, ask, args, _e, layer, busy)
             if result:
                 return result
             _e("fallback", "fallback", after=provider)
         else:
             print(f"{provider} skipped — {key} not configured")
         layer += len(models)
+
+    if busy:
+        seconds, layer, provider, model, ask = min(busy)
+        print(f"Every model is busy — asking {model} again in {seconds:.0f} s")
+        time.sleep(seconds + 1)
+        result = _try_provider(provider, [model], ask, args, _e, layer)
+        if result:
+            return result
 
     # Cache lookup belongs to the web-service and has already happened before
     # a live job reaches this service. Never substitute cached/demo content for
