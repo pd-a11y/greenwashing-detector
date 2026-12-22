@@ -23,7 +23,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Syntax check scraper
         run: python -m py_compile analysis/scraper.py analysis/enricher.py analysis/analyzer.py
@@ -54,7 +54,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Syntax check scraper
         run: python -m py_compile analysis/scraper.py analysis/enricher.py analysis/analyzer.py
@@ -70,3 +70,27 @@ jobs:
           GUARDIAN_API_KEY: "placeholder"
           ANTHROPIC_API_KEY: "placeholder"
         run: pytest analysis/tests/ -v
+
+  # The image that DEPLOYMENT.md puts on a server
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t greencheck .
+
+      - name: Start it as small as the free plan and run one check
+        run: |
+          docker run -d --name greencheck --memory=512m -p 8000:8000 -e USE_MOCK=true greencheck
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/health
+          id=$(curl -fsS http://localhost:8000/api/analyze -H 'Content-Type: application/json' \
+            -d '{"company_name": "Example Energy", "manual_content": "Our climate plan cuts carbon emissions with renewable energy and recycling."}' | jq -r .job_id)
+          for _ in $(seq 20); do
+            if curl -fsS "http://localhost:8000/api/report/$id" | jq -e '.status == "completed"'; then exit 0; fi
+            sleep 1
+          done
+          docker logs greencheck
+          exit 1
