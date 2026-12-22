@@ -1,0 +1,13 @@
+# Only what the two services need goes into the image, and never a key
+*
+!server.py
+!requirements.txt
+!analysis
+!backend
+**/.env*
+**/.venv
+**/__pycache__
+**/tests
+**/test_*.py
+**/pytest.ini
+analysis/traces
