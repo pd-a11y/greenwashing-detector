@@ -6,6 +6,7 @@ services:
     name: greencheck
     runtime: docker
     plan: free
+    region: singapore          # can't be changed once the server exists
     healthCheckPath: /health
     autoDeployTrigger: checksPass
     envVars:
