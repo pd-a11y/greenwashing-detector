@@ -33,27 +33,44 @@
   --yellow: #ffe04a;
   --mint: #8fe0c0;
 
-  /* type: sizes follow the reader's own browser setting */
+  /* type: sizes follow the reader's own browser setting. A phone has a scale
+     of its own, because a big size leaves room for only a few words a line. */
   --font: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --t-note: 0.9375rem;                         /* 15 */
-  --t-small: 1rem;                             /* 16 */
-  --t-body: 1.0625rem;                         /* 17 */
-  --t-list: 1.1875rem;                         /* 19 */
-  --t-say: 1.3125rem;                          /* 21 */
-  --t-words: 1.375rem;                         /* 22 */
-  --t-h2: 1.625rem;                            /* 26 */
-  --t-h1: clamp(2.3125rem, 9.6vw, 3.375rem);   /* 37 to 54 */
-  --t-quote: clamp(1.8125rem, 7.7vw, 2.5rem);  /* 29 to 40 */
+  --t-note: 0.875rem;                          /* 14, and nothing is smaller */
+  --t-small: 0.9375rem;                        /* 15 */
+  --t-body: 1rem;                              /* 16 */
+  --t-list: 1.0625rem;                         /* 17 */
+  --t-say: 1.125rem;                           /* 18 */
+  --t-words: 1.125rem;                         /* 18 */
+  --t-h3: 1.125rem;                            /* 18 */
+  --t-h2: 1.375rem;                            /* 22 */
+  --t-h1: clamp(1.75rem, 7.7vw, 3.375rem);     /* 28 to 54 */
+  --t-quote: clamp(1.375rem, 6.2vw, 2.5rem);   /* 22 to 40 */
+  --t-field: 1.0625rem;                        /* 17: below 16 an iPhone zooms in */
 
   /* space */
   --gutter: 20px;
-  --gap: 88px;                                 /* between blocks */
+  --gap: 64px;                                 /* between blocks */
+  --control: 48px;                             /* height of a button or a field */
   --line: 1px solid var(--black);
   --panel: 480px;
 }
 
 @media (min-width: 700px) {
-  :root { --gutter: 32px; --gap: 112px; }
+  :root {
+    --t-note: 0.9375rem;                       /* 15 */
+    --t-small: 1rem;                           /* 16 */
+    --t-body: 1.0625rem;                       /* 17 */
+    --t-list: 1.1875rem;                       /* 19 */
+    --t-say: 1.3125rem;                        /* 21 */
+    --t-words: 1.375rem;                       /* 22 */
+    --t-h3: 1.3125rem;                         /* 21 */
+    --t-h2: 1.625rem;                          /* 26 */
+    --t-h1: 3.375rem;                          /* 54 */
+    --t-quote: 2.5rem;                         /* 40 */
+    --t-field: 1.25rem;                        /* 20 */
+    --gutter: 32px; --gap: 112px; --control: 56px;
+  }
 }
 @media (min-width: 1100px) {
   :root { --gutter: 40px; --gap: 136px; }

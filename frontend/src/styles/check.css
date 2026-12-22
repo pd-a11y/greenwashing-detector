@@ -30,6 +30,15 @@
 /* On every other page meanwhile. */
 .run-line { border-bottom: var(--line); font-size: var(--t-small); }
 .run-line p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+@media (max-width: 699.98px) {
+  .ways { margin-top: 10px; }
+  .ways ul { column-gap: 24px; }
+  .ways a { min-height: 44px; }
+  .check { margin-top: 28px; }
+  .check-form > * + * { margin-top: 24px; }
+  .check-file { padding-block: 16px 18px; }
+  .run-time { margin-top: 10px; }
+}
 
 /* The step it is at is the only bold line. */
 .run { margin-top: 48px; }
@@ -43,6 +52,10 @@
 .run-found { grid-area: 2 / 2 / auto / -1; font-size: var(--t-body); line-height: 1.5; }
 .run-found:empty { display: none; }
 .run .p-score { width: auto; white-space: nowrap; }
+@media (max-width: 699.98px) {
+  .run { margin-top: 28px; }
+  .run-step { grid-template-columns: 28px 1fr auto; padding-block: 13px; }
+}
 
 @container page (min-width: 760px) {
   .run-step { grid-template-columns: 40px 5fr 5fr 148px; padding-block: 22px; font-size: 1.3125rem; }

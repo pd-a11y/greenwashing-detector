@@ -1,7 +1,7 @@
 /* State messages: nothing found, stopped, not reachable. */
 
 .state { max-width: 46em; }
-.state-title { font-size: 1.625rem; line-height: 1.2; font-weight: 750; letter-spacing: -0.015em; }
+.state-title { font-size: var(--t-h2); line-height: 1.2; font-weight: 750; letter-spacing: -0.015em; }
 .page-head h1.state-title { font-size: var(--t-h1); line-height: 1.06; font-weight: 800; letter-spacing: -0.028em; }
 .state-text { margin-top: 12px; font-size: var(--t-say); line-height: 1.45; }
 .state-text > p + p { margin-top: 12px; }
@@ -9,3 +9,7 @@
 .state-details { margin-top: 20px; }
 .state-details summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
 .state-details p { font-size: var(--t-small); color: var(--grey); overflow-wrap: anywhere; }
+@media (max-width: 699.98px) {
+  .state-text { margin-top: 10px; }
+  .state-acts { margin-top: 20px; }
+}

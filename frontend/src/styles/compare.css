@@ -6,7 +6,7 @@
 /* A list is as wide as its longest line, so the columns must not grow with it. */
 .vs-picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 32px; }
 .vs-picks select {
-  appearance: none; padding-inline: 12px 34px; font-size: var(--t-small); text-overflow: ellipsis;
+  appearance: none; padding-inline: 12px 34px; font-size: 1rem; text-overflow: ellipsis;
   background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") right 12px center / 14px 8px no-repeat;
 }
 
@@ -27,6 +27,15 @@ a.vs-field:hover .vs-name { text-decoration-thickness: 3px; }
 .vs-risk, .vs-none { grid-area: risk; align-self: start; margin-top: 4px; font-size: var(--t-list); line-height: 1.35; }
 .vs-field .state { grid-column: 1 / -1; align-self: start; }
 .vs-field .quiet-btn { font-weight: 600; }
+@media (max-width: 699.98px) {
+  .vs-picks { gap: 14px; margin-top: 24px; }
+  .vs-fields { gap: 4px; margin-top: 32px; }
+  .vs-field { min-height: 96px; padding-block: 16px; }
+  .vs-field.open + .vs-field.open { margin-top: -5px; }
+  .vs-name { font-size: 1.1875rem; }
+  .vs-score { font-size: clamp(60px, 20vw, 104px); }
+  .vs-risk, .vs-none { margin-top: 2px; }
+}
 
 /* ---------- the five parts ---------- */
 .vs-parts { margin-top: var(--gap); }
@@ -34,14 +43,20 @@ a.vs-field:hover .vs-name { text-decoration-thickness: 3px; }
 .vs-caution { margin-top: 20px; max-width: 46em; }
 .vs-heads { display: none; }
 .vs-part { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; row-gap: 14px; padding-block: 18px 22px; border-top: var(--line); }
-.vs-part h3 { font-size: 1.3125rem; line-height: 1.3; font-weight: 750; letter-spacing: -0.01em; }
-.vs-gap { grid-area: 1 / 2; font-size: 1.3125rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.vs-part h3 { font-size: var(--t-h3); line-height: 1.3; font-weight: 750; letter-spacing: -0.01em; }
+.vs-gap { grid-area: 1 / 2; font-size: var(--t-h3); line-height: 1.3; font-variant-numeric: tabular-nums; }
 .vs-side { grid-column: 1 / -1; }
 .vs-points { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; line-height: 1.35; }
 .vs-mark { flex: none; }
 .vs-mark b { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
 .vs-track { height: 28px; margin-top: 5px; background: var(--empty); }
 .vs-track div { height: 100%; background: var(--c); }
+@media (max-width: 699.98px) {
+  .vs-parts ul { margin-top: 20px; }
+  .vs-part { row-gap: 8px; padding-block: 13px 16px; }
+  .vs-mark b { font-size: var(--t-list); }
+  .vs-track { height: 20px; margin-top: 4px; }
+}
 
 /* ---------- the findings of both ---------- */
 /* A list is a container of its own, so a finding in half a page is laid out as
@@ -56,6 +71,10 @@ a.vs-field:hover .vs-name { text-decoration-thickness: 3px; }
 /* The whole line opens the comparison. */
 .vs-before .lines li { padding-block: 0; }
 .vs-before a { display: block; padding-block: 16px; font-weight: 600; }
+@media (max-width: 699.98px) {
+  .vs-findings .say { margin-top: 14px; }
+  .vs-before a { padding-block: 13px; }
+}
 @container page (min-width: 860px) {
   .vs-before li:first-child a { padding-top: 0; }        /* level with the heading */
 }
