@@ -10,6 +10,7 @@ What this pins down:
   2. every flag row carries a severity
   3. the in-memory relay holds a completed, job-shaped record (NFR-09)
   4. without a page of the company there is no score, and the reason says why
+  5. a finding leads to the page where its quoted words stand
 """
 
 import sys, os, asyncio
@@ -134,10 +135,12 @@ def test_the_database_client_has_a_time_limit_and_is_made_once(monkeypatch):
 
 
 def test_the_report_names_the_pages_that_were_read(fake_db, monkeypatch):
-    pages = ["https://acme.example/sustainability", "https://acme.example/climate"]
+    """And what a finding quotes leads to its page. A browser finds only words without hidden signs."""
+    pages = {"https://acme.example/sustainability": "Net-zero by 2045: Scope 1 emissions down 40% on renewable power. " * 10,
+             "https://acme.example/climate": "We are commit\u200bted to net zero."}
 
     async def fake_scrape(name):
-        return "Net-zero by 2045: Scope 1 emissions down 40% on renewable power. " * 10, None, pages
+        return pages["https://acme.example/sustainability"], None, pages
     async def fake_enrich(name):
         return ([], "cdp stub")
     monkeypatch.setattr(analysis_main, "scrape", fake_scrape)
@@ -147,7 +150,11 @@ def test_the_report_names_the_pages_that_were_read(fake_db, monkeypatch):
 
     relay = _relay_get("it-page")
     assert relay["status"] == "completed"
-    assert [e["data"] for e in relay["events"] if e["name"] == "page_found"] == [{"chars": 650, "pages": pages}]
+    assert [e["data"] for e in relay["events"] if e["name"] == "page_found"] == [{"chars": 650, "pages": list(pages)}]
+    assert {flag["type"]: flag["source"] for flag in relay["analysis_flags"]} == {
+        "Data Contradiction": "Mock Data", "Negative News": "Mock News",     # no article has that name
+        "Vague Claims": "https://acme.example/climate#:~:text=committed%20to%20net%20zero",
+    }
 
 
 # ── 4: no page, no score ──────────────────────────────────────────────────────
@@ -160,7 +167,7 @@ def test_the_report_names_the_pages_that_were_read(fake_db, monkeypatch):
 ])
 def test_without_a_page_no_model_is_asked(fake_db, monkeypatch, reason, pages):
     async def fake_scrape(name):
-        return None, reason, pages
+        return None, reason, dict.fromkeys(pages, "")
     asked = []
     monkeypatch.setattr(analysis_main, "scrape", fake_scrape)
     monkeypatch.setattr(analysis_main, "analyze", lambda **kw: asked.append(kw))

@@ -280,16 +280,16 @@ async def _read_in_browser(url: str) -> str:
 
 # ── Both together ────────────────────────────────────────────────────────────
 
-async def scrape(company_name: str) -> tuple[str | None, str | None, list[str]]:
+async def scrape(company_name: str) -> tuple[str | None, str | None, dict[str, str]]:
     """
     Find the company's sustainability pages and read them.
 
-    Returns (content, reason, pages):
+    Returns (content, reason, pages), with the text of each page by its address:
       (text, None, pages)               — at least one page was read. The text is
-                                          from these
-      (None, "search_failed", [])       — the search never ran: no key, or the
+                                          put together from these
+      (None, "search_failed", {})       — the search never ran: no key, or the
                                           request failed
-      (None, "scraping_not_found", [])  — the search found no page of the company
+      (None, "scraping_not_found", {})  — the search found no page of the company
       (None, "scraping_blocked", pages) — these refused, didn't answer or have no
                                           text
       (None, "scraping_failed", pages)  — our own browser didn't start
@@ -300,19 +300,19 @@ async def scrape(company_name: str) -> tuple[str | None, str | None, list[str]]:
     """
     results = await _search_esg(company_name)
     if results is None:
-        return None, "search_failed", []
+        return None, "search_failed", {}
 
     pages = _pages_to_read(results, company_name)
     if not pages:
         found = dict.fromkeys(_host(r.get("link") or "") or "no address" for r in results)
         print(f"Scraper: no page of its own found for '{company_name}', only {', '.join(found) or 'nothing at all'}")
-        return None, "scraping_not_found", []
+        return None, "scraping_not_found", {}
 
     texts = dict(zip(pages, await asyncio.gather(*(_read_page(url) for url in pages))))
     content, used = _put_together(texts)
     if content:
         print(f"Scraper: read {', '.join(used)} ({len(content)} chars)")
-        return content, None, used
+        return content, None, {url: texts[url] for url in used}
 
     reason = "scraping_blocked"
     # One that lets us in but has next to no text may need a browser
@@ -322,8 +322,8 @@ async def scrape(company_name: str) -> tuple[str | None, str | None, list[str]]:
             text = await _read_in_browser(answered)
             if len(text) >= 50:
                 print(f"Scraper: read {answered} in a browser ({len(text)} chars)")
-                return text[:TEXT_MAX_CHARS], None, [answered]
+                return text[:TEXT_MAX_CHARS], None, {answered: text}
         except Exception as e:
             print(f"Scraper: the browser didn't start — {e}")
             reason = "scraping_failed"
-    return None, reason, pages
+    return None, reason, dict.fromkeys(pages, "")
