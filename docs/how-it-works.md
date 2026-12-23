@@ -54,7 +54,7 @@ Every statement links to its source, and the source opens beside the report. It 
 
 ## Live checks on a public site
 
-`VITE_LIVE_CHECKS` decides whether the site offers new checks. It is on in `npm run dev` and off in a production build. When it is off, the site never calls a server. [`DEPLOYMENT.md`](../DEPLOYMENT.md) describes how to put the server on a free host, how it is protected, and how to switch it on in the site.
+`VITE_LIVE_CHECKS` decides whether the site offers new checks. It is on in `npm run dev`, and off in a production build until you switch it on, as on the demo site. When it is off, the site never calls a server. [`DEPLOYMENT.md`](../DEPLOYMENT.md) describes how to put the server on a free host, how it is protected, and how to switch it on in the site.
 
 ## Tests
 
