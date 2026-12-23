@@ -47,6 +47,7 @@
 /* ---------- the five sample reports ---------- */
 .reports-strip { margin-top: 48px; }
 .strip { display: grid; gap: 6px; margin-top: 18px; }
+.strip li { display: grid; }                   /* all five as high as the highest */
 .strip a {
   display: grid; grid-template: "co what num" auto "risk risk num" auto / auto 1fr auto; column-gap: 9px; align-items: baseline; align-content: center;
   min-height: 92px; padding: 14px var(--gutter);
