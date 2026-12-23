@@ -60,7 +60,6 @@
   },
 
   "search": {
-    "triage_keywords": ["privacy", "cookie", "data", "gdpr", "consent", "policy"],
     "scrape_query": "{company} privacy policy",
     "enrich_query_primary": "{company} privacy policy data sharing GDPR",
     "enrich_query_fallback": "{company} privacy data breach"

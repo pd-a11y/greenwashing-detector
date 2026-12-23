@@ -189,7 +189,7 @@ def save_failed(job_id: str, reason: str):
 
     Reason codes:
       search_failed        — The search never ran (no key, or the request failed)
-      scraping_not_found   — Google search found no relevant ESG link
+      scraping_not_found   — The search found no page of the company itself
       scraping_blocked     — Found URL but access was blocked / timed out,
                              or the page had no text
       scraping_failed      — Our own browser didn't start, or the scraper crashed
@@ -206,26 +206,6 @@ def save_failed(job_id: str, reason: str):
         print(f"[{job_id}] marked failed — reason: {reason}")
     except Exception as e:
         print(f"[{job_id}] save_failed DB write failed (non-critical): {e}")
-
-
-def mark_degraded(job_id: str, reason: str):
-    """
-    Record a degraded-but-continuing state (e.g. scraping_snippet_fallback).
-
-    Unlike save_failed, status stays 'processing' — the pipeline continues and
-    the job will complete normally. fail_reason carries the data-quality note
-    so the frontend can render an honest "based on search snippets" banner on
-    the finished report. save_result never touches fail_reason, so the marker
-    survives completion.
-    """
-    _relay_put(job_id, {"id": job_id, "fail_reason": reason})
-    try:
-        get_db().table("analysis_jobs").update({
-            "fail_reason": reason,
-        }).eq("id", job_id).execute()
-        print(f"[{job_id}] degraded content source — {reason} (pipeline continues)")
-    except Exception as e:
-        print(f"[{job_id}] mark_degraded DB write failed (non-critical): {e}")
 
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
@@ -285,7 +265,7 @@ async def process(req: RunRequest):
     """
     Full analysis pipeline:
       1. Scrape ESG content (or use manual_content)
-         scraper.py returns (content, fail_reason) — save_failed lists the reasons
+         scraper.py returns (content, fail_reason, pages) — save_failed lists the reasons
       2. Collect news about the company (Serper News)
       3. Score with AI (Gemini → Groq → Claude; fail closed in production)
       4. Persist to Supabase
@@ -304,34 +284,22 @@ async def process(req: RunRequest):
             trace.emit("scrape", "success", "manual_content",
                        level="user", chars=len(content))
         else:
-            # scrape() returns (content, reason). Three shapes:
-            #   (text, None)                        → full scrape OK
-            #   (text, "scraping_snippet_fallback") → degraded source, continue
-            #   (None, any other reason)            → hard failure
             r = await run_stage(trace, StageMeta(name="scrape", kind="network"),
                                 scrape, req.company_name)
-            content, fail_reason = r.data if r.ok else (None, "scraping_failed")
+            content, fail_reason, pages = r.data if r.ok else (None, "scraping_failed", [])
 
             if not content:
                 # Pass the specific fail_reason so the frontend can show
                 # the appropriate banner (not found vs. access blocked)
                 print(f"[{req.job_id}] scraping failed: {fail_reason}")
                 trace.emit("scrape", "error", fail_reason or "scraping_not_found",
-                           level="user")
+                           level="user", pages=pages)
                 save_failed(req.job_id, fail_reason or "scraping_not_found")
                 trace.dump_jsonl()
                 return
 
-            if content and fail_reason != "scraping_snippet_fallback":
-                trace.emit("scrape", "success", "page_found",
-                           level="user", chars=len(content))
-            if fail_reason == "scraping_snippet_fallback":
-                # Degraded middle state: content comes from search snippets.
-                # Record the marker (status stays processing) and continue —
-                # the completed report keeps fail_reason for the honesty banner.
-                trace.emit("scrape", "progress", "snippet_fallback",
-                           level="user", chars=len(content))
-                mark_degraded(req.job_id, fail_reason)
+            trace.emit("scrape", "success", "page_found",
+                       level="user", chars=len(content), pages=pages)
 
         # ── Step 1.4: sanitise (SEC-3) ───────────────────────────────────────
         # One seam for ALL analyzer-bound content — scraped, pasted, or
