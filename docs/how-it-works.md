@@ -8,7 +8,7 @@ The [README](../README.md) has the short version and the diagrams. This page is 
 2. **Read it.** Up to three pages are read and put together, starting with the first that says enough about the environment. A plain request will do for most. Those that only a browser can put together are opened in one, if Playwright is installed. When no page can be read, there is no score. The site then links to the page, so that you can open it yourself and paste its text. A pasted text or a PDF skips these two steps.
 3. **Make sure it is about sustainability.** This is a word check, not a model.
 4. **Collect news** with the same search (Serper News).
-5. **Score the five parts.** Gemini is asked first, then Groq, then Claude, whichever has a key. Sentences that name an outside check, such as a certificate, are listed for the model once more. The code checks the answer before anyone sees it.
+5. **Score the five parts.** Gemini is asked first, then Groq, then Claude, whichever has a key. Sentences that name an outside check, such as a certificate, are listed for the model once more. The code checks the answer before anyone sees it, and looks up where each finding can be checked.
 
 ## Decisions that shaped it
 
@@ -17,6 +17,8 @@ The [README](../README.md) has the short version and the diagrams. This page is 
 **The code checks what the model says.** The total is added up in code. If one of the five parts is missing or out of range, the next model gets its turn. A model can judge how relevant a source is, but it can't change its title, date or link, and it can't add one.
 
 **A quote has to stand in the text.** In five of nine live reports the model had put words in quotation marks that nobody wrote. "Green future", for example, came from its own instructions. Telling it not to do that changed nothing. Now `analysis/quotes.py` looks up every quote in what the model was given to read, and takes out what isn't there.
+
+**The code looks up the source as well.** The model has to name one for every finding, from a list that holds only news articles. That works for findings about news. But in 17 live reports, 27 of the 40 findings about the company's own words had an article as their source, and it was the wrong one every time. Now `analysis/sources.py` finds the page where a quote stands, and the link opens it [right at those words](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments). A finding without a quote, such as a missing certificate, links every page that was read.
 
 **The model gets the outside checks twice.** In a long text it overlooked them. IKEA's pages name SBTi and FSC, and still three answers out of three said that IKEA had no outside check. That made it a high risk. Now a word search picks the sentences that name one and lists them again below the text. What they are worth is still for the model to say. The words are data, in `analysis/packs/greenwash/pack.json`.
 
@@ -107,6 +109,7 @@ analysis/             the scoring service
   enricher.py         collects news
   analyzer.py         asks the models, checks their answers, weighs the sources
   quotes.py           takes out quotes that nobody wrote
+  sources.py          finds out where each finding can be checked
   tracing.py          the events of a run
   packs/, prompts/    the topic as data, and the rules for the model
   evals/              the scoring cases
