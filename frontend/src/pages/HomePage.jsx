@@ -2,6 +2,7 @@
 // sentence with the marks a report would give it, and how it works.
 import { Link } from "../router.jsx";
 import { explainOnce } from "../lib/words.js";
+import { useBarColor } from "../lib/useBarColor.js";
 import { useTitle } from "../lib/useTitle.js";
 import { MarkedQuote } from "../components/MarkedQuote.jsx";
 import { SampleStrip } from "../components/SampleStrip.jsx";
@@ -36,15 +37,17 @@ const STEPS = [
 
 export function HomePage() {
   useTitle("GreenCheck: is this company as green as it says?");
+  useBarColor("--green");
   return (
-    <Page>
-      <section className="hero wrap">
-        <h1>Is this company as green as it says?</h1>
-        <p className="lead">Type a company name. We compare what it says with what others found.</p>
-        <LookUp from="/" />
-      </section>
-
-      <SampleStrip from="/" />
+    <Page name="home">
+      <div className="first-screen">
+        <section className="hero wrap">
+          <h1>Is this company as green as it says?</h1>
+          <p className="lead">Type a company name. We compare what it says with what others found.</p>
+          <LookUp from="/" />
+        </section>
+        <SampleStrip from="/" />
+      </div>
 
       <section className="example wrap" aria-labelledby="example-title">
         <h2 id="example-title">What we look for</h2>
