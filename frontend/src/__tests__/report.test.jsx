@@ -80,19 +80,30 @@ describe("liveReport", () => {
   it("says what was read: the page, search previews, or the text it was given", () => {
     const first = (payload, input) => liveReport({ ...answer, ...payload }, input).notChecked[0];
     const after = name => ({ events: [{ name }] });
-    expect(first(after("page_found"))).toBe("Only the first 8,000 characters of the company’s page were read.");
-    expect(first({}, { type: "company" })).toBe("Only the first 8,000 characters of the company’s page were read.");
+    const ownPages = "Only the first 8,000 characters of the company’s own pages were read, and none of its PDF reports.";
+    expect(first(after("page_found"))).toBe(ownPages);
+    expect(first({}, { type: "company" })).toBe(ownPages);
     expect(first(after("manual_content"))).toContain("Only a text that someone gave the tool");
-    expect(first({})).toBe("Only the start of one page, or of one text someone gave the tool, was read.");
+    expect(first({})).toBe("Only the start of the company’s own pages, or of a text that someone gave the tool, was read.");
     expect(first({ fail_reason: "scraping_snippet_fallback" })).toContain("Only search previews");
     expect(first({}, { type: "claim", text: "Net zero by 2040.", length: 17 })).toContain("Only the text you gave us");
     expect(first({}, { type: "pdf", length: 90000 })).toBe("Only the first 20,000 characters of the text you gave us were read.");
   });
 
+  it("keeps the pages that were read, by website, and nothing that is no web address", () => {
+    const pagesOf = pages => liveReport({ ...answer, events: [{ name: "page_found", data: { chars: 900, pages } }] }).pages;
+    const [first, elsewhere, second] = ["https://www.ikea.com/global/en/", "https://about.ikea.com/", "https://www.ikea.com/sg/en/"];
+    expect(pagesOf([first, elsewhere, second]))
+      .toEqual([{ name: "ikea.com", links: [first, second] }, { name: "about.ikea.com", links: [elsewhere] }]);
+    [undefined, first, [], ["", null, "http://", "javascript:alert(1)"]].forEach(pages => expect(pagesOf(pages)).toEqual([]));
+    expect(liveReport(answer).pages).toEqual([]);
+  });
+
   it("says how much was read when the model's plan did not take all of it", () => {
     const events = name => [{ name }, { name: "model_used", data: { model: "openai/gpt-oss-120b", shortened_to: 13372 } }];
     const first = (name, input) => liveReport({ ...answer, events: events(name) }, input).notChecked[0];
-    expect(first("page_found")).toBe("Only the first 13,372 characters of the company’s page were read.");
+    expect(first("page_found"))
+      .toBe("Only the first 13,372 characters of the company’s own pages were read, and none of its PDF reports.");
     expect(first("manual_content", { type: "claim", length: 25000 }))
       .toBe("Only the first 13,372 characters of the text you gave us were read.");
     expect(first("manual_content", { type: "pdf", length: 90000, pages: 80, pagesRead: 9 }))

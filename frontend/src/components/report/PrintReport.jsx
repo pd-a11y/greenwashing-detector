@@ -8,6 +8,7 @@ import { citationOf } from "../../lib/report.js";
 import { VERDICTS } from "../../lib/verdicts.js";
 import { familiesIn } from "../Rules.jsx";
 import { quoted, Words } from "./Findings.jsx";
+import { ReadFrom } from "./ReadFrom.jsx";
 import { rulesOf } from "./ReportRules.jsx";
 
 const LONGEST_QUOTE = 900;
@@ -58,7 +59,11 @@ function Verdict({ report }) {
           </p>
         )}
         {verdict && <p className={provisional || verdict.length > 180 ? "pr-summary" : "pr-verdict"}>{verdict}</p>}
-        <p className="pr-label pr-even">{report.about && `${report.about.who} `}{report.label}{score !== null && " 0 is best, 100 is worst."}</p>
+        <p className="pr-label pr-even">
+          {report.about && `${report.about.who} `}{report.label}
+          <ReadFrom pages={report.pages} onPaper />
+          {score !== null && " 0 is best, 100 is worst."}
+        </p>
       </div>
     </header>
   );
