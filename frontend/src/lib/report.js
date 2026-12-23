@@ -130,17 +130,33 @@ const SEVERITIES = ["low", "medium", "high"];
 /** What a model writes when it has no source to name. */
 const NO_SOURCE = /^(none|null|n\/?a|not applicable|unknown)\.?$/i;
 
+/** What the server and the prompt call all that was read of the company. */
+const ALL_OF_IT = /^company content\b/i;
+
+/** Every page that was read, with the numbers that ReadFrom gives them. */
+const eachPage = sites => sites.flatMap(({ name, links }) => links.map((href, index) =>
+  ({ href, name: links.length > 1 ? `${name}, page\u00a0${index + 1}` : name })));
+
 /**
- * The sources a live finding names. The server sends them as one free text,
- * so a source is linked only when its id, its address or its exact name is in
- * there. Everything else stays plain text.
+ * The sources a live finding names. The server sends them as one text, so a
+ * source is linked only when its id, its address or its exact name is in
+ * there. A page is linked only when it was read, and the link may lead to some
+ * words on it. Everything else stays plain text.
  */
-export function matchNamedSources(named, sources) {
+export function matchNamedSources(named, sources, read = []) {
   const numbers = [];
+  const pages = [];
   const rest = [];
-  const pieces = text(named).split(/[;|]|,(?=\s*E-\d)/).map(piece => piece.trim())
-    .filter(piece => piece && !NO_SOURCE.test(piece));
-  pieces.forEach(piece => {
+  // An address can have a ";" of its own
+  const pieces = text(named).split(/[;|](?=\s|$|E-\d)|,(?=\s*E-\d)/).map(piece => piece.trim())
+    .filter(piece => piece && !NO_SOURCE.test(piece))
+    .flatMap(piece => (ALL_OF_IT.test(piece) ? read.map(({ href }) => href) : piece));
+  new Set(pieces).forEach(piece => {
+    const page = read.find(({ href }) => href === piece.split("#:~:")[0]);
+    if (page) {
+      pages.push({ ...page, href: piece });
+      return;
+    }
     const wanted = piece.toLowerCase();
     const hits = sources.filter(source =>
       [source.id, source.href, source.title, source.publisher]
@@ -151,15 +167,12 @@ export function matchNamedSources(named, sources) {
       rest.push(piece);
     }
   });
-  return { numbers, rest };
+  return { numbers, pages, rest };
 }
 
-/** What the prompt calls the company's text, in words a reader knows. */
-const plainName = name => name.replace(/^company content\b.*/i, "the company’s own text");
-
-function liveFinding(flag, index, sources) {
+function liveFinding(flag, index, sources, read) {
   const part = PARTS.find(item => item.flag === flag.type) || null;
-  const { numbers, rest } = matchNamedSources(flag.source, sources);
+  const { numbers, pages, rest } = matchNamedSources(flag.source, sources, read);
   return {
     n: index + 1,
     type: "note",
@@ -168,7 +181,8 @@ function liveFinding(flag, index, sources) {
     level: SEVERITIES.includes(flag.severity) ? flag.severity : null,
     text: text(flag.description),
     sources: numbers,
-    named: rest.map(plainName),
+    pages,
+    named: rest,
   };
 }
 
@@ -288,6 +302,7 @@ export function liveReport(payload, input = null) {
   const snippetsOnly = (payload.fail_reason || payload.failReason) === "scraping_snippet_fallback";
   const material = materialOf(payload, input, snippetsOnly);
   const happened = name => list(payload.events).findLast(event => event?.name === name);
+  const pages = bySite(happened("page_found")?.data?.pages);
   const model = modelName(payload.model_used || payload.modelUsed);
   const rubricVersion = payload.rubric_version || payload.rubricVersion || null;
 
@@ -317,11 +332,11 @@ export function liveReport(payload, input = null) {
     date: formatDay(ranAt),
     ranAt,
     parts,
-    findings: list(payload.flags).filter(Boolean).map((flag, index) => liveFinding(flag, index, sources)),
+    findings: list(payload.flags).filter(Boolean).map((flag, index) => liveFinding(flag, index, sources, eachPage(pages))),
     sources,
     notChecked,
     material,
-    pages: bySite(happened("page_found")?.data?.pages),
+    pages,
     pasted: input?.type === "claim" ? text(input.text) || null : null,
     rubricVersion,
     model,

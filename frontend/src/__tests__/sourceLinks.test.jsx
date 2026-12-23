@@ -7,7 +7,7 @@ import { liveReport } from "../lib/report.js";
 import { sampleBySlug } from "../lib/samples.js";
 import { Sources } from "../components/report/Sources.jsx";
 import { SourcePanel } from "../components/report/SourcePanel.jsx";
-import { Words } from "../components/report/Findings.jsx";
+import { Finding, Words } from "../components/report/Findings.jsx";
 import { PrintReport } from "../components/report/PrintReport.jsx";
 import { VerdictBand } from "../components/report/ReportTop.jsx";
 
@@ -82,6 +82,27 @@ describe("the pages a live check read", () => {
 
   it("are left out when nothing says which they were", () => {
     [onScreen, onPaper].forEach(show => expect(show(read())).not.toContain("Read from"));
+  });
+
+  it("stand under the finding they belong to, next to the articles", () => {
+    const quote = `${second}#:~:text=big%20ambitions`;
+    const report = source => liveReport({
+      id: "job-1", company_name: "IKEA", score: 40, evidence: [{ id: "E-01", title: "A story", org: "Example Times", date: "2026-01-01" }],
+      flags: [{ type: "Vague Claims", severity: "low", description: "Aims like “big ambitions”.", source }],
+      events: [{ name: "page_found", data: { pages: [first, second] } }],
+    });
+    const under = source => renderToStaticMarkup(<Finding finding={report(source).findings[0]} report={report(source)} />);
+    const both = under(`E-01; ${quote}`);
+    expect(words(both)).toContain("2 sources of finding 1");
+    expect(both).toContain(`<a href="${quote}" target="_blank" rel="noopener noreferrer">`);
+    expect(words(both)).toContain("Example Times, 1 January 2026ikea.com, page 2 (new tab)");
+    expect(words(under("Company Content"))).toContain("2 sources of finding 1ikea.com, page 1 (new tab)ikea.com, page 2 (new tab)");
+    expect(words(under(quote))).toContain("1 source of finding 1");
+    expect(under("None")).not.toContain("<button");
+
+    expect(words(onPaper(report(`E-01; ${quote}`)))).toContain("Aims like “big ambitions”. Source 1; ikea.com, page 2");
+    expect(onPaper(report(quote))).toContain(`<a href="${quote}">`);
+    expect(onPaper(report("None"))).not.toContain("pr-origin");
   });
 });
 
