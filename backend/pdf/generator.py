@@ -129,7 +129,8 @@ def generate_pdf(job: dict) -> str:
             {_esc(f.get('description',''))}
           </p>
           <div style="font-family:monospace;font-size:10px;color:#9AA0A1;
-                      border-top:1px dashed #E6E5DD;padding-top:6px;margin-top:6px;">
+                      border-top:1px dashed #E6E5DD;padding-top:6px;margin-top:6px;
+                      overflow-wrap:anywhere;">
             SOURCE: {_esc(f.get('source',''))}
           </div>
         </div>"""

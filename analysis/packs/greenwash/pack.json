@@ -23,6 +23,7 @@
     "Negative News",
     "Greenwashing Language"
   ],
+  "flags_about_news": ["Data Contradiction", "Negative News"],
 
   "risk_bands": [
     { "max": 30,  "label": "Low Risk" },
