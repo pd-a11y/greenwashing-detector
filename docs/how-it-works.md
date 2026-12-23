@@ -72,7 +72,7 @@ By default, none of them needs a key or calls a live API. Each command starts in
 | Web service | `pytest backend/tests/` | routes, the bundled reports, the copy in memory, the PDF, the limits of an open server |
 | Scoring service | `pytest analysis/tests/` | searching, reading, asking the models and checking their answers, weights, events |
 | Scoring cases | `pytest analysis/evals/` | 23 texts with an expected result: clear greenwashing, clean reports, off-topic texts, attempts to trick the model. With `RUN_MODEL_EVALS=1` and real keys it also checks the scores |
-| Real browser | in `e2e/`: `npm ci`, `npx playwright install chromium`, `npx playwright test` | the site and the server together, from the first click to the finished report |
+| Real browser | in `e2e/`: `npm ci`, `npx playwright install chromium`, `npx playwright test` | the site and the server together, from the first click to the finished report, and the contrast of words and keyboard focus |
 
 The browser tests start the real server and switch off everything outside: a stand-in for the model, no search key, and a database address where nobody answers. So they also show that the fallbacks work. For every pull request, GitHub runs all of these except the scoring cases. It also builds the Docker image and runs one check in it.
 
