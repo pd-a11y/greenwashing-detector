@@ -89,10 +89,13 @@ export function Notice() {
   );
 }
 
-/** A page with the site header. Report brings its own bar instead. */
-export function Page({ children }) {
+/**
+ * A page with the site header. Report brings its own bar instead.
+ * @param name a class for a page that looks different, as Home does
+ */
+export function Page({ name, children }) {
   return (
-    <div className="page">
+    <div className={name ? `page ${name}` : "page"}>
       <SiteHeader />
       <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter />

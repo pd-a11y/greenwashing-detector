@@ -1,5 +1,26 @@
 /* Home: the search field, the five sample reports, the marked quote, the steps. */
 
+/* ---------- the first screen: white on dark green, down to the five samples ---------- */
+/* Paper leaves out fills, so white words would be lost there. */
+@media screen {
+  .home > .top, .first-screen { background: var(--green); color: var(--white); --grey: var(--pale); }
+  .home > .top { width: auto; padding-inline: max(var(--gutter), (100% - 1120px) / 2); }
+  /* It reaches a little over the header. Side by side, a zoomed page shows a light line between them. */
+  .first-screen { margin-top: -2px; padding-block: 2px 36px; }
+  .first-screen .field input { border-color: var(--white); color: var(--black); }
+  .first-screen .field .btn { border: 1px solid var(--white); border-left: 0; }
+
+  /* Focus: a white line on the green, and inside the field and the button, where it stands out. */
+  .home > .top :focus-visible, .first-screen :focus-visible { outline-color: var(--white); }
+  .first-screen .field :focus-visible { outline-offset: -6px; }
+  .first-screen .field input:focus-visible, .first-screen .strip a:focus-visible { outline-color: var(--black); }
+
+  /* On a laptop the green goes down to the edge of the window. A taller one shows what comes next. */
+  @media (min-width: 900px) and (max-height: 1040px) {
+    .first-screen { min-height: calc(100svh - 74px); }      /* the header is 76px high */
+  }
+}
+
 .hero { padding-top: 32px; }
 .hero .lead { margin-top: 18px; }
 
@@ -29,7 +50,7 @@
 .strip a {
   display: grid; grid-template: "co what num" auto "risk risk num" auto / auto 1fr auto; column-gap: 9px; align-items: baseline; align-content: center;
   min-height: 92px; padding: 14px var(--gutter);
-  background: var(--c); text-decoration: none;
+  background: var(--c); color: var(--black); text-decoration: none;
 }
 .strip .co { grid-area: co; font-size: 1.25rem; line-height: 1.25; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .strip a:hover .co { text-decoration-thickness: 3px; }
