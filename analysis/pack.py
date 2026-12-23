@@ -57,6 +57,9 @@ def _validate(pack: dict, pack_id: str) -> None:
         maxes = [b["max"] for b in pack[name]]
         if maxes != sorted(maxes) or maxes[-1] < top:
             raise PackError(f"pack '{pack_id}': {name} must ascend and cover {top}")
+    unknown = set(pack.get("flags_about_news", [])) - set(pack["flag_types"])   # optional too
+    if unknown:
+        raise PackError(f"pack '{pack_id}': flags_about_news are no flag_types: {sorted(unknown)}")
     comp = pack["weights"]["components"]
     if abs(sum(comp.values()) - 1.0) > 1e-9:
         raise PackError(f"pack '{pack_id}': weight components must sum to 1.0")

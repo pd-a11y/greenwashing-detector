@@ -85,6 +85,12 @@ def test_part_bands_are_optional():
     assert "part_bands" not in load_pack("privacy")
 
 
+def test_flags_about_news_must_be_flag_types():
+    with pytest.raises(PackError, match="Bad News"):
+        _validate({**load_pack("greenwash"), "flags_about_news": ["Negative News", "Bad News"]}, "greenwash")
+    assert "flags_about_news" not in load_pack("privacy")        # optional
+
+
 @pytest.mark.parametrize("pack_id", ALL_PACK_IDS)
 def test_mock_fixture_is_consistent_with_its_pack(pack_id):
     p = load_pack(pack_id)
@@ -142,6 +148,7 @@ def test_greenwash_identity():
         "Vague Claims", "Data Contradiction", "Lack of Certification",
         "Negative News", "Greenwashing Language",
     ]
+    assert GW["flags_about_news"] == ["Data Contradiction", "Negative News"]
 
 
 def test_greenwash_weight_calibration_matches_shipped_values():

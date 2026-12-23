@@ -98,7 +98,7 @@ async def test_a_page_is_read_without_a_browser(monkeypatch, web):
     with_browser(monkeypatch, web, text="never used")
     web.pages[PAGE] = html(LONG)
     text, reason, pages = await scrape("Acme")
-    assert (reason, pages) == (None, [PAGE]) and web.in_browser == []
+    assert (reason, pages) == (None, {PAGE: text}) and web.in_browser == []
     assert text.startswith("Climate\nOur carbon emissions fell by a tenth.\nOur carbon")
 
 
@@ -123,7 +123,8 @@ async def test_another_page_of_the_same_website_is_tried_but_no_other_website(we
     second, elsewhere = "https://acme.example/climate", "https://news.example/acme-sustainability"
     web.results = [result("https://acme.example/sustainability-report.pdf"), result(elsewhere), result(PAGE), result(second)]
     web.pages = {PAGE: html("Forbidden", 403), second: html(LONG), elsewhere: html(LONG)}
-    assert (await scrape("Acme"))[1:] == (None, [second])
+    text, reason, pages = await scrape("Acme")
+    assert (reason, pages) == (None, {second: text})
     assert web.asked == [PAGE, second]
 
 
@@ -131,7 +132,8 @@ async def test_another_page_of_the_same_website_is_tried_but_no_other_website(we
 async def test_a_page_that_a_browser_puts_together(monkeypatch, web):
     with_browser(monkeypatch, web, text=SENTENCE * 4)
     web.pages[PAGE] = html("<div id=app></div>")
-    assert await scrape("Acme") == ((SENTENCE * 4).strip(), None, [PAGE])
+    text = (SENTENCE * 4).strip()
+    assert await scrape("Acme") == (text, None, {PAGE: text})
     assert web.in_browser == [PAGE]
 
 
@@ -164,7 +166,7 @@ async def test_reports_as_pdf_do_not_hide_the_page_after_them(web):
     """What happened to IKEA and Toyota: PDFs came first, and no page was opened."""
     web.results = [result(f"https://acme.example/report-{year}.PDF") for year in range(2020, 2026)] + [result(PAGE)]
     web.pages[PAGE] = html(LONG)
-    assert (await scrape("Acme"))[2] == [PAGE]
+    assert list((await scrape("Acme"))[2]) == [PAGE]
 
 
 @pytest.mark.asyncio
@@ -172,7 +174,7 @@ async def test_what_others_write_is_never_taken_for_the_companys_page(web):
     others = ["https://sustainabilitymag.example/acme-sustainability", "https://www.wiki.example/Acme"]
     web.pages = {url: html(FULL) for url in others}
     web.results = [result(url) for url in others]
-    assert await scrape("Acme") == (None, "scraping_not_found", [])
+    assert await scrape("Acme") == (None, "scraping_not_found", {})
     assert web.asked == []
 
 
@@ -234,9 +236,9 @@ def test_a_short_name_counts_only_when_no_other_address_fits():
 async def test_a_broken_address_does_not_stop_the_search(web):
     web.pages[PAGE] = html(LONG)
     web.results = [result("https://[broken/climate"), result(PAGE)]
-    assert (await scrape("Acme"))[2] == [PAGE]
+    assert list((await scrape("Acme"))[2]) == [PAGE]
     web.results.pop()
-    assert await scrape("Acme") == (None, "scraping_not_found", [])
+    assert await scrape("Acme") == (None, "scraping_not_found", {})
 
 
 def test_a_page_that_is_found_twice_is_read_once():
@@ -271,7 +273,8 @@ async def test_pages_that_say_something_are_put_together(web, texts, used):
     web.pages = {url: html(f"<h2>Page {n}</h2>{text}".replace("<main>", "").replace("</main>", ""))
                  for n, (url, text) in enumerate(zip(THREE, texts))}
     content, reason, pages = await scrape("Acme")
-    assert (reason, pages) == (None, [THREE[n] for n in used])
+    assert (reason, list(pages)) == (None, [THREE[n] for n in used])
+    assert content == "\n\n".join(pages.values())[:scraper.TEXT_MAX_CHARS]
     assert [line for line in content.splitlines() if line.startswith("Page ")] == [f"Page {n}" for n in used]
     assert len(content) <= scraper.TEXT_MAX_CHARS
 
@@ -280,7 +283,7 @@ async def test_pages_that_say_something_are_put_together(web, texts, used):
 async def test_a_page_about_something_else_is_left_to_the_next_check(web):
     web.pages[PAGE] = html("<p>We repair bicycles in Hamburg.</p>" * 30)
     text, reason, pages = await scrape("Acme")
-    assert text.startswith("We repair bicycles") and (reason, pages) == (None, [PAGE])
+    assert text.startswith("We repair bicycles") and (reason, pages) == (None, {PAGE: text})
 
 
 @pytest.mark.asyncio
@@ -301,7 +304,7 @@ async def test_pages_are_read_side_by_side(web):
     second = "https://acme.example/second"
     web.results = [result(PAGE), result(second)]
     web.pages = {PAGE: html(First()), second: html(Second())}
-    assert (await asyncio.wait_for(scrape("Acme"), 10))[2] == [PAGE]
+    assert list((await asyncio.wait_for(scrape("Acme"), 10))[2]) == [PAGE]
 
 
 # ── Why there is no text ─────────────────────────────────────────────────────
@@ -309,15 +312,15 @@ async def test_pages_are_read_side_by_side(web):
 @pytest.mark.asyncio
 async def test_search_that_never_ran_is_not_a_missing_page(monkeypatch, web):
     web.results = httpx.ConnectError("refused")
-    assert await scrape("Acme") == (None, "search_failed", [])
+    assert await scrape("Acme") == (None, "search_failed", {})
     monkeypatch.setenv("SERPER_API_KEY", "")
-    assert await scrape("Acme") == (None, "search_failed", [])
+    assert await scrape("Acme") == (None, "search_failed", {})
 
 
 @pytest.mark.asyncio
 async def test_search_without_a_result_is_not_found(web):
     web.results = []
-    assert await scrape("Acme") == (None, "scraping_not_found", [])
+    assert await scrape("Acme") == (None, "scraping_not_found", {})
 
 
 @pytest.mark.asyncio
@@ -333,7 +336,7 @@ async def test_the_previews_do_not_stand_in_for_a_page_without_text(web, page):
     second = "https://acme.example/climate"
     web.results = [result(PAGE), result(second), result("https://news.example/acme")]
     web.pages[PAGE] = page
-    assert await scrape("Acme") == (None, "scraping_blocked", [PAGE, second])
+    assert await scrape("Acme") == (None, "scraping_blocked", {PAGE: "", second: ""})
 
 
 @pytest.mark.asyncio
@@ -346,7 +349,7 @@ async def test_the_previews_do_not_stand_in_for_a_page_without_text(web, page):
 async def test_what_the_browser_can_run_into(monkeypatch, web, browser, reason):
     with_browser(monkeypatch, web, **browser)
     web.pages[PAGE] = html("<div id=app></div>")
-    assert await scrape("Acme") == (None, reason, [PAGE])
+    assert await scrape("Acme") == (None, reason, {PAGE: ""})
 
 
 @pytest.mark.asyncio

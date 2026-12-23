@@ -1,6 +1,7 @@
 // The paper version of a report: verdict, parts and findings first, then the
 // sources and the rules. It is always on the page and only shows when printing (print.css),
 // so "Save as PDF" and the browser's own print command give the same pages.
+import { Fragment } from "react";
 import { opening, thousands } from "../../lib/limits.js";
 import { numbered, upperFirst } from "../../lib/lists.js";
 import { PART_MAX, SCORE_LIMITS, SCORE_MAX, sumNote, TONES } from "../../lib/parts.js";
@@ -139,8 +140,9 @@ function Finding({ finding }) {
   }
   const origin = [
     sourceNumbers(finding.sources),
+    ...finding.pages.map(({ name, href }) => <a href={href}>{name}</a>),
     finding.named.length > 0 && `The AI names this source: ${finding.named.join("; ")}`,
-  ].filter(Boolean).join(". ");
+  ].filter(Boolean).map((piece, index) => <Fragment key={index}>{index > 0 && "; "}{piece}</Fragment>);
   return (
     <li>
       <b className="pr-n">{finding.n}</b>
@@ -148,7 +150,7 @@ function Finding({ finding }) {
         <b className={`pr-tag ${TONES[finding.level] || ""}`}>{finding.title}</b>
         {finding.level && <><br />{finding.level}</>}
       </p>
-      <p className="pr-words pr-note">{finding.text}<Origin>{origin}</Origin></p>
+      <p className="pr-words pr-note">{finding.text}<Origin>{origin.length > 0 && origin}</Origin></p>
     </li>
   );
 }

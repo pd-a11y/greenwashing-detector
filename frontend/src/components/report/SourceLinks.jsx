@@ -35,17 +35,27 @@ export function SourceLink({ report, n, finding = null, className, children }) {
   );
 }
 
-/** The numbered links under a claim, a record or a reason. */
-export function SourceLinks({ report, numbers, finding }) {
-  if (!numbers?.length) return null;
+/**
+ * The links under a claim, a record or a reason: the numbered sources, and the
+ * pages of the company, which open in a new tab.
+ */
+export function SourceLinks({ report, numbers, pages = [], finding }) {
+  if (numbers.length + pages.length === 0) return null;
   return (
-    <ul className="srcs" role="list">
+    <ul className={numbers.length > 0 ? "srcs" : "srcs no-numbers"} role="list">
       {numbers.map(n => (
         <li key={n}>
           <SourceLink report={report} n={n} finding={finding}>
             <span className="n"><span className="vh">Source </span>{n}</span>
             <span className="t">{report.sources[n - 1].short}</span>
           </SourceLink>
+        </li>
+      ))}
+      {pages.map(({ name, href }) => (
+        <li key={href}>
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            <span className="t">{name}</span><span className="vh"> (new tab)</span>
+          </a>
         </li>
       ))}
     </ul>
