@@ -1,6 +1,6 @@
 # Putting GreenCheck online
 
-The site works on its own: five examples, comparing, and How it works. That is all the public site needs. Live checks need the server as well.
+The site works on its own: five examples, comparing, and How it works. Live checks need the server as well.
 
 ## 1. The site, on Vercel
 
@@ -16,7 +16,7 @@ If your address is not `greenwashing-detector.vercel.app`, change it in `fronten
 
 The `Dockerfile` puts both services into one container, so any host that runs Docker will do. `render.yaml` describes the free plan of [Render](https://render.com/docs/free). As of December 2026, free means:
 
-- **It sleeps** after 15 minutes without a visitor and needs about a minute to wake up. The site wakes it as soon as someone opens the Check page, and says so when they have to wait.
+- **It sleeps** after 15 minutes without a visitor and needs up to a minute to wake up. The site wakes it as soon as someone opens Home or the Check page, and says so when they have to wait.
 - **It forgets.** Reports are kept in memory and are gone when it sleeps. Every visitor's browser keeps its own.
 - **It costs nothing.** 750 hours a month are enough for one service that never stops. Without a payment method, Render stops a service that goes over a limit and charges nothing.
 
@@ -50,6 +50,9 @@ From then on Render builds every change on `main` once its checks are green.
    | `VITE_SERVER_URL` | `https://YOUR-SERVICE.onrender.com` |
 
 2. Deploy again. The settings are read when the site is built.
+3. Open the site at its main address and check a company.
+
+If it says "We couldn’t reach the service", there are two usual reasons. The first build of the server takes a few minutes, and nobody answers until it is done: wait until `/health` says `ok`. And the server answers only the address in `ALLOWED_ORIGINS`: at any other address of the site, such as the one Vercel gives to each deployment, every check ends with the same words.
 
 To switch live checks off again, remove both and deploy.
 
