@@ -1,10 +1,13 @@
 /* Every colour, type size and space the site uses.
-   Black on white. Three markers, and nothing else has a colour:
+   Black on white, and three markers:
      coral   others disagree or dropped, high risk
      yellow  not clear or not there yet, medium risk
      mint    others agree, low risk
    A marker is always a flat fill behind black text, and its meaning is
-   always written next to it. */
+   always written next to it.
+   Dark green is GreenCheck's own colour. It is the ground of the first screen
+   on Home, of the icon and of the picture for shared links. Nothing else on
+   the site has it, so nobody reads it as a low risk. */
 
 @font-face {
   font-family: "Schibsted Grotesk";
@@ -32,6 +35,8 @@
   --coral: #ff8a75;
   --yellow: #ffe04a;
   --mint: #8fe0c0;
+  --green: #12382b;
+  --pale: #cfdad3;                             /* on dark green, what grey is on white */
 
   /* type: sizes follow the reader's own browser setting. A phone has a scale
      of its own, because a big size leaves room for only a few words a line. */
