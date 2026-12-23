@@ -9,8 +9,7 @@ What this pins down:
      contract, wiki 06)
   2. every flag row carries a severity
   3. the in-memory relay holds a completed, job-shaped record (NFR-09)
-  4. the snippet middle state marks fail_reason but still completes
-  5. hard scrape failures end as status=failed with the right reason
+  4. without a page of the company there is no score, and the reason says why
 """
 
 import sys, os, asyncio
@@ -134,47 +133,45 @@ def test_the_database_client_has_a_time_limit_and_is_made_once(monkeypatch):
     assert [options.postgrest_client_timeout for options in made] == [0.75]
 
 
-# ── 4: snippet middle state — degraded but completed ──────────────────────────
+def test_the_report_names_the_pages_that_were_read(fake_db, monkeypatch):
+    pages = ["https://acme.example/sustainability", "https://acme.example/climate"]
 
-def test_snippet_fallback_marks_degraded_then_completes(fake_db, monkeypatch):
     async def fake_scrape(name):
-        return ("[Search-snippet digest] net-zero Scope 1 emissions, renewable power. " + "content " * 60,
-                "scraping_snippet_fallback")
+        return "Net-zero by 2045: Scope 1 emissions down 40% on renewable power. " * 10, None, pages
     async def fake_enrich(name):
         return ([], "cdp stub")
     monkeypatch.setattr(analysis_main, "scrape", fake_scrape)
     monkeypatch.setattr(analysis_main, "enrich", fake_enrich)
 
-    _run(RunRequest(job_id="it-002", company_name="Blocked Co",
-                    manual_content=None))
+    _run(RunRequest(job_id="it-page", company_name="Acme", manual_content=None))
 
-    updates = fake_db.rows("analysis_jobs", "update")
-    payloads = [p for _, p, _ in updates]
-    # mark_degraded wrote the marker without flipping status…
-    assert any(p == {"fail_reason": "scraping_snippet_fallback"} for p in payloads)
-    # …and the job still finished.
-    assert payloads[-1]["status"] == "completed"
-
-    relay = _relay_get("it-002")
+    relay = _relay_get("it-page")
     assert relay["status"] == "completed"
-    assert relay["fail_reason"] == "scraping_snippet_fallback"   # banner survives
+    assert [e["data"] for e in relay["events"] if e["name"] == "page_found"] == [{"chars": 650, "pages": pages}]
 
 
-# ── 5: hard failures keep their reasons ────────────────────────────────────────
+# ── 4: no page, no score ──────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("reason", ["search_failed", "scraping_not_found",
-                                    "scraping_blocked", "scraping_failed"])
-def test_hard_scrape_failure_saves_reason(fake_db, monkeypatch, reason):
+@pytest.mark.parametrize("reason, pages", [
+    ("search_failed", []),
+    ("scraping_not_found", []),
+    ("scraping_blocked", ["https://gone.example/planet", "https://gone.example/climate"]),
+    ("scraping_failed", ["https://gone.example/planet"]),
+])
+def test_without_a_page_no_model_is_asked(fake_db, monkeypatch, reason, pages):
     async def fake_scrape(name):
-        return (None, reason)
+        return None, reason, pages
+    asked = []
     monkeypatch.setattr(analysis_main, "scrape", fake_scrape)
+    monkeypatch.setattr(analysis_main, "analyze", lambda **kw: asked.append(kw))
 
-    _run(RunRequest(job_id=f"it-{reason}", company_name="Gone Co",
-                    manual_content=None))
+    _run(RunRequest(job_id=f"it-{reason}", company_name="Gone Co", manual_content=None))
 
-    final = fake_db.rows("analysis_jobs", "update")[-1][1]
-    assert final == {"status": "failed", "fail_reason": reason}
-    assert _relay_get(f"it-{reason}")["status"] == "failed"
+    assert fake_db.rows("analysis_jobs", "update")[-1][1] == {"status": "failed", "fail_reason": reason}
+    relay = _relay_get(f"it-{reason}")
+    assert relay["status"] == "failed" and asked == []
+    # A visitor can open the page that we couldn't
+    assert [(e["name"], e["data"]) for e in relay["events"]] == [(reason, {"pages": pages})]
 
 
 def test_analyzer_none_saves_analysis_failed(fake_db, monkeypatch):

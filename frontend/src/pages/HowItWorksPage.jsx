@@ -17,12 +17,13 @@ import { Page } from "../components/Shell.jsx";
 
 const KEEP_IN_MIND = [
   "An AI gives the points. It can be wrong, and two checks of one company can give different numbers.",
-  "It reads one page of the company and a few news articles. It does not read everything.",
+  "It reads up to three pages of the company and a few news articles. It does not read everything.",
   "A low number does not prove that a company is green. It means we found little to question.",
 ];
 
 const LEFT_OUT = [
-  `It reads only the first ${thousands(PAGE_LIMIT)} characters of a page, or the first ${thousands(TEXT_LIMIT)} of a text someone gives it. The report says so when something was left out.`,
+  `It reads only the first ${thousands(PAGE_LIMIT)} characters of the company’s own pages, or the first ${thousands(TEXT_LIMIT)} of a text someone gives it. The report says so when something was left out.`,
+  "It does not look for reports that a company publishes as a PDF. You can upload one yourself.",
   "It reads up to five news articles, as short excerpts.",
   "It does not search company registries such as CDP or the EU emissions registry.",
   "It is built for English and German texts. Scores for other languages are untested.",
@@ -75,8 +76,8 @@ export function HowItWorksPage() {
           <Fold id="weight" title="How strong a source is"><SourceWeight /></Fold>
           <Fold id="no-score" title="When there is no number">
             <p className="say">
-              There is no number when we find too little from the company to read, when the text is not
-              about the environment, or when the AI gives no answer. We never show 0 instead.
+              There is no number when we can’t read any page of the company, when the text says too
+              little about the environment, or when the AI gives no answer. We never show 0 instead.
             </p>
           </Fold>
           <Fold id="left-out" title="What it does not read">

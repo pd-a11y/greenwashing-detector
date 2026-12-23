@@ -28,6 +28,14 @@ describe("the work log", () => {
     const run = runOf("company", event("page_found", { chars: 8000 }), event("relevance_checked", { signals: 14 }));
     expect(states(run)).toEqual(["done", "done", "done", "now", "waiting"]);
     expect(found(run)).toEqual([null, "8,000 characters read", "14 words about the environment found", null, null]);
+    expect(states(runOf("company", null))).toEqual(states(runOf("company")));
+  });
+
+  it("names the websites that were found, when the server says which", () => {
+    const first = pages => found(runOf("company", event("page_found", { chars: 900, pages })))[0];
+    expect(first(["https://www.ikea.com/global/en/", "https://www.ikea.com/sg/en/"])).toBe("ikea.com");
+    expect(first(["https://global.toyota/en/", "https://www.toyota.com/usa/"])).toBe("global.toyota and toyota.com");
+    [undefined, null, [], ["", "http://", "javascript:alert(1)"]].forEach(pages => expect(first(pages)).toBeNull());
   });
 
   it("starts with the text for a claim and a PDF", () => {

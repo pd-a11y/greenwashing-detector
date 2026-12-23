@@ -110,9 +110,11 @@ describe("asking how far it is", () => {
     await start();
     expect(shown().end).toEqual({ report });
 
-    server.getReport.mockResolvedValue({ status: "failed", fail_reason: "analysis_failed" });
+    // What the server reported last can say more about the reason.
+    const events = [{ name: "scraping_blocked", data: { pages: ["https://example.com/planet"] } }];
+    server.getReport.mockResolvedValue({ status: "failed", fail_reason: "scraping_blocked", events });
     await start();
-    expect(shown().end).toEqual({ reason: "analysis_failed" });
+    expect(shown()).toMatchObject({ events, end: { reason: "scraping_blocked" } });
   });
 
   it("gives up after 45 seconds of silence, and then asks for the same run again", async () => {

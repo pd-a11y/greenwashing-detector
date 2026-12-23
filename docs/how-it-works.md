@@ -4,17 +4,21 @@ The [README](../README.md) has the short version and the diagrams. This page is 
 
 ## One check, step by step
 
-1. **Find the company's page** with a web search (Serper).
-2. **Read it.** A plain request is enough for most pages. Those that only a browser can put together are opened in one, if Playwright is installed. A pasted text or a PDF skips these two steps.
+1. **Find the company's page** with a web search (Serper). Only the company's own website counts, so the name or its first letters have to be in the address. PDFs are skipped.
+2. **Read it.** Up to three pages are read and put together, starting with the first that says enough about the environment. A plain request will do for most. Those that only a browser can put together are opened in one, if Playwright is installed. When no page can be read, there is no score. The site then links to the page, so that you can open it yourself and paste its text. A pasted text or a PDF skips these two steps.
 3. **Make sure it is about sustainability.** This is a word check, not a model.
 4. **Collect news** with the same search (Serper News).
-5. **Score the five parts.** Gemini is asked first, then Groq, then Claude, whichever has a key. The code checks the answer before anyone sees it.
+5. **Score the five parts.** Gemini is asked first, then Groq, then Claude, whichever has a key. Sentences that name an outside check, such as a certificate, are listed for the model once more. The code checks the answer before anyone sees it.
 
 ## Decisions that shaped it
 
-**No score is better than a guess.** There is no score when there is too little from the company to read, when the text is not about sustainability, or when every model fails. The site says which of these happened and what to do next. A missing part is never counted as 0.
+**No score is better than a guess.** There is no score when no page of the company can be read, when the text says too little about sustainability, or when every model fails. The site says which of these happened and what to do next. A missing part is never counted as 0. An earlier version scored the previews from the search results when it couldn't read a page. They are a few lines each, and a target that isn't in them looked as if there was none.
 
 **The code checks what the model says.** The total is added up in code. If one of the five parts is missing or out of range, the next model gets its turn. A model can judge how relevant a source is, but it can't change its title, date or link, and it can't add one.
+
+**A quote has to stand in the text.** In five of nine live reports the model had put words in quotation marks that nobody wrote. "Green future", for example, came from its own instructions. Telling it not to do that changed nothing. Now `analysis/quotes.py` looks up every quote in what the model was given to read, and takes out what isn't there.
+
+**The model gets the outside checks twice.** In a long text it overlooked them. IKEA's pages name SBTi and FSC, and still three answers out of three said that IKEA had no outside check. That made it a high risk. Now a word search picks the sentences that name one and lists them again below the text. What they are worth is still for the model to say. The words are data, in `analysis/packs/greenwash/pack.json`.
 
 **Weights you can follow.** `weight = 0.45 × reliability + 0.20 × recency + 0.35 × relevance`, kept inside a range for each type of source. Reliability and recency follow fixed rules. A live check lists the strongest source first. The weight does not change the score.
 
@@ -74,11 +78,12 @@ Two tests draw a PDF with WeasyPrint, which needs system libraries that pip does
 
 ## Known limits
 
-- It reads the first 8,000 characters of one page, or the first 20,000 of a text you give it, and up to five news articles as short excerpts. A free model can take less than that at once. Then the text is cut further, and the report says how much was read.
+- It reads the first 8,000 characters of up to three pages of the company, or the first 20,000 of a text you give it, and up to five news articles as short excerpts. It doesn't open the reports that companies publish as PDFs. A free model can take less than that at once. Then the text is cut further, and the report says how much was read.
 - It does not query registries such as CDP or the EU emissions registry.
 - The topic check knows English and German terms. Spanish and French texts can be turned away by mistake; a test case records this.
-- Two checks of the same company can give different scores.
-- Many company sites refuse automated visitors. Then it uses the previews from the search results and says so in the report. If there is too little of that, it asks you to paste the text.
+- Two checks of the same company can give different scores. The same text gets nearly the same points, but pages and news change.
+- It knows a company's website by the name in the address, so it can't find one that is called something else.
+- Some company sites refuse automated visitors, and a few need a browser: 10 of 36 large companies in a test from a PC in December 2026. Then there is no score until you paste the text yourself.
 
 ## Where things are
 
@@ -97,10 +102,11 @@ backend/              the web service: routes, bundled reports, the limits of an
 
 analysis/             the scoring service
   main.py             one check from start to end
-  scraper.py          finds and reads the company's page
+  scraper.py          finds and reads the company's pages
   relevance.py        turns away texts that are not about sustainability
   enricher.py         collects news
   analyzer.py         asks the models, checks their answers, weighs the sources
+  quotes.py           takes out quotes that nobody wrote
   tracing.py          the events of a run
   packs/, prompts/    the topic as data, and the rules for the model
   evals/              the scoring cases
