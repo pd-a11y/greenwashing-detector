@@ -38,7 +38,7 @@ Groq's free plan [allows](https://console.groq.com/docs/rate-limits) 8,000 token
 3. Render asks for the keys. Fill in the ones you have. The others can be added later under **Environment**.
 4. After the first build, open `https://YOUR-SERVICE.onrender.com/health`. It answers `{"status":"ok"}`.
 
-From then on Render builds every change on `main` once its checks are green.
+From then on, Render builds every change on `main` by itself once its checks are green, but only if it may read this repository on GitHub. Then **Render** is in the list of [your installed GitHub apps](https://github.com/settings/installations). If it isn't, the old version keeps running and nothing says so. Either [connect GitHub](https://render.com/docs/git-provider), or open the service after each merge and choose **Manual Deploy → Deploy latest commit**. The page **Deploys** shows which commit is running.
 
 ### Switching it on in the site
 
