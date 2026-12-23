@@ -195,6 +195,23 @@ def test_a_text_that_is_too_long_for_the_plan_is_cut_for_the_same_model(groq, ch
     assert _tokens(calls[1]["body"], characters_per_token, counts_the_answer) > LIMIT / 2
 
 
+def test_one_cut_is_enough_when_sentences_come_twice(groq):
+    """Those about outside checks stand below the text once more. That part gets no shorter when the text is cut."""
+    checks = "".join(f"In factory {i} an auditor {'looked at every machine and ' * 10}found it ISO 14001 certified.\n"
+                     for i in range(6))
+    needed = []
+    for characters_per_token in (3.1, 3, 2.9, 2.8, 2.7, 2.6, 2.5):
+        def plan(body):
+            requested = _tokens(body, characters_per_token)
+            return _too_large(requested) if requested > LIMIT else (200, ANSWERS["api.groq.com"])
+
+        calls, _ = groq(plan)
+        calls.clear()
+        _run((checks + "Net zero by 2045. " * 500)[:8000])
+        needed.append(len(calls))
+    assert max(needed) == 2
+
+
 def test_a_text_that_fits_is_not_called_shortened(groq):
     groq(lambda body: (200, ANSWERS["api.groq.com"]))
     _, events = _run("Net zero by 2045. " * 400)
@@ -238,6 +255,13 @@ def test_nobody_waits_twice_or_for_an_hour(groq, seconds, waited_for):
     assert _run("Net zero by 2045.")[0] is None
     assert waited == waited_for
     assert len(calls) == len(analyzer.GROQ_MODELS) + len(waited_for)
+
+
+def test_the_points_are_not_left_to_chance(groq):
+    """With a little chance, one text of IKEA got 43, 47 and 61 points. Without it, 45, 48 and 48."""
+    calls, _ = groq(lambda body: (200, ANSWERS["api.groq.com"]))
+    _run("Net zero by 2045.")
+    assert (calls[0]["body"]["temperature"], calls[0]["body"]["seed"]) == (0, 1)
 
 
 def test_groq_models_leave_room_for_the_answer(groq):
