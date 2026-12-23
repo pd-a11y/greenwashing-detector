@@ -2,12 +2,14 @@
 // checked yet, from its name to a report that is kept, compared and deleted.
 //
 // These tests have no search key, so the server can't look for the company's
-// page. The browser sends the text of that page along instead. All that comes
-// after it is real: the check, its progress, the report and where it is kept.
+// page. The browser sends the text of that page along instead, and names the
+// pages in the answer. All that comes after it is real: the check, its
+// progress, the report and where it is kept.
 import { test, expect } from "@playwright/test";
 import { MOCK, claimOf, expectReport, lookUp, main, sample, show } from "./helpers.js";
 
 const COMPANY = "Fjordlight Power";
+const PAGES = ["https://www.fjordlight.example/planet", "https://www.fjordlight.example/targets"];
 const heading = page => page.getByRole("heading", { level: 1 });
 const menu = (page, name) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 
@@ -15,6 +17,14 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await page.route("**/api/analyze", route => route.continue({
     postData: { ...route.request().postDataJSON(), manual_content: claimOf(COMPANY) },
   }));
+  await page.route("**/api/report/**", async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    const events = body.events?.map(event =>
+      (event.name === "manual_content" ? { ...event, name: "page_found", data: { ...event.data, pages: PAGES } } : event));
+    await route.fulfill({ response, json: { ...body, events } });
+  });
+  const secondPage = main(page).getByRole("link", { name: "page 2 of fjordlight.example (new tab)" });
 
   await page.goto("/");
   await lookUp(page, COMPANY);
@@ -23,6 +33,7 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await expectReport(page, { company: COMPANY, ...MOCK });
   await expect(main(page).getByText(/^Live check, /)).toBeVisible();
   await expect(main(page).getByText("0 is best, 100 is worst.")).toBeVisible();
+  await expect(secondPage).toHaveAttribute("href", PAGES[1]);
   await show(page, `How we got ${MOCK.score}`);
   await expect(page.locator("#adds-up .part:visible")).toHaveCount(5);
   const address = page.url();
@@ -40,6 +51,7 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await row.getByRole("link", { name: COMPANY }).click();
   await expect(page).toHaveURL(address);
   await expectReport(page, { company: COMPANY, ...MOCK });
+  await expect(secondPage).toBeVisible();
   await page.getByRole("link", { name: "Back to reports" }).click();
 
   // Deleted by mistake, brought back, and deleted for good.
