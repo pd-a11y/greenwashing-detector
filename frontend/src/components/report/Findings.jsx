@@ -49,14 +49,15 @@ function RuleNotes({ rules }) {
 
 const counted = (number, thing) => `${number} ${thing}${number === 1 ? "" : "s"}`;
 
-/** Opens the rest of a finding: the whole text, the sources of both sides, and the rules. */
-function More({ finding, report, numbers, rules = [], children }) {
+/** Opens the rest of a finding: the whole text, its sources, and the rules. */
+function More({ finding, report, numbers, pages = [], rules = [], children }) {
   const [open, toggle] = useOpen(`details-${report.id}-${finding.n}`);
   const id = useId();
-  if (numbers.length === 0 && !children) return null;
+  const sources = numbers.length + pages.length;
+  if (sources === 0 && !children) return null;
   const what = inWords([
     children && "Details",
-    numbers.length > 0 && counted(numbers.length, "source"),
+    sources > 0 && counted(sources, "source"),
     rules.length > 0 && counted(rules.length, "rule"),
   ].filter(Boolean));
   return (
@@ -66,7 +67,7 @@ function More({ finding, report, numbers, rules = [], children }) {
       </button>
       <div className="more-body" id={id} hidden={!open}>
         {children}
-        <SourceLinks report={report} numbers={numbers} finding={finding.n} />
+        <SourceLinks report={report} numbers={numbers} pages={pages} finding={finding.n} />
         {rules.length > 0 && <RuleNotes rules={rules} />}
       </div>
     </>
@@ -109,7 +110,7 @@ function PairFinding({ finding, report, words, explain, as }) {
   );
 }
 
-/** A finding from a live check: the model's own sentence, and what it names as its source. */
+/** A finding from a live check: the model's own sentence, and where it can be checked. */
 function NoteFinding({ finding, report, words, as }) {
   const word = finding.level ? `${finding.title}, ${finding.level}` : finding.title;
   return (
@@ -122,7 +123,7 @@ function NoteFinding({ finding, report, words, as }) {
           {finding.named.length > 0 && (
             <p className="named-source">The AI names this source: {finding.named.join("; ")}</p>
           )}
-          <More finding={finding} report={report} numbers={finding.sources} />
+          <More finding={finding} report={report} numbers={finding.sources} pages={finding.pages} />
         </div>
       </div>
     </>

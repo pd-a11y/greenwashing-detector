@@ -34,7 +34,7 @@ describe("liveReport", () => {
     expect(report.label).toContain("An AI gave the points (gemini-2.5-flash, scale v3.3).");
     expect(report.sources[0]).toMatchObject({ n: 1, href: "https://example.com/news", isExcerpt: true });
     expect(report.findings[0]).toMatchObject({
-      type: "note", title: "No outside check", level: "medium", sources: [1], named: [],
+      type: "note", title: "No outside check", level: "medium", sources: [1], pages: [], named: [],
     });
   });
 
@@ -111,6 +111,21 @@ describe("liveReport", () => {
     expect(first("manual_content")).toBe("Only the first 13,372 characters of the text that someone gave the tool were read.");
   });
 
+  it("links what a finding quotes to its page, and what is missing to every page that was read", () => {
+    const [first, second, elsewhere] = ["https://www.ikea.com/a", "https://www.ikea.com/b;c=1", "https://about.ikea.com/"];
+    const findingFrom = (source, pages = [first, second, elsewhere]) => liveReport({
+      ...answer, flags: [{ ...answer.flags[0], source }], events: [{ name: "page_found", data: { pages } }],
+    }).findings[0];
+    const words = `${second}#:~:text=big%20ambitions&text=committed%20to`;
+    expect(findingFrom(`E-01; ${words}`)).toMatchObject({ sources: [1], pages: [{ name: "ikea.com, page\u00a02", href: words }], named: [] });
+    expect(findingFrom("Company Content").pages).toEqual([
+      { name: "ikea.com, page\u00a01", href: first }, { name: "ikea.com, page\u00a02", href: second }, { name: "about.ikea.com", href: elsewhere },
+    ]);
+    expect(findingFrom("Company Content; Company content, its website", [first]).pages).toEqual([{ name: "ikea.com", href: first }]);
+    // What someone pasted stands right above the findings, so it needs no line of its own
+    expect(findingFrom("Company Content", [])).toMatchObject({ sources: [], pages: [], named: [] });
+  });
+
   it("shows a pasted claim again, but not the text of a whole PDF", () => {
     expect(liveReport(answer, { type: "claim", text: " Net zero by 2040. ", length: 19 }).pasted).toBe("Net zero by 2040.");
     expect(liveReport(answer, { type: "pdf", text: "Annual report…", length: 9000 }).pasted).toBeNull();
@@ -141,23 +156,34 @@ describe("matchNamedSources", () => {
   ];
 
   it("links a source by its id, its exact title or its exact publisher", () => {
-    expect(matchNamedSources("E-02; verified emissions", sources)).toEqual({ numbers: [2, 1], rest: [] });
-    expect(matchNamedSources("EU Registry", sources)).toEqual({ numbers: [1], rest: [] });
+    expect(matchNamedSources("E-02; verified emissions", sources)).toEqual({ numbers: [2, 1], pages: [], rest: [] });
+    expect(matchNamedSources("EU Registry", sources)).toEqual({ numbers: [1], pages: [], rest: [] });
+    ["E-01;E-02", "E-01 | E-02", "E-01, E-02; E-01;"].forEach(named => {
+      expect(matchNamedSources(named, sources)).toEqual({ numbers: [1, 2], pages: [], rest: [] });
+    });
   });
 
   it("keeps anything else as plain text, instead of guessing", () => {
     expect(matchNamedSources("EU Registry 2024 report; Example Times", sources))
-      .toEqual({ numbers: [], rest: ["EU Registry 2024 report", "Example Times"] });
-    expect(matchNamedSources("", sources)).toEqual({ numbers: [], rest: [] });
-    expect(matchNamedSources(null, [])).toEqual({ numbers: [], rest: [] });
+      .toEqual({ numbers: [], pages: [], rest: ["EU Registry 2024 report", "Example Times"] });
+    expect(matchNamedSources("", sources)).toEqual({ numbers: [], pages: [], rest: [] });
+    expect(matchNamedSources(null, [])).toEqual({ numbers: [], pages: [], rest: [] });
+  });
+
+  it("links a page only when it was read, because a model can make up an address", () => {
+    const read = [{ name: "acme.com", href: "https://acme.com/goals" }];
+    ["https://acme.com/other", "https://acme.com/goals-2", "https://acme.com/goals?a=1", "acme.com", "javascript:alert(1)"].forEach(address => {
+      expect(matchNamedSources(address, sources, read)).toEqual({ numbers: [], pages: [], rest: [address] });
+    });
+    expect(matchNamedSources("https://acme.com/goals", sources, read)).toEqual({ numbers: [], pages: read, rest: [] });
   });
 
   it("takes the word None for no source, not for the name of one", () => {
     for (const word of ["None", "none.", "N/A", "null", "Not applicable"]) {
-      expect(matchNamedSources(word, sources)).toEqual({ numbers: [], rest: [] });
+      expect(matchNamedSources(word, sources)).toEqual({ numbers: [], pages: [], rest: [] });
     }
-    expect(matchNamedSources("None; E-02", sources)).toEqual({ numbers: [2], rest: [] });
-    expect(matchNamedSources("None of the reports", sources)).toEqual({ numbers: [], rest: ["None of the reports"] });
+    expect(matchNamedSources("None; E-02", sources)).toEqual({ numbers: [2], pages: [], rest: [] });
+    expect(matchNamedSources("None of the reports", sources)).toEqual({ numbers: [], pages: [], rest: ["None of the reports"] });
   });
 });
 
