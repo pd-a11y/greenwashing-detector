@@ -1,19 +1,21 @@
 // 19: The same kind of story on a site with a server: a company nobody has
-// checked yet, from its name to a report that is kept, compared and deleted.
+// checked yet, from its name to a report that is kept, compared and deleted,
+// and from a finding to the words on the company's page.
 //
 // These tests have no search key, so the server can't look for the company's
 // page. The browser sends the text of that page along instead, and names the
 // pages in the answer. All that comes after it is real: the check, its
 // progress, the report and where it is kept.
 import { test, expect } from "@playwright/test";
-import { MOCK, claimOf, expectReport, lookUp, main, sample, show } from "./helpers.js";
+import { MOCK, claimOf, expectReport, lookUp, main, sample, show, showDetails } from "./helpers.js";
 
 const COMPANY = "Fjordlight Power";
 const PAGES = ["https://www.fjordlight.example/planet", "https://www.fjordlight.example/targets"];
 const heading = page => page.getByRole("heading", { level: 1 });
 const menu = (page, name) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
 
-test("I check a company nobody has checked, keep the report, compare it, and delete it", async ({ page }) => {
+/** Checks as if the server had read these two pages. `source` is what it says about the finding with a quote. */
+async function readPages(page, source = "Company Content") {
   await page.route("**/api/analyze", route => route.continue({
     postData: { ...route.request().postDataJSON(), manual_content: claimOf(COMPANY) },
   }));
@@ -22,8 +24,13 @@ test("I check a company nobody has checked, keep the report, compare it, and del
     const body = await response.json();
     const events = body.events?.map(event =>
       (event.name === "manual_content" ? { ...event, name: "page_found", data: { ...event.data, pages: PAGES } } : event));
-    await route.fulfill({ response, json: { ...body, events } });
+    const flags = body.flags?.map(flag => (flag.source === "Company Content" ? { ...flag, source } : flag));
+    await route.fulfill({ response, json: { ...body, events, flags } });
   });
+}
+
+test("I check a company nobody has checked, keep the report, compare it, and delete it", async ({ page }) => {
+  await readPages(page);
   const secondPage = main(page).getByRole("link", { name: "page 2 of fjordlight.example (new tab)" });
 
   await page.goto("/");
@@ -36,6 +43,9 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await expect(secondPage).toHaveAttribute("href", PAGES[1]);
   await show(page, `How we got ${MOCK.score}`);
   await expect(page.locator("#adds-up .part:visible")).toHaveCount(5);
+  // One finding is about all that the company says, so it leads to both pages
+  await showDetails(page, 3);
+  await expect(page.locator("#finding-3 .srcs a")).toHaveText(["fjordlight.example, page 1 (new tab)", "fjordlight.example, page 2 (new tab)"]);
   const address = page.url();
 
   // Which is worse, this one or BP?
@@ -63,6 +73,27 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await page.reload();
   await expect(page.getByRole("heading", { name: "Five examples" })).toBeVisible();
   await expect(row).toHaveCount(0);
+});
+
+test("I doubt a finding, and open the company's page right at the words it quotes", async ({ page, context }) => {
+  const words = "We are committed to net-zero.";
+  await context.route("https://www.fjordlight.example/**", route => route.fulfill({
+    contentType: "text/html", body: `<h1>Our targets</h1><div style="height: 5000px"></div><p>${words}</p>`,
+  }));
+  await readPages(page, `${PAGES[1]}#:~:text=committed%20to%20net%2Dzero`);
+  await page.goto("/");
+  await lookUp(page, COMPANY);
+  await expectReport(page, { company: COMPANY, ...MOCK });
+
+  await showDetails(page, 3);
+  const link = main(page).getByRole("link", { name: "fjordlight.example, page 2 (new tab)" });
+  const [tab] = await Promise.all([context.waitForEvent("page"), link.click()]);
+  await expect(tab.getByRole("heading", { name: "Our targets" })).not.toBeInViewport();
+  await expect(tab.getByText(words)).toBeInViewport();
+  expect(tab.url()).toContain(PAGES[1]);
+
+  // The report is still there, with the finding open
+  await expect(link).toBeVisible();
 });
 
 test("I type one of the five on a site with a server, and it opens at once, without a new check", async ({ page }) => {
