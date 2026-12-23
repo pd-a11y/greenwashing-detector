@@ -127,6 +127,9 @@ function sampleFinding(stored, index, company, sources) {
 
 const SEVERITIES = ["low", "medium", "high"];
 
+/** What a model writes when it has no source to name. */
+const NO_SOURCE = /^(none|null|n\/?a|not applicable|unknown)\.?$/i;
+
 /**
  * The sources a live finding names. The server sends them as one free text,
  * so a source is linked only when its id, its address or its exact name is in
@@ -135,7 +138,9 @@ const SEVERITIES = ["low", "medium", "high"];
 export function matchNamedSources(named, sources) {
   const numbers = [];
   const rest = [];
-  text(named).split(/[;|]|,(?=\s*E-\d)/).map(piece => piece.trim()).filter(Boolean).forEach(piece => {
+  const pieces = text(named).split(/[;|]|,(?=\s*E-\d)/).map(piece => piece.trim())
+    .filter(piece => piece && !NO_SOURCE.test(piece));
+  pieces.forEach(piece => {
     const wanted = piece.toLowerCase();
     const hits = sources.filter(source =>
       [source.id, source.href, source.title, source.publisher]

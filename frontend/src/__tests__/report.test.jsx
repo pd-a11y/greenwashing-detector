@@ -140,6 +140,14 @@ describe("matchNamedSources", () => {
     expect(matchNamedSources("", sources)).toEqual({ numbers: [], rest: [] });
     expect(matchNamedSources(null, [])).toEqual({ numbers: [], rest: [] });
   });
+
+  it("takes the word None for no source, not for the name of one", () => {
+    for (const word of ["None", "none.", "N/A", "null", "Not applicable"]) {
+      expect(matchNamedSources(word, sources)).toEqual({ numbers: [], rest: [] });
+    }
+    expect(matchNamedSources("None; E-02", sources)).toEqual({ numbers: [2], rest: [] });
+    expect(matchNamedSources("None of the reports", sources)).toEqual({ numbers: [], rest: ["None of the reports"] });
+  });
 });
 
 describe("citations", () => {
