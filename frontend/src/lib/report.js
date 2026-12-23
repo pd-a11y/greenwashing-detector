@@ -13,7 +13,7 @@ import { modelName } from "./models.js";
 import { PARTS, partLevel, scoreLevel } from "./parts.js";
 import { RULES } from "./rules.js";
 import { explainWeight } from "./weights.js";
-import { toHref } from "../utils.js";
+import { bySite, toHref } from "../utils.js";
 
 export const RUBRIC_VERSION = "3.3";
 
@@ -202,6 +202,7 @@ export function sampleReport(slug, stored) {
     findings: list(stored.findings).map((item, index) => sampleFinding(item, index, company, sources)),
     sources,
     notChecked: list(stored.not_checked),
+    pages: [],
     pasted: null,
     rubricVersion: stored.rubric_version || RUBRIC_VERSION,
     model: null,
@@ -209,8 +210,9 @@ export function sampleReport(slug, stored) {
 }
 
 /**
- * What the model read: "page", "previews", "claim", "pdf", or "text" when the
- * server only noted that it was given a text. Null when nothing says so.
+ * What the model read: "page", "claim", "pdf", or "text" when the server only
+ * noted that it was given a text. Null when nothing says so. "previews" is for
+ * the reports of earlier checks, which people still have in their browser.
  */
 function materialOf({ events }, input, snippetsOnly) {
   if (snippetsOnly) return "previews";
@@ -220,9 +222,7 @@ function materialOf({ events }, input, snippetsOnly) {
   return input?.type === "company" || happened.includes("page_found") ? "page" : null;
 }
 
-const NAMES = {
-  page: "the company’s page", claim: "the text you gave us", pdf: "the PDF’s text", text: "the text that someone gave the tool",
-};
+const NAMES = { claim: "the text you gave us", pdf: "the PDF’s text", text: "the text that someone gave the tool" };
 
 /**
  * The same as a sentence that also says what was left out. `shortenedTo` is
@@ -233,8 +233,11 @@ function readingOf(material, input, shortenedTo) {
     return `Only the first ${thousands(shortenedTo)} characters of ${NAMES[material]} were read.`;
   }
   switch (material) {
-    case "page": return `Only the first ${thousands(PAGE_LIMIT)} characters of the company’s page were read.`;
-    case "previews": return "The company’s page could not be opened. Only search previews of it were read.";
+    case "page": {
+      const read = isNumber(shortenedTo) ? shortenedTo : PAGE_LIMIT;
+      return `Only the first ${thousands(read)} characters of the company’s own pages were read, and none of its PDF reports.`;
+    }
+    case "previews": return "No page of the company could be read. Only search previews were read.";
     case "claim":
     case "pdf":
       if (input.pagesRead < input.pages) {
@@ -244,7 +247,7 @@ function readingOf(material, input, shortenedTo) {
         ? `Only the first ${thousands(TEXT_LIMIT)} characters of the text you gave us were read.`
         : "Only the text you gave us was read, not the company’s own pages.";
     case "text": return "Only a text that someone gave the tool was read, not the company’s own pages.";
-    default: return "Only the start of one page, or of one text someone gave the tool, was read.";
+    default: return "Only the start of the company’s own pages, or of a text that someone gave the tool, was read.";
   }
 }
 
@@ -284,12 +287,12 @@ export function liveReport(payload, input = null) {
   const when = formatDateTime(ranAt);
   const snippetsOnly = (payload.fail_reason || payload.failReason) === "scraping_snippet_fallback";
   const material = materialOf(payload, input, snippetsOnly);
-  const scoring = list(payload.events).findLast(event => event?.name === "model_used");
+  const happened = name => list(payload.events).findLast(event => event?.name === name);
   const model = modelName(payload.model_used || payload.modelUsed);
   const rubricVersion = payload.rubric_version || payload.rubricVersion || null;
 
   const notChecked = [
-    readingOf(material, input, scoring?.data?.shortened_to),
+    readingOf(material, input, happened("model_used")?.data?.shortened_to),
     sources.length > 0
       ? "News articles were read as short excerpts."
       : "No news article was found or read.",
@@ -308,7 +311,7 @@ export function liveReport(payload, input = null) {
     provisional: score !== null && sources.length === 0,
     label: [
       when ? `Live check, ${when}.` : "Live check.",
-      snippetsOnly ? "Read from search previews, because the company’s page could not be opened." : "",
+      snippetsOnly ? "Read from search previews, because no page of the company could be read." : "",
       model && score !== null ? `An AI gave the points (${model}${rubricVersion ? `, scale v${rubricVersion}` : ""}).` : "",
     ].filter(Boolean).join(" "),
     date: formatDay(ranAt),
@@ -317,8 +320,8 @@ export function liveReport(payload, input = null) {
     findings: list(payload.flags).filter(Boolean).map((flag, index) => liveFinding(flag, index, sources)),
     sources,
     notChecked,
-    snippetsOnly,
     material,
+    pages: bySite(happened("page_found")?.data?.pages),
     pasted: input?.type === "claim" ? text(input.text) || null : null,
     rubricVersion,
     model,

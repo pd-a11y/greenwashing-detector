@@ -119,9 +119,9 @@ npx playwright test
 
 ## Things that will bite you
 
-- **Company sites that refuse robots.** Many do. Then it reads the previews from the search results and says so in the report. If that is too little, it asks you to paste the text.
+- **Company sites that refuse robots.** Some do. Then there is no score, but a link to the page, so you can open it and paste its text yourself.
 - **Same company, different score.** Two checks can differ, because a language model gives the points.
-- **It doesn't read everything.** One page and up to five news articles, no registries such as CDP. The report says what was left out.
+- **It doesn't read everything.** Up to three pages and five news articles, no PDF reports, no registries such as CDP. The report says what was left out.
 - **Spanish and French.** The topic check knows English and German terms, so these texts can be turned away by mistake.
 
 ## Project layout

@@ -130,7 +130,7 @@ function conclude({ kind, sides }, parts) {
 
 /* ---------- when the difference may not be about the company ---------- */
 
-// Every text that did not come from the company's own page.
+// Every text that did not come from the company's own pages.
 const GIVEN = { claim: "a pasted text", pdf: "an uploaded PDF", text: "a text it was given" };
 
 /** What two checks of one company read, when that alone can move the score. */
@@ -148,7 +148,7 @@ function materialNote(sides) {
     return earlier.pasted === later.pasted ? null : `The two checks read different texts, ${so}`;
   }
   if (!given[0] && !given[1]) return null;
-  const [first, second] = given.map(text => text || "the company’s page");
+  const [first, second] = given.map(text => text || "the company’s own pages");
   return `The earlier check read ${first} and the later check read ${second}, ${so}`;
 }
 

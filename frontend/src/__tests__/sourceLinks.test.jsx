@@ -2,12 +2,14 @@
 // reader sees for a source with and without one.
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { toHref } from "../utils.js";
+import { bySite, toHref } from "../utils.js";
 import { liveReport } from "../lib/report.js";
 import { sampleBySlug } from "../lib/samples.js";
 import { Sources } from "../components/report/Sources.jsx";
 import { SourcePanel } from "../components/report/SourcePanel.jsx";
 import { Words } from "../components/report/Findings.jsx";
+import { PrintReport } from "../components/report/PrintReport.jsx";
+import { VerdictBand } from "../components/report/ReportTop.jsx";
 
 describe("toHref", () => {
   it("keeps full http(s) addresses untouched", () => {
@@ -56,6 +58,32 @@ const live = evidence => liveReport({
 const panel = (report, n = 1) => renderToStaticMarkup(
   <SourcePanel report={report} n={n} finding={null} modal={false} onStep={() => {}} onClose={() => {}} />,
 );
+
+describe("the pages a live check read", () => {
+  const read = (...urls) => ({ ...live(), pages: bySite(urls) });
+  const onScreen = report => renderToStaticMarkup(<VerdictBand report={report} bandRef={null} />);
+  const onPaper = report => renderToStaticMarkup(<PrintReport report={report} />);
+  const words = html => html.replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ");
+  const [first, second, elsewhere] = ["https://www.ikea.com/global/en/", "https://www.ikea.com/sg/en/", "https://about.ikea.com/"];
+
+  it("are named at the top, on screen and on paper", () => {
+    expect(words(onScreen(read(first)))).toContain("Read from ikea.com (new tab).");
+    expect(words(onPaper(read(first)))).toContain("Read from ikea.com.");
+    expect(words(onPaper(read(first, second)))).toContain("Read from ikea.com (page 1, page 2).");
+    expect(words(onPaper(read(first, second, elsewhere)))).toContain("Read from ikea.com (page 1, page 2), about.ikea.com.");
+  });
+
+  it("are all links, and say where they lead when they are read out one by one", () => {
+    const html = onScreen(read(first, second, elsewhere));
+    [first, second, elsewhere].forEach(href => expect(html).toContain(`<a href="${href}" target="_blank" rel="noopener noreferrer">`));
+    expect(words(html)).toContain("page 2 of ikea.com (new tab)");
+    [first, second, elsewhere].forEach(href => expect(onPaper(read(first, second, elsewhere))).toContain(`<a href="${href}">`));
+  });
+
+  it("are left out when nothing says which they were", () => {
+    [onScreen, onPaper].forEach(show => expect(show(read())).not.toContain("Read from"));
+  });
+});
 
 describe("a source in a report", () => {
   it("is one row that leads to the source, with who says it and when", () => {

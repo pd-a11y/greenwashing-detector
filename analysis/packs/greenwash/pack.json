@@ -71,9 +71,17 @@
     "min_signals": 3
   },
 
+  "outside_checks": [
+    "sbti", "science based target", "science-based target", "cdp", "b corp",
+    "fsc", "iso 14001", "emas", "iscc", "fairtrade", "rainforest alliance",
+    "cradle to cradle", "ecolabel", "energy star", "ecovadis", "blue angel",
+    "blauer engel", "certified", "verified", "validated", "audited",
+    "limited assurance", "reasonable assurance", "third-party", "third party",
+    "independently", "zertifi", "verifizier", "validier", "geprüft", "unabhängig"
+  ],
+
   "search": {
-    "triage_keywords": ["sustainability", "esg", "environment", "carbon", "climate", "green"],
-    "scrape_query": "{company} sustainability ESG report site",
+    "scrape_query": "{company} sustainability",
     "enrich_query_primary": "{company} greenwashing OR sustainability OR ESG",
     "enrich_query_fallback": "{company} greenwashing sustainability ESG"
   },
