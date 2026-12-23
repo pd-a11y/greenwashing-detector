@@ -16,8 +16,9 @@
 //                          even when the OS drops rather than rejects the call
 //   bundled samples      → the five sample reports exercise the zero-API path
 //
-// The site runs twice: on 5173 with live checks, as `npm run dev` shows it, and
-// on 5174 without them, as the public site is built.
+// The site runs three times: on 5173 with live checks, as `npm run dev` shows
+// it; on 5174 without them, as it is built when nobody switches them on; and on
+// 5175 with a server at an address of its own, as on the public site.
 //
 // In other words: the same degradation ladder the app ships for resilience is
 // what makes its E2E suite hermetic. Every fallback layer asserted here is a
@@ -55,18 +56,19 @@ const PY_ENV = {
   GROQ_API_KEY: "",
   ANTHROPIC_API_KEY: "",
   ANALYSIS_SERVICE_URL: "http://127.0.0.1:8001",
+  ALLOWED_ORIGINS: "http://127.0.0.1:5175", // the only page that asks from another address
   CACHE_TTL_HOURS: "24",
   SUPABASE_TIMEOUT_SECONDS: "0.5",
 };
 
 // --host 127.0.0.1: Vite's default `localhost` bind can resolve to IPv6 (::1)
 // on CI runners while the health check probes IPv4, and then never passes.
-// The variable set here wins over frontend/.env.development.
-const site = (port, liveChecks) => ({
+// The variables set here win over frontend/.env.development.
+const site = (port, liveChecks, serverUrl = "") => ({
   command: `${quote(NODE)} node_modules/vite/bin/vite.js --port ${port} --strictPort --host 127.0.0.1`,
   cwd: "../frontend",
   url: `http://127.0.0.1:${port}`,
-  env: { VITE_LIVE_CHECKS: liveChecks },
+  env: { VITE_LIVE_CHECKS: liveChecks, VITE_SERVER_URL: serverUrl },
   reuseExistingServer: !process.env.CI,
   timeout: 60_000,
 });
@@ -112,5 +114,6 @@ export default defineConfig({
     },
     site(5173, "true"),
     site(5174, "false"),
+    site(5175, "true", "http://127.0.0.1:8000"),
   ],
 });
