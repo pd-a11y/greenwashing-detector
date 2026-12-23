@@ -38,6 +38,11 @@ describe("index.html", () => {
     local.forEach(path => expect(existsSync(file(`public${path}`)), path).toBe(true));
   });
 
+  it("has an icon on the same green as Home's first screen", () => {
+    const [, green] = readFileSync(file("src/styles/tokens.css"), "utf8").match(/--green: (#\w+);/);
+    expect(readFileSync(file("public/favicon.svg"), "utf8")).toContain(`fill="${green}"`);
+  });
+
   it("has a title, a description and a picture for shared links", () => {
     expect(html).toMatch(/<title>[^<]{10,}<\/title>/);
     expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{50,}"/);
