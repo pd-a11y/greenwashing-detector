@@ -149,7 +149,8 @@
 .named-source { margin-top: 12px; color: var(--grey); }
 .srcs { margin-top: 12px; }
 .srcs a { display: inline-grid; grid-template-columns: 22px 1fr; align-items: baseline; align-content: center; min-height: 44px; text-decoration: none; }
-.srcs .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.srcs.no-numbers a { grid-template-columns: 0 1fr; }
+.srcs .t { grid-column: 2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 .srcs a:hover .t, .srcs a[aria-current] .t { text-decoration-thickness: 3px; }
 @media (max-width: 699.98px) {
   .pairs { margin-top: 18px; gap: 36px; }

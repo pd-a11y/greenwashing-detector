@@ -29,16 +29,30 @@ _ABBREVIATION = re.compile(r"(?:\b(?:(?:[a-z]\.)*[a-z]|approx|co|corp|etc|inc|in
 _GONE, _SPACE = "\0", "\1"     # where a quote was, and a space in one that stays
 
 
-def _words(text: str) -> str:
+def words(text: str) -> str:
     """Only the words, so that capitals, line ends and punctuation make no difference."""
     text = unicodedata.normalize("NFKC", text).replace("\u00ad", "").casefold()    # a soft hyphen
     return " ".join(re.findall(r"[\w%]+", re.sub(r"\s?(?:%|per\s?cent\b)", "%", text)))
 
 
-def _stands_in(quote: str, given: str) -> bool:
-    """Whether its words follow one another in the text. "…" may stand for some left out."""
-    parts = (_words(part) for part in re.split(r"…|\.{3}", quote))
+def stands_in(quote: str, given: str) -> bool:
+    """Whether its words follow one another in the words() of a text. "…" may stand for some left out."""
+    parts = (words(part) for part in re.split(r"…|\.{3}", quote))
     return all(re.search(rf"(?<![a-z0-9]){re.escape(part)}(?![a-z0-9])", given) for part in parts if part)
+
+
+def _tidy(text: str) -> str:
+    return " ".join(text.split())       # a long run of spaces would keep the search busy
+
+
+def quotes_in(text: str) -> list[str]:
+    """The words in quotation marks, without the marks."""
+    quotes = (quote[1:-1] for found in _QUOTES.finditer(_tidy(text)) for quote in re.findall(_QUOTE, found["row"]))
+    return [quote for quote in quotes if words(quote)]
+
+
+def without_quotes(text: str) -> str:
+    return _QUOTES.sub(" ", _tidy(text))
 
 
 def _sentences(text: str) -> list[str]:
@@ -59,14 +73,13 @@ def only_true_quotes(text: str, given: str) -> str:
     words that nobody wrote, so the whole sentence goes. A quote stays when the
     sentence says that these words are missing.
     """
-    given = _words(given)
-    tidy = " ".join(text.split())       # a long run of spaces would keep the search busy
+    given, tidy = words(given), _tidy(text)
 
     def check(found: re.Match) -> str:
         before, row, after = found["before"] or "", found["row"], found["after"] or ""
         ahead = tidy[max(0, found.start() - 80):found.start()].rstrip()
         quotes = re.findall(_QUOTE, row)
-        true = [quote for quote in quotes if _stands_in(quote, given)]
+        true = [quote for quote in quotes if stands_in(quote, given)]
         if len(true) == len(quotes) or _MISSING.search(ahead) or before and _NO_SUCH.search(ahead):
             return found[0].replace(" ", _SPACE)
         print(f"Not in the text, so taken out: {', '.join(quote for quote in quotes if quote not in true)}")

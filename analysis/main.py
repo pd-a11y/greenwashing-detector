@@ -19,6 +19,7 @@ from scraper import scrape
 from enricher import enrich
 from sanitize import sanitize_text, sanitize_evidence
 from analyzer import analyze
+from sources import with_sources
 from tracing import Trace, StageMeta, run_stage
 from relevance import check_relevance
 import os
@@ -268,6 +269,7 @@ async def process(req: RunRequest):
          scraper.py returns (content, fail_reason, pages) — save_failed lists the reasons
       2. Collect news about the company (Serper News)
       3. Score with AI (Gemini → Groq → Claude; fail closed in production)
+         and look up where each finding can be checked
       4. Persist to Supabase
     """
     print(f"[{req.job_id}] starting pipeline for '{req.company_name}'")
@@ -279,27 +281,27 @@ async def process(req: RunRequest):
 
         if req.manual_content:
             # User-provided content — skip scraping entirely
-            content = req.manual_content
+            content, pages = req.manual_content, {}
             print(f"[{req.job_id}] using manual content ({len(content)} chars)")
             trace.emit("scrape", "success", "manual_content",
                        level="user", chars=len(content))
         else:
             r = await run_stage(trace, StageMeta(name="scrape", kind="network"),
                                 scrape, req.company_name)
-            content, fail_reason, pages = r.data if r.ok else (None, "scraping_failed", [])
+            content, fail_reason, pages = r.data if r.ok else (None, "scraping_failed", {})
 
             if not content:
                 # Pass the specific fail_reason so the frontend can show
                 # the appropriate banner (not found vs. access blocked)
                 print(f"[{req.job_id}] scraping failed: {fail_reason}")
                 trace.emit("scrape", "error", fail_reason or "scraping_not_found",
-                           level="user", pages=pages)
+                           level="user", pages=list(pages))
                 save_failed(req.job_id, fail_reason or "scraping_not_found")
                 trace.dump_jsonl()
                 return
 
             trace.emit("scrape", "success", "page_found",
-                       level="user", chars=len(content), pages=pages)
+                       level="user", chars=len(content), pages=list(pages))
 
         # ── Step 1.4: sanitise (SEC-3) ───────────────────────────────────────
         # One seam for ALL analyzer-bound content — scraped, pasted, or
@@ -310,6 +312,7 @@ async def process(req: RunRequest):
         trace.emit("sanitize", "success", "content_sanitised",
                    removed=_san["removed"], truncated=_san["truncated"],
                    chars=len(content))
+        pages = {url: sanitize_text(text)[0] for url, text in pages.items()}
 
         # ── Step 1.5: relevance gate (AI-1) ─────────────────────────────────
         # Runs on ALL content — scraped, pasted, or extracted from a PDF.
@@ -356,6 +359,7 @@ async def process(req: RunRequest):
             save_failed(req.job_id, "analysis_failed")
             trace.dump_jsonl()
             return
+        result["flags"] = with_sources(result["flags"], req.company_name, pages, result["evidence"])
 
         # ── Step 4: persist ──────────────────────────────────────────────────
         update_step(req.job_id, "Saving results...")
