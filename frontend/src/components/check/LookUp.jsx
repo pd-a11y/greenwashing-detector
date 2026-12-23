@@ -2,6 +2,7 @@
 // at once, and any other name starts a check. A site without live checks says
 // so when it has no report, and the samples stand right below to choose from.
 import { useEffect, useRef, useState } from "react";
+import { wakeServer } from "../../api/client.js";
 import { LIVE_CHECKS, SETUP_URL } from "../../config.js";
 import { tidyName } from "../../lib/limits.js";
 import { sampleByName, sampleLike } from "../../lib/samples.js";
@@ -32,6 +33,7 @@ function NotHere({ company, from }) {
 export function LookUp({ from }) {
   const { company: typed } = useDrafts();
   const [unknown, setUnknown] = useState(null);
+  useEffect(wakeServer, []);
   const isAnswered = unknown !== null && unknown === tidyName(typed);
 
   // A name that got its answer doesn't wait in the field for the next visit.
