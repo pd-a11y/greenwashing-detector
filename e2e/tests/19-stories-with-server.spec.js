@@ -1,6 +1,6 @@
 // 19: The same kind of story on a site with a server: a company nobody has
 // checked yet, from its name to a report that is kept, compared and deleted,
-// and from a finding to the words on the company's page.
+// and from a finding to the company's page.
 //
 // These tests have no search key, so the server can't look for the company's
 // page. The browser sends the text of that page along instead, and names the
@@ -75,21 +75,23 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await expect(row).toHaveCount(0);
 });
 
-test("I doubt a finding, and open the company's page right at the words it quotes", async ({ page, context }) => {
-  const words = "We are committed to net-zero.";
+test("I doubt a finding, and open the company's page with the words it quotes", async ({ page, context }) => {
+  const address = `${PAGES[1]}#:~:text=committed%20to%20net%2Dzero`;
   await context.route("https://www.fjordlight.example/**", route => route.fulfill({
-    contentType: "text/html", body: `<h1>Our targets</h1><div style="height: 5000px"></div><p>${words}</p>`,
+    contentType: "text/html", body: "<h1>Our targets</h1><p>We are committed to net-zero.</p>",
   }));
-  await readPages(page, `${PAGES[1]}#:~:text=committed%20to%20net%2Dzero`);
+  await readPages(page, address);
   await page.goto("/");
   await lookUp(page, COMPANY);
   await expectReport(page, { company: COMPANY, ...MOCK });
 
   await showDetails(page, 3);
   const link = main(page).getByRole("link", { name: "fjordlight.example, page 2 (new tab)" });
+  // With this address a browser jumps to the words and marks them. That part is up to the
+  // browser: Chrome does it, but the older Chromium that runs this on GitHub stays at the top.
+  await expect(link).toHaveAttribute("href", address);
   const [tab] = await Promise.all([context.waitForEvent("page"), link.click()]);
-  await expect(tab.getByRole("heading", { name: "Our targets" })).not.toBeInViewport();
-  await expect(tab.getByText(words)).toBeInViewport();
+  await expect(tab.getByRole("heading", { name: "Our targets" })).toBeVisible();
   expect(tab.url()).toContain(PAGES[1]);
 
   // The report is still there, with the finding open
