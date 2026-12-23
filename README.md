@@ -12,7 +12,7 @@ This is a greenwashing detector. You give it a company name, it reads what the c
 
 ![The home page: a field for a company name, and below it five companies with their scores](docs/Screenshots/home.png)
 
-A one-person portfolio project. The demo has five companies built in and no server behind it. To check any other company, run it on your own computer with your own API keys: [Setup](#setup).
+A one-person portfolio project. The demo has five companies built in and checks any other one live, up to five an hour for each visitor. Its free server sleeps when nobody uses it, so the first check can take up to a minute longer. To run it yourself with your own API keys: [Setup](#setup).
 
 ## Features
 

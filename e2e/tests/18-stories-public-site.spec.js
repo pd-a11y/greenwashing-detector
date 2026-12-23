@@ -1,4 +1,4 @@
-// 18: What people come to the public site for, from the first page to the end.
+// 18: What people come to the site for, from the first page to the end.
 //
 // Each test is one story. It starts on Home and goes only where a person could
 // go: it types, and it presses what can be seen. An address is entered by hand
@@ -6,7 +6,7 @@
 import { test, expect, devices } from "@playwright/test";
 import { expectReport, lookUp, main, sample, show, showDetails, watchServer } from "./helpers.js";
 
-test.use({ baseURL: "http://127.0.0.1:5174" }); // the public site: VITE_LIVE_CHECKS=false
+test.use({ baseURL: "http://127.0.0.1:5174" }); // the site without a server: VITE_LIVE_CHECKS=false
 
 const [bp, patagonia, shell, tesla] = ["BP", "Patagonia", "Shell", "Tesla"].map(sample);
 const field = page => page.getByLabel("Company name");
