@@ -1,6 +1,6 @@
-// 17: The public site. New checks are switched off there. It has the search
-// field and the five samples, must not offer what only a server can do, and
-// must never call one.
+// 17: The site without a server, as it is built when nobody switches live
+// checks on. It has the search field and the five samples, must not offer what
+// only a server can do, and must never call one.
 import { test, expect } from "@playwright/test";
 import { lookUp, watchServer } from "./helpers.js";
 
