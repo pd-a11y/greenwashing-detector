@@ -36,7 +36,7 @@ const FAILURES = {
   },
   content_not_relevant: {
     title: "Nothing to score",
-    text: company => `The page we found for ${company} is not about sustainability, so we haven’t scored it. That says nothing about the company itself.`,
+    text: company => `The page we found for ${company} says too little about the environment for us to score it. That says nothing about the company itself.`,
     next: "paste",
   },
   text_not_relevant: {

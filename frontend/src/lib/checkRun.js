@@ -118,17 +118,17 @@ const pause = (time, signal) => new Promise(done => {
 /** Takes in what the server said about this run. */
 function hear(answer) {
   const { error, status, events } = answer;
+  // The list comes from the server's memory and can be missing for a moment.
+  // What was reported once stays reported.
+  const heard = Array.isArray(events) && events.length > run.events.length ? events : run.events;
   if (error) {
     change({ end: { reason: error } });
   } else if (status === "completed") {
     change({ end: { report: answer } });
   } else if (status === "failed") {
-    change({ end: { reason: answer.fail_reason || "The server gave no reason." } });
+    change({ events: heard, end: { reason: answer.fail_reason || "The server gave no reason." } });
   } else {
-    // The list comes from the server's memory and can be missing for a moment.
-    // What was reported once stays reported.
-    const isNews = Array.isArray(events) && events.length > run.events.length;
-    change({ id: run.id || answer.id || answer.job_id, events: isNews ? events : run.events, lost: false });
+    change({ id: run.id || answer.id || answer.job_id, events: heard, lost: false });
   }
 }
 

@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "../../router.jsx";
 import { TONES } from "../../lib/parts.js";
+import { ReadFrom } from "./ReadFrom.jsx";
 
 /**
  * The bar stays at the top while scrolling. `back` is where the reader came
@@ -89,7 +90,10 @@ export function VerdictBand({ report, bandRef }) {
           {report.verdict && (
             <p className={provisional || report.verdict.length > 180 ? "verdict long" : "verdict"}>{report.verdict}</p>
           )}
-          <p className="sample">{report.label}</p>
+          <p className="sample">
+            {report.label}
+            <ReadFrom pages={report.pages} />
+          </p>
         </div>
       </div>
     </section>

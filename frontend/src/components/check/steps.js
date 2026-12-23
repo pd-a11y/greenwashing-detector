@@ -3,7 +3,9 @@
 // event when something is done, so a step is ticked by its own event or by one
 // of a later step, and the first one without a tick is the one it is at.
 import { TEXT_LIMIT, thousands } from "../../lib/limits.js";
+import { inWords } from "../../lib/lists.js";
 import { modelName } from "../../lib/models.js";
+import { bySite } from "../../utils.js";
 
 /** "4 articles found", or null when the server didn't send the number. */
 const counted = (number, thing, done) =>
@@ -11,14 +13,11 @@ const counted = (number, thing, done) =>
 
 const FIND = {
   name: "Find the company’s page",
-  doneBy: { page_found: null, snippet_fallback: null },
+  doneBy: { page_found: ({ pages }) => inWords(bySite(pages).map(site => site.name)) || null },
 };
 const READ = {
   name: "Read it",
-  doneBy: {
-    page_found: ({ chars }) => counted(chars, "character", "read"),
-    snippet_fallback: () => "Read from search previews, because the page could not be opened",
-  },
+  doneBy: { page_found: ({ chars }) => counted(chars, "character", "read") },
 };
 const readGiven = name => ({
   name,
@@ -52,7 +51,7 @@ const STEPS = {
 /** @returns [{ name, found, state: "done" | "now" | "waiting" }] */
 export function workLog({ id, input, events }) {
   const steps = STEPS[input.type].map(({ name, doneBy }) => {
-    const event = events.findLast(item => Object.hasOwn(doneBy, item.name));
+    const event = events.findLast(item => Object.hasOwn(doneBy, item?.name));
     return { name, event, found: event && doneBy[event.name]?.(event.data || {}, input) };
   });
   const done = steps.findLastIndex(step => step.event) + 1;

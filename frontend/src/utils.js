@@ -31,3 +31,16 @@ export function toHref(url) {
   if (/^https?:\/\//i.test(u)) return u;
   return "https://" + u;
 }
+
+/** Addresses by website: [{ name: "ikea.com", links: ["https://www.ikea.com/…", …] }]. What is no address is left out. */
+export function bySite(urls) {
+  const sites = new Map();
+  for (const url of Array.isArray(urls) ? urls : []) {
+    try {
+      const href = toHref(url);
+      const name = new URL(href).hostname.replace(/^www\./, "");
+      sites.set(name, [...(sites.get(name) || []), href]);
+    } catch { /* toHref found no web address in it, or a broken one */ }
+  }
+  return [...sites].map(([name, links]) => ({ name, links }));
+}

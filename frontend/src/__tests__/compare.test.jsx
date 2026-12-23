@@ -81,7 +81,8 @@ describe("one company twice", () => {
   it("warns when the two checks did not read the same thing", () => {
     const page = { input: { type: "company" } };
     const claim = text => ({ input: { type: "claim", text, length: text.length } });
-    expect(compareReports(october(page), december(claim("Net zero by 2045."))).caution).toContain("a pasted text");
+    expect(compareReports(october(page), december(claim("Net zero by 2045."))).caution)
+      .toContain("read the company’s own pages and the later check read a pasted text");
     expect(compareReports(october(claim("One text.")), december(claim("Another."))).caution).toContain("different texts");
     expect(compareReports(october(claim("One text.")), december(claim("One text."))).caution).toBeNull();
     expect(compareReports(october(page), december({ ...page, reason: "scraping_snippet_fallback" })).caution)

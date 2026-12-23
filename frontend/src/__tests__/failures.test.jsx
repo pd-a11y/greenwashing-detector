@@ -3,12 +3,34 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RunFailed } from "../components/check/RunFailed.jsx";
 import { explainFailure } from "../lib/failures.js";
 
 const REASONS = [
   "scraping_not_found", "search_failed", "scraping_blocked", "scraping_failed",
   "content_not_relevant", "analysis_failed", "not_found_on_server", "unreachable", "limit_reached",
 ];
+
+describe("a page that we can't read", () => {
+  const draw = (reason, data) => renderToStaticMarkup(
+    <RunFailed run={{ company: "A", input: { type: "company" }, events: [{ name: reason, data }], end: { reason } }} can={{}} />);
+
+  it("is named, so that a visitor can open it and paste its text", () => {
+    const html = draw("scraping_blocked", { pages: ["https://www.example.com/planet", "https://www.example.com/goals"] });
+    expect(html).toContain('<a href="https://www.example.com/planet" target="_blank" rel="noopener noreferrer">example.com<');
+    expect(html).toContain("copy the text about the environment, and paste it here.");
+  });
+
+  it("is not promised when there is none to open", () => {
+    [
+      ["scraping_not_found", { pages: [] }],
+      ["scraping_blocked", { pages: ["javascript:alert(1)"] }],
+      ["scraping_blocked", undefined],
+      ["content_not_relevant", { signals: 1 }],
+    ].forEach(([reason, data]) => expect(draw(reason, data)).not.toContain("You can still get a score"));
+  });
+});
 
 describe("explainFailure", () => {
   it.each(REASONS)("explains %s without technical words", reason => {
