@@ -6,8 +6,8 @@
      ok     green   others agree, low risk
    Each has a shade for bars, edges and big numbers, a darker one for words,
    and a pale one to stand behind words. What it means is always written next
-   to it. Deep green is the site's own colour: the first screen, the icon, and
-   the picture for shared links. */
+   to it. Deep green is the site's own colour: the first screen and the picture
+   for shared links. */
 
 :root {
   /* colour */

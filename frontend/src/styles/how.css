@@ -25,6 +25,7 @@
 .rows .three { display: grid; gap: 4px; margin-top: 10px; }
 .rows .three li { padding: 9px 12px 11px; border-radius: 4px; background: var(--pale); font-size: var(--t-small); line-height: 1.5; }
 .rows .at { display: block; color: var(--word); font: 400 var(--t-label)/1.6 var(--mono); }
+.rows .at b { font-weight: 700; }
 
 .rules { margin-top: 8px; }
 .rules p + p { margin-top: 12px; }

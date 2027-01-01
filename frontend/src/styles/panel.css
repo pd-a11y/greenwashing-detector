@@ -23,6 +23,7 @@
 .p-weight table { margin-top: 6px; border-collapse: collapse; }
 .p-weight th { padding: 3px 24px 3px 0; font-weight: 400; text-align: left; }
 .p-weight td { padding: 3px 14px 3px 0; font-family: var(--mono); }
+.p-weight td b { font-weight: 700; }
 .p-weight p { margin-top: 10px; }
 .p-small { color: var(--grey); }
 

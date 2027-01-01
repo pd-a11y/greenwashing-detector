@@ -43,7 +43,7 @@ a.vs-field:hover .vs-name { text-decoration: underline; text-decoration-thicknes
 .vs-what p { color: var(--grey); font-size: var(--t-small); line-height: 1.45; }
 .vs-points { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: var(--t-small); line-height: 1.5; }
 .vs-mark { flex: none; color: var(--word, var(--grey)); }
-.vs-mark b { font: 600 1rem/1 var(--mono); }
+.vs-mark b { font: 700 1rem/1 var(--mono); }
 .vs-track { height: 8px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #ebebe3; }
 .vs-track div { height: 100%; border-radius: 4px; background: var(--c); }
 
