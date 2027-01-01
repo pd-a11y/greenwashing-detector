@@ -18,6 +18,8 @@ The [README](../README.md) has the short version and the diagrams. This page is 
 
 **A quote has to stand in the text.** In five of nine live reports the model had put words in quotation marks that nobody wrote. "Green future", for example, came from its own instructions. Telling it not to do that changed nothing. Now `analysis/quotes.py` looks up every quote in what the model was given to read, and takes out what isn't there.
 
+**A number has to stand there as well.** Apple's page says that a program for its suppliers generated "more than 38 million megawatt-hours" in 2025, and a live report said "38 MWh". In 18 answers the model copied 13 numbers from a page, not counting years, and this was the only wrong one. But it was off by a factor of a million. Now `analysis/figures.py` looks up every number too. It may be rounded or written in another way, such as "1.2 million" for 1,240,000 or "50%" for "half". A sentence with any other number is left out. What the code can't see is a right number that stands next to the wrong thing.
+
 **The code looks up the source as well.** The model has to name one for every finding, from a list that holds only news articles. That works for findings about news. But in 17 live reports, 27 of the 40 findings about the company's own words had an article as their source, and it was the wrong one every time. Now `analysis/sources.py` finds the page where a quote stands, and the link opens it [right at those words](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments). A finding without a quote, such as a missing certificate, links every page that was read.
 
 **The model gets the outside checks twice.** In a long text it overlooked them. IKEA's pages name SBTi and FSC, and still three answers out of three said that IKEA had no outside check. That made it a high risk. Now a word search picks the sentences that name one and lists them again below the text. What they are worth is still for the model to say. The words are data, in `analysis/packs/greenwash/pack.json`.
@@ -111,6 +113,7 @@ analysis/             the scoring service
   enricher.py         collects news
   analyzer.py         asks the models, checks their answers, weighs the sources
   quotes.py           takes out quotes that nobody wrote
+  figures.py          takes out numbers that are not in the text
   cases.py            finds the court cases that the company won
   sources.py          finds out where each finding can be checked
   tracing.py          the events of a run

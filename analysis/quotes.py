@@ -41,28 +41,28 @@ def stands_in(quote: str, given: str) -> bool:
     return all(re.search(rf"(?<![a-z0-9]){re.escape(part)}(?![a-z0-9])", given) for part in parts if part)
 
 
-def _tidy(text: str) -> str:
+def tidy(text: str) -> str:
     return " ".join(text.split())       # a long run of spaces would keep the search busy
 
 
 def quotes_in(text: str) -> list[str]:
     """The words in quotation marks, without the marks."""
-    quotes = (quote[1:-1] for found in _QUOTES.finditer(_tidy(text)) for quote in re.findall(_QUOTE, found["row"]))
+    quotes = (quote[1:-1] for found in _QUOTES.finditer(tidy(text)) for quote in re.findall(_QUOTE, found["row"]))
     return [quote for quote in quotes if words(quote)]
 
 
 def without_quotes(text: str) -> str:
-    return _QUOTES.sub(" ", _tidy(text))
+    return _QUOTES.sub(" ", tidy(text))
 
 
-def _sentences(text: str) -> list[str]:
-    sentences = [""]
+def sentences(text: str) -> list[str]:
+    found = [""]
     for part in _SENTENCE_END.split(text):
-        if _ABBREVIATION.search(sentences[-1][-12:]):
-            sentences[-1] += f" {part}"
+        if _ABBREVIATION.search(found[-1][-12:]):
+            found[-1] += f" {part}"
         else:
-            sentences.append(part)
-    return sentences[1:]
+            found.append(part)
+    return found[1:]
 
 
 def only_true_quotes(text: str, given: str) -> str:
@@ -73,11 +73,11 @@ def only_true_quotes(text: str, given: str) -> str:
     words that nobody wrote, so the whole sentence goes. A quote stays when the
     sentence says that these words are missing.
     """
-    given, tidy = words(given), _tidy(text)
+    given, line = words(given), tidy(text)
 
     def check(found: re.Match) -> str:
         before, row, after = found["before"] or "", found["row"], found["after"] or ""
-        ahead = tidy[max(0, found.start() - 80):found.start()].rstrip()
+        ahead = line[max(0, found.start() - 80):found.start()].rstrip()
         quotes = re.findall(_QUOTE, row)
         true = [quote for quote in quotes if stands_in(quote, given)]
         if len(true) == len(quotes) or _MISSING.search(ahead) or before and _NO_SUCH.search(ahead):
@@ -97,7 +97,7 @@ def only_true_quotes(text: str, given: str) -> str:
             return _GONE + after
         return "" if before.startswith(after) else after     # one comma of two is enough
 
-    checked = _QUOTES.sub(check, tidy)
-    if checked.replace(_SPACE, " ") == tidy:
+    checked = _QUOTES.sub(check, line)
+    if checked.replace(_SPACE, " ") == line:
         return text
-    return " ".join(sentence for sentence in _sentences(checked) if _GONE not in sentence).replace(_SPACE, " ")
+    return " ".join(sentence for sentence in sentences(checked) if _GONE not in sentence).replace(_SPACE, " ")

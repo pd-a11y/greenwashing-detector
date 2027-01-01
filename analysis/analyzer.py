@@ -7,6 +7,7 @@ import time
 from contextlib import contextmanager
 
 from cases import without_won_cases
+from figures import only_true_figures
 from quotes import only_true_quotes
 from sanitize import neutralise_sentinels
 from pack import load_pack, pack_path, load_mock_result
@@ -264,12 +265,23 @@ def _process_result(raw: dict, input_evidence: list[dict], text: str = "", compa
         {**ev, "weight": weights.get(ev.get("id"))} for ev in input_evidence
     ])
 
-    given = " ".join([text, *(f"{ev.get('title')} {ev.get('org')} {ev.get('quote')}"
+    # The total is the sum of the parts, and the label follows from the total.
+    # The model sends both as well, but they don't have to match its parts.
+    dim = _part_scores(raw)
+    score = sum(dim.values())
+    risk_level = _derive_risk_level(score)
+
+    given = " ".join([text, *(f"{ev.get('title')} {ev.get('org')} {ev.get('date')} {ev.get('quote')}"
                               for ev in without_won_cases(input_evidence, company))])
+    points = {score, *dim.values(), _PACK["dimension_max"], *(band["max"] for band in _PACK["risk_bands"])}
+
+    def only_true(written: str) -> str:
+        return only_true_figures(only_true_quotes(written, given), given, points)
+
     flags, unfounded = [], 0
     for f in raw.get("flags") or []:
         described = f.get("description") or ""
-        description = only_true_quotes(described, given)
+        description = only_true(described)
         if described and not description:
             unfounded += 1
             continue
@@ -281,13 +293,7 @@ def _process_result(raw: dict, input_evidence: list[dict], text: str = "", compa
         )
         flags.append({**f, "severity": severity, "description": description})
     if unfounded and not flags:
-        raise ValueError("every finding is about words that nobody wrote")
-
-    # The total is the sum of the parts, and the label follows from the total.
-    # The model sends both as well, but they don't have to match its parts.
-    dim = _part_scores(raw)
-    score = sum(dim.values())
-    risk_level = _derive_risk_level(score)
+        raise ValueError("every finding has words or numbers that nobody wrote")
 
     # Confidence is model output, not an engineering constant. Preserve it
     # only when it is a finite 0–1 number; missing/invalid values stay None so
@@ -306,7 +312,7 @@ def _process_result(raw: dict, input_evidence: list[dict], text: str = "", compa
         "risk_level": risk_level,
         "riskLevel":  risk_level,
         "confidence": confidence,
-        "summary":    only_true_quotes(raw.get("summary") or "", given),
+        "summary":    only_true(raw.get("summary") or ""),
         "dimension_scores":  dim,
         "dimensionScores":   dim,
         "flags":    flags,
