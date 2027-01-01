@@ -50,7 +50,7 @@ export const PARTS = [
     flag: "Negative News",
     question: "What do the news, the courts and campaigners say?",
     levels: [
-      [0, "No critical coverage."],
+      [0, "No critical coverage. A court case that the company won does not count."],
       [10, "Criticism without formal action."],
       [20, "An active investigation or a major scandal in the past 12 months."],
     ],

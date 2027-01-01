@@ -157,6 +157,24 @@ def test_the_report_names_the_pages_that_were_read(fake_db, monkeypatch):
     }
 
 
+def test_bad_news_leads_to_an_article_that_the_model_has_seen(fake_db, monkeypatch):
+    """It doesn't see a case that the company won. So it can't mean that one, although both are from Mock News."""
+    async def fake_enrich(name):
+        return ([{"id": f"E-0{n}", "kind": "News", "title": title, "org": "Mock News", "date": "2026-05-01",
+                  "url": f"https://news.example/{n}", "quote": "", "weight": None}
+                 for n, title in enumerate(["Acme wins greenwashing case", "Acme loses greenwashing case"], 1)], "cdp stub")
+    analyze = analysis_main.analyze         # the example answer has no sources of its own
+    monkeypatch.setattr(analysis_main, "analyze", lambda **asked: {**analyze(**asked), "evidence": asked["evidence_list"]})
+    monkeypatch.setattr(analysis_main, "enrich", fake_enrich)
+
+    _run(RunRequest(job_id="it-won", company_name="Acme",
+                    manual_content="Net-zero by 2045: Scope 1 emissions down 40% on renewable power. " * 10))
+
+    relay = _relay_get("it-won")
+    assert [flag["source"] for flag in relay["analysis_flags"] if flag["type"] == "Negative News"] == ["E-02"]
+    assert sorted(source["id"] for source in relay["sources"]) == ["E-01", "E-02"]
+
+
 # ── 4: no page, no score ──────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("reason, pages", [

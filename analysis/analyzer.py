@@ -6,6 +6,7 @@ import re
 import time
 from contextlib import contextmanager
 
+from cases import without_won_cases
 from quotes import only_true_quotes
 from sanitize import neutralise_sentinels
 from pack import load_pack, pack_path, load_mock_result
@@ -191,7 +192,7 @@ def _untrusted_block(label: str, text: str) -> str:
 
 def build_user_prompt(company_name: str, scraped_content: str,
                       evidence_list: list[dict], cdp_data: str) -> str:
-    evidence_text = _format_evidence_for_prompt(evidence_list)
+    evidence_text = _format_evidence_for_prompt(without_won_cases(evidence_list, company_name))
     checks = "\n".join(f"- {sentence}" for sentence in _outside_checks(scraped_content))
     outside_checks = f"""
 ## Outside Checks Named in the Company Content
@@ -251,7 +252,7 @@ def _part_scores(raw: dict) -> dict[str, int]:
     return scores
 
 
-def _process_result(raw: dict, input_evidence: list[dict], text: str = "") -> dict:
+def _process_result(raw: dict, input_evidence: list[dict], text: str = "", company: str = "") -> dict:
     """The answer of a model as a result. `text` is what it read besides the evidence."""
     # A source stays exactly as it was collected. Only its weight comes from
     # the model (the toy pack's prompt calls it "relevance"). Ids that were not
@@ -263,7 +264,8 @@ def _process_result(raw: dict, input_evidence: list[dict], text: str = "") -> di
         {**ev, "weight": weights.get(ev.get("id"))} for ev in input_evidence
     ])
 
-    given = " ".join([text, *(f"{ev.get('title')} {ev.get('org')} {ev.get('quote')}" for ev in input_evidence)])
+    given = " ".join([text, *(f"{ev.get('title')} {ev.get('org')} {ev.get('quote')}"
+                              for ev in without_won_cases(input_evidence, company))])
     flags, unfounded = [], 0
     for f in raw.get("flags") or []:
         described = f.get("description") or ""
@@ -509,7 +511,8 @@ def _try_provider(provider: str, models: list[str], ask, args: tuple, emit, laye
         try:
             with _layer(emit, model, layer + i):
                 raw, read = _answer(ask, args, model)
-                result = _annotate(_process_result(raw, evidence, f"{company} {cdp} {content[:read]}"), model, layer + i)
+                result = _process_result(raw, evidence, f"{company} {cdp} {content[:read]}", company)
+                result = _annotate(result, model, layer + i)
             print(f"{provider} {model}: success")
             emit("success", "model_used", level="user", model=model, layer=layer + i,
                  **({"shortened_to": read} if read < len(content) else {}))

@@ -19,6 +19,7 @@ from scraper import scrape
 from enricher import enrich
 from sanitize import sanitize_text, sanitize_evidence
 from analyzer import analyze
+from cases import without_won_cases
 from sources import with_sources
 from tracing import Trace, StageMeta, run_stage
 from relevance import check_relevance
@@ -359,7 +360,8 @@ async def process(req: RunRequest):
             save_failed(req.job_id, "analysis_failed")
             trace.dump_jsonl()
             return
-        result["flags"] = with_sources(result["flags"], req.company_name, pages, result["evidence"])
+        result["flags"] = with_sources(result["flags"], req.company_name, pages,
+                                       without_won_cases(result["evidence"], req.company_name))
 
         # ── Step 4: persist ──────────────────────────────────────────────────
         update_step(req.job_id, "Saving results...")
