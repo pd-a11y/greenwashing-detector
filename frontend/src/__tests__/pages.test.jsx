@@ -72,7 +72,7 @@ it("Home starts with the search field, and the five samples follow, with and wit
     expect(field).toBeGreaterThan(0);
     expect(samples).toBeGreaterThan(field);
     expect(quote).toBeGreaterThan(samples);
-    expect(html.match(/<a href="\/reports\/\w+" class="(mint|yellow|coral)">/g)).toHaveLength(5);
+    expect(html.match(/<a href="\/reports\/\w+" class="(ok|warn|bad)">/g)).toHaveLength(5);
   }
 });
 

@@ -1,23 +1,28 @@
-// The two big fields: each name with its score on the colour of the result, or
-// what happened when there is no report to show.
+// The two cards: each name with its score, or what happened when there is no
+// report to show.
 import { useRef } from "react";
 import { Link } from "../../router.jsx";
 import { riskWord, TONES } from "../../lib/parts.js";
 import { explainFailure } from "../../lib/failures.js";
+import { Gauge } from "../Gauge.jsx";
 import { StateMessage } from "../StateMessage.jsx";
 
 /** Name, score and risk word are one link to the report. */
 function ReportField({ report, name, about, from }) {
   const what = report.about?.what;
-  const filled = report.level && !report.provisional;
+  const tone = report.level && !report.provisional ? TONES[report.level] : null;
   return (
-    <Link className={`vs-field ${filled ? TONES[report.level] : "open"}`} to={report.path} state={{ from }}>
+    <Link className={`vs-field ${tone ?? ""}`} to={report.path} state={{ from }}>
       <span className="vs-name">{about && <span className="vh">{about} </span>}{name}<span className="vh">, </span></span>
       {what && <span className="vs-about">{what}<span className="vh">, </span></span>}
       {report.score === null ? <span className="vs-none">Not scored</span> : (
         <>
-          <span className={`vs-score${report.provisional ? " outline" : ""}`}>{report.score}<span className="vh">, </span></span>
-          <span className="vs-risk">{riskWord(report.score)}{report.provisional && ", only a first impression"}</span>
+          <Gauge score={report.score} tone={tone}>
+            <span className="score">{report.score}<span className="vh">, </span></span>
+          </Gauge>
+          <span className="vs-risk">
+            <span className={tone ? "tag" : "tag plain"}>{riskWord(report.score)}{report.provisional && ", only a first impression"}</span>
+          </span>
         </>
       )}
     </Link>
@@ -57,7 +62,7 @@ function StateField({ answer }) {
     answer.again();
   }
   return (
-    <div className="vs-field open" ref={field} tabIndex={-1}>
+    <div className="vs-field none" ref={field} tabIndex={-1}>
       <StateMessage
         title={title}
         role={role}
@@ -76,7 +81,7 @@ function StateField({ answer }) {
  */
 export function ScoreFields({ sides, from }) {
   return (
-    <div className="vs-fields">
+    <div className="vs-fields wrap">
       {sides.map((side, index) => (side.report
         ? <ReportField {...side} from={from} key={index} />
         : <StateField answer={side.answer} key={index} />))}

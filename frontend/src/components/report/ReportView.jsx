@@ -1,12 +1,13 @@
-// A whole report. First what everybody needs: the score, what it means, and
-// what we found. Everything else is there too, but opens only when asked for.
+// A whole report. First what everybody needs: the score, the reason in one
+// sentence, and what we found. Everything else is there too, but opens only
+// when asked for.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, navigate, useLocation } from "../../router.jsx";
 import { Fold } from "../Fold.jsx";
-import { ScoreScale } from "../ScoreScale.jsx";
-import { SiteFooter } from "../Shell.jsx";
+import { SiteFooter, SiteHeader } from "../Shell.jsx";
 import { WordNotes } from "../WordNotes.jsx";
 import { citationOf } from "../../lib/report.js";
+import { PART_MAX } from "../../lib/parts.js";
 import { copyText } from "../../lib/copy.js";
 import { explainOnce, GREENWASHING, newWords } from "../../lib/words.js";
 import { notice } from "../../notice.js";
@@ -14,6 +15,7 @@ import { SlimBar, VerdictBand } from "./ReportTop.jsx";
 import { Findings, firstSight } from "./Findings.jsx";
 import { Parts } from "./Parts.jsx";
 import { ReportRules } from "./ReportRules.jsx";
+import { Section } from "./Section.jsx";
 import { Sources } from "./Sources.jsx";
 import { SourceContext } from "./SourceLinks.jsx";
 import { SourcePanel } from "./SourcePanel.jsx";
@@ -31,7 +33,7 @@ const useOverThePage = () => useSyncExternalStore(
 );
 
 const BACK_LABELS = {
-  "/": "GreenCheck", "/reports": "reports", "/compare": "the comparison", "/check": "the check page",
+  "/": "search", "/reports": "reports", "/compare": "the comparison", "/check": "the check page",
 };
 
 /** Where "Back" leads: the page the reader came from, or Home for a shared link. */
@@ -147,28 +149,37 @@ function Citation({ report }) {
   );
 }
 
-/** Everything behind the score, one line for each. */
-function MoreDetails({ report, explain }) {
+// A big first letter needs a second line to stand beside.
+const LONG_ENOUGH_FOR_A_BIG_LETTER = 110;
+
+/** The whole report in a sentence or two, and what the word greenwashing means. */
+function InShort({ verdict, words }) {
+  // A big first letter would tear a name like BP or H&M apart.
+  const bigLetter = verdict.length > LONG_ENOUGH_FOR_A_BIG_LETTER && /^\p{Lu}\p{Ll}/u.test(verdict);
+  return (
+    <Section id="in-short" n={1} label="Summary" title="In short">
+      <p className={bigLetter ? "lede big-letter" : "lede"}>{verdict}</p>
+      <WordNotes words={words} />
+    </Section>
+  );
+}
+
+/** What stands behind the findings, one line for each. */
+function MoreDetails({ report }) {
   const { sources } = report;
   return (
-    <section className="more wrap" aria-labelledby="more-title">
-      <h2 id="more-title">More details</h2>
-      <div className="folds">
-        <Fold id="adds-up" title={report.addsUp ? `How we got ${report.score}` : "The five parts of the score"}>
-          <Parts report={report} explain={explain} />
+    <Section id="details" n={4} label="Sources and rules" title="More details">
+      {sources.length > 0 && (
+        <Fold id="sources" title={sources.length === 1 ? "The source" : `All ${sources.length} sources`}>
+          <Sources report={report} />
         </Fold>
-        {sources.length > 0 && (
-          <Fold id="sources" title={sources.length === 1 ? "The source" : `All ${sources.length} sources`}>
-            <Sources report={report} />
-          </Fold>
-        )}
-        <Fold id="rules" title="Laws and standards"><ReportRules report={report} /></Fold>
-        <Fold id="not-checked" title="What we did not check">
-          <ul className="lines" role="list">{report.notChecked.map(line => <li key={line}>{line}</li>)}</ul>
-        </Fold>
-        <Fold id="citation" title="How to quote this report"><Citation report={report} /></Fold>
-      </div>
-    </section>
+      )}
+      <Fold id="rules" title="Laws and standards"><ReportRules report={report} /></Fold>
+      <Fold id="not-checked" title="What we did not check">
+        <ul className="lines" role="list">{report.notChecked.map(line => <li key={line}>{line}</li>)}</ul>
+      </Fold>
+      <Fold id="citation" title="How to quote this report"><Citation report={report} /></Fold>
+    </Section>
   );
 }
 
@@ -184,25 +195,15 @@ function WhatNext({ compareTo }) {
   );
 }
 
+const foundTitle = ({ kind, company }) =>
+  (kind === "sample" ? `What ${company} says, and what we found` : "What we found");
+
 export function ReportView({ report, actions }) {
   const { state } = useLocation();
   const overThePage = useOverThePage();
   const { current, finding, open, step, close } = useSourcePanel(report);
   const isOpen = current !== null;
   const modal = isOpen && overThePage;
-
-  // The bar gets its line once the coloured band has scrolled away.
-  const band = useRef(null);
-  const [overWhite, setOverWhite] = useState(false);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return undefined;
-    const watcher = new IntersectionObserver(
-      ([entry]) => setOverWhite(!entry.isIntersecting),
-      { rootMargin: "-60px 0px 0px 0px" },
-    );
-    watcher.observe(band.current);
-    return () => watcher.disconnect();
-  }, []);
 
   const context = useMemo(() => ({ current, open }), [current, open]);
   const compareTo = `/compare?a=${encodeURIComponent(report.id)}&b=${report.id === "bp" ? "patagonia" : "bp"}`;
@@ -215,20 +216,28 @@ export function ReportView({ report, actions }) {
   return (
     <SourceContext value={context}>
       <div className="page" inert={modal}>
-        <SlimBar report={report} back={backTarget(state)} overWhite={overWhite}>
-          <Link to={compareTo}>Compare</Link>
+        <SiteHeader />
+        <SlimBar report={report} back={backTarget(state)}>
+          <Link className="quiet-btn" to={compareTo}>Compare</Link>
           <button className="quiet-btn" type="button" onClick={() => window.print()}>Save as PDF</button>
           {actions}
         </SlimBar>
         <main id="main" tabIndex={-1}>
-          <VerdictBand report={report} bandRef={band} />
-          <section className="sum wrap" aria-labelledby="sum-title">
-            <h2 className="vh" id="sum-title">What the number means</h2>
-            {report.score !== null && <ScoreScale company={report.company} score={report.score} />}
-            <WordNotes words={[GREENWASHING, ...inVerdict]} />
-          </section>
-          <Findings report={report} words={inFindings} explain={explain} />
-          <MoreDetails report={report} explain={explain} />
+          <VerdictBand report={report} />
+          <InShort verdict={report.verdict ?? "This report was stored without a summary."} words={[GREENWASHING, ...inVerdict]} />
+          <Section
+            id="adds-up"
+            n={2}
+            label="Points"
+            title={report.addsUp ? `How we got ${report.score}` : "The five parts of the score"}
+            note={`0 is best, ${PART_MAX} is worst`}
+          >
+            <Parts report={report} explain={explain} />
+          </Section>
+          <Section id="findings" n={3} label="Findings" title={foundTitle(report)}>
+            <Findings report={report} words={inFindings} explain={explain} />
+          </Section>
+          <MoreDetails report={report} />
           <WhatNext compareTo={compareTo} />
         </main>
         <SiteFooter />

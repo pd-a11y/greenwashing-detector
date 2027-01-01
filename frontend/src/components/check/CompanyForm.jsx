@@ -15,15 +15,16 @@ export function CompanyForm({ onCheck }) {
   }
 
   return (
-    <form onSubmit={submit} onFocus={wakeServer} noValidate>
+    <form className="row-form" onSubmit={submit} onFocus={wakeServer} noValidate>
       <CompanyField
         id="company"
         label="Company name"
+        placeholder="Company name, e.g. Shell"
         value={company}
         onText={value => setDraft({ company: value })}
         isMissing={isMissing("company")}
       >
-        <button className="btn" type="submit">Check</button>
+        <button className="btn" type="submit">Check <span aria-hidden="true">→</span></button>
       </CompanyField>
     </form>
   );

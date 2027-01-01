@@ -60,7 +60,7 @@ test("a check goes on while its visitor reads something else, and its report is 
   await checkClaim(page, "Nordwind Energy");
   await expect(page.getByRole("heading", { name: "Checking Nordwind Energy" })).toBeVisible();
 
-  await page.getByRole("link", { name: "GreenCheck", exact: true }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Greenwashing Detector" }).click();
   await expect(runLine(page)).toContainText("Checking Nordwind Energy.");
 
   // A second check would take the place of the first, so it has to wait.

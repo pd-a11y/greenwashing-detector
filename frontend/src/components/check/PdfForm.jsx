@@ -58,6 +58,35 @@ function Confirm({ pdf, isNew, onCheck, another }) {
   );
 }
 
+/** A big button that opens the browser's own dialog. A file can also be dropped on it. */
+function PickFile({ onClick, onFile }) {
+  const [isOver, setOver] = useState(false);
+
+  function over(event) {
+    event.preventDefault();   // or the browser would open the file itself
+    setOver(true);
+  }
+  function drop(event) {
+    event.preventDefault();
+    setOver(false);
+    const [dropped] = event.dataTransfer.files;
+    if (dropped) onFile(dropped);
+  }
+
+  return (
+    <button
+      className={isOver ? "pick-file over" : "pick-file"}
+      type="button"
+      onClick={onClick}
+      onDragOver={over}
+      onDragLeave={() => setOver(false)}
+      onDrop={drop}
+    >
+      <b>Choose a PDF</b> <span>or drop it here</span>
+    </button>
+  );
+}
+
 /**
  * @param onCheck called with the name and what to check
  * @param onPaste called when someone would rather paste the text
@@ -87,34 +116,37 @@ export function PdfForm({ onCheck, onPaste }) {
     event.target.value = "";   // or choosing the same file again would do nothing
   }
 
-  const picker = (label, look, problem) => (
+  const problem = PROBLEMS[file?.status];
+  const ask = () => input.current.click();
+  const another = (
     <button
-      key="pick"
-      className={look}
+      key="another"
+      className="quiet-btn"
       type="button"
       aria-describedby={problem ? "pdf-problem" : undefined}
-      onClick={() => input.current.click()}
+      onClick={ask}
     >
-      {label}
+      Choose another file
     </button>
   );
-  const problem = PROBLEMS[file?.status];
   const isGone = pdf && pdf.text === null;
 
   return (
     <>
       <input type="file" accept="application/pdf,.pdf" hidden ref={input} onChange={choose} />
       {pdf && !isGone ? (
-        <Confirm pdf={pdf} isNew={file !== null} onCheck={onCheck} another={picker("Choose another file", "quiet-btn tap")} />
+        <Confirm pdf={pdf} isNew={file !== null} onCheck={onCheck} another={another} />
       ) : (
         <div className="check-form">
           {file?.status === "reading" && <p className="say" role="status">Reading {file.name}…</p>}
           {isGone && <p className="say">Choose {pdf.name} again. Its text was too large to be kept.</p>}
           {problem && <p className="say" id="pdf-problem" role="alert">{problem}</p>}
-          <p className="acts">
-            {problem && <button className="btn" type="button" onClick={onPaste}>Paste the text instead</button>}
-            {file ? picker("Choose another file", "quiet-btn tap", problem) : picker("Choose a PDF", "btn")}
-          </p>
+          {file ? (
+            <p className="acts">
+              {problem && <button className="btn" type="button" onClick={onPaste}>Paste the text instead</button>}
+              {another}
+            </p>
+          ) : <PickFile onClick={ask} onFile={read} />}
           <WhereTextGoes />
         </div>
       )}

@@ -27,7 +27,7 @@ test("a PDF is read first, and checked only after the visitor confirms the name"
   await useOlderBrowser(page);
   const calls = watchServer(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Upload a PDF instead" }).click();
+  await page.getByRole("link", { name: "Upload a PDF" }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: "Baltic-Paper-Group.pdf",
     mimeType: "application/pdf",
@@ -53,4 +53,18 @@ test("a PDF is read first, and checked only after the visitor confirms the name"
   expect(text).toContain("62% of our fibre is recycled");
   expect(text).not.toContain("%PDF");
   await expectReport(page, { company: "Baltic Paper AG", ...MOCK });
+});
+
+test("a PDF can also be dropped on the button", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Upload a PDF" }).click();
+  const files = await page.evaluateHandle(data => {
+    const bytes = Uint8Array.from(atob(data), letter => letter.charCodeAt(0));
+    const carried = new DataTransfer();
+    carried.items.add(new File([bytes], "Nordwind-Energy.pdf", { type: "application/pdf" }));
+    return carried;
+  }, smallPdf(["Nordwind Energy runs on 80% renewable electricity."]).toString("base64"));
+  await page.getByRole("button", { name: /^Choose a PDF/ }).dispatchEvent("drop", { dataTransfer: files });
+  await expect(page.getByLabel("Company name")).toHaveValue("Nordwind Energy");
+  await expect(page.getByText("80% renewable electricity", { exact: false })).toBeVisible();
 });

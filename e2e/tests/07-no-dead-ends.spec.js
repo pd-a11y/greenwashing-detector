@@ -16,7 +16,7 @@ test("no link inside the site leads to an empty or missing page", async ({ page 
     const title = page.getByRole("heading", { level: 1 });
     await expect(title, address).toHaveCount(1);
     await expect(title, address).not.toHaveText(/^There is no (page|report)/);
-    await expect(page, address).toHaveTitle(/GreenCheck/);
+    await expect(page, address).toHaveTitle(/Greenwashing Detector/);
 
     const links = await page.locator("a[href]").evaluateAll(all => all.map(link => link.getAttribute("href")));
     expect(links.filter(href => href === "#" || href === ""), address).toEqual([]);
@@ -72,5 +72,5 @@ test("an address that names a part of a page opens it and leads there", async ({
   await page.goto("/reports/bp#finding-4");
   await expect(page.locator("#finding-4")).toBeInViewport();
   await expect(page.locator("#finding-1")).not.toBeInViewport();
-  await expect(page.getByRole("link", { name: "Back to GreenCheck" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Back to search" })).toHaveAttribute("href", "/");
 });

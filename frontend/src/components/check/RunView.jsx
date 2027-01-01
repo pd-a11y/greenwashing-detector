@@ -44,7 +44,7 @@ export function RunView({ run, onCancel }) {
         <div className="run-time">
           <Clock seconds={seconds} />
           {/* The second click of a double click on "Check" can land here. It means nothing. */}
-          <button className="quiet-btn tap" type="button" onClick={event => { if (event.detail < 2) onCancel(); }}>
+          <button className="quiet-btn" type="button" onClick={event => { if (event.detail < 2) onCancel(); }}>
             Cancel
           </button>
           <p className={run.lost ? "run-note lost" : "run-note"} role="status">{noteOn(run, seconds)}</p>
@@ -52,10 +52,10 @@ export function RunView({ run, onCancel }) {
         <p className="run-free">You can look at other pages of this site meanwhile.</p>
       </section>
       <section className="run wrap" aria-label="Steps">
-        <ol className="run-log" role="list" aria-live="polite">
+        <ol role="list" aria-live="polite">
           {workLog(run).map(({ name, found, state }, index) => (
             <li className={`run-step ${state}`} key={name} aria-current={state === "now" ? "step" : undefined} aria-atomic="true">
-              <span className="run-n" aria-hidden="true">{index + 1}</span>
+              <span className="run-n" aria-hidden="true">{`0${index + 1}`}</span>
               <span className="run-name">{name}</span>
               <span className="run-found">{found}</span>
               <span className="run-state">{state}</span>
@@ -63,8 +63,8 @@ export function RunView({ run, onCancel }) {
           ))}
         </ol>
         <div className="total">
-          <p>Score</p>
-          <p className="p-score"><span>Not scored yet</span></p>
+          <p className="label">Score</p>
+          <p>Not scored yet</p>
         </div>
       </section>
     </>

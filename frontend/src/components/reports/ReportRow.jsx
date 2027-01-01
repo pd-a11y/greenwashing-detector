@@ -23,7 +23,7 @@ export function ReportRow({ row, picked, onPick, onDelete, from, children }) {
   // Two checks of one company have the same name, so the date tells them apart.
   const whenId = isCheck ? `when-${row.id}` : undefined;
   return (
-    <li className="r-row">
+    <li className={onDelete ? "r-row mine" : "r-row"}>
       <label className="r-pick">
         <input
           type="checkbox"
@@ -41,17 +41,15 @@ export function ReportRow({ row, picked, onPick, onDelete, from, children }) {
       <p className={`r-score ${toneOf(row)}`}>
         {row.score !== null && <b>{row.score}</b>} <span>{riskWord(row.score)}</span>
       </p>
-      <p className="r-when">
-        <span id={whenId}>
-          {row.about ?? (row.when ? keepTogether(row.when) : "No date")}
-          {row.provisional && <span className="prov">Only a first impression</span>}
-        </span>
-        {onDelete && (
-          <button className="quiet-btn" type="button" onClick={onDelete}>
-            Delete<span className="vh"> the report on {[row.company, row.when].filter(Boolean).join(", ")}</span>
-          </button>
-        )}
+      <p className="r-when" id={whenId}>
+        {row.about ?? (row.when ? keepTogether(row.when) : "No date")}
+        {row.provisional && <span className="prov">Only a first impression</span>}
       </p>
+      {onDelete && (
+        <button className="quiet-btn r-delete" type="button" onClick={onDelete}>
+          Delete<span className="vh"> the report on {[row.company, row.when].filter(Boolean).join(", ")}</span>
+        </button>
+      )}
       {children}
     </li>
   );

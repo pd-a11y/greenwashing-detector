@@ -71,7 +71,7 @@ export const PARTS = [
 /** The worst score there is. */
 export const SCORE_MAX = PARTS.length * PART_MAX;
 
-export const TONES = { low: "mint", medium: "yellow", high: "coral" };
+export const TONES = { low: "ok", medium: "warn", high: "bad" };
 
 const levelOf = (value, limits) => {
   if (typeof value !== "number" || !Number.isFinite(value)) return null;

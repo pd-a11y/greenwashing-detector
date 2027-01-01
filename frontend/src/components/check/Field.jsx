@@ -32,7 +32,7 @@ export function TextField({ id, label, lines, error, hint, onText, children, ...
   const Control = lines ? "textarea" : "input";
   const about = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ");
   return (
-    <div className="check-field">
+    <div>
       <label className="field-label" htmlFor={id}>{label}</label>
       <div className="field">
         <Control

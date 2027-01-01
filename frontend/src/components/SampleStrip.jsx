@@ -1,4 +1,4 @@
-// The five sample reports as five coloured fields, below the search field.
+// The five sample reports as five cards: who it is, the score and what it means.
 import { riskWord, TONES } from "../lib/parts.js";
 import { SAMPLES } from "../lib/samples.js";
 import { Link } from "../router.jsx";
@@ -8,8 +8,8 @@ const MADE_ON = [...new Set(SAMPLES.map(sample => sample.date))].join(" and ");
 /** @param from the page this is on, so a report leads back to it */
 export function SampleStrip({ from }) {
   return (
-    <section className="reports-strip" aria-labelledby="samples-title" id="samples">
-      <h2 className="wrap" id="samples-title">Or pick one of these five</h2>
+    <section className="block wrap" aria-labelledby="samples-title" id="samples">
+      <h2 id="samples-title">Five examples</h2>
       <ul className="strip" role="list">
         {SAMPLES.map(({ id, company, about, score, level, path }) => (
           <li key={id}>
@@ -22,7 +22,7 @@ export function SampleStrip({ from }) {
           </li>
         ))}
       </ul>
-      <p className="wrap strip-note">
+      <p className="strip-note">
         0 is best, 100 is worst. These five are examples from {MADE_ON}, not live checks.
       </p>
     </section>

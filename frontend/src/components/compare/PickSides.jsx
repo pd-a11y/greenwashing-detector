@@ -9,7 +9,7 @@ function PickSide({ label, value, missing, groups, onChange }) {
   const id = useId();
   const listed = groups.some(({ options }) => options.some(option => option.id === value));
   return (
-    <div className="vs-pick">
+    <div>
       <label className="field-label" htmlFor={id}>{label}</label>
       <div className="field">
         <select id={id} value={value} onChange={event => onChange(event.target.value)}>

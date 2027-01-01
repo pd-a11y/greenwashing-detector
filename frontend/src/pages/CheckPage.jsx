@@ -2,13 +2,11 @@
 // it ends without a score. With a score it becomes the report, see RunLine.jsx.
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { Link, navigate, useLocation } from "../router.jsx";
+import { navigate, useLocation } from "../router.jsx";
 import { wakeServer } from "../api/client.js";
 import { LIVE_CHECKS } from "../config.js";
 import { notice } from "../notice.js";
-import {
-  forgetFailure, forgetRun, runUnderWay, sawFailure, startRun, tryAgain, useRun,
-} from "../lib/checkRun.js";
+import { forgetFailure, forgetRun, sawFailure, tryAgain, useRun } from "../lib/checkRun.js";
 import { explainFailure } from "../lib/failures.js";
 import { focusHeading } from "../lib/focusHeading.js";
 import { sampleByName } from "../lib/samples.js";
@@ -22,28 +20,17 @@ import { LookUp } from "../components/check/LookUp.jsx";
 import { PdfForm } from "../components/check/PdfForm.jsx";
 import { RunFailed } from "../components/check/RunFailed.jsx";
 import { RunView } from "../components/check/RunView.jsx";
-
-const WAYS = [
-  { type: "company", to: "/check", label: "Company name" },
-  { type: "claim", to: "/check?with=claim", label: "Paste a text" },
-  { type: "pdf", to: "/check?with=pdf", label: "Upload a PDF" },
-];
-const wayOf = search => {
-  const asked = new URLSearchParams(search).get("with");
-  return WAYS.find(way => way.type === asked) || WAYS[0];
-};
+import { beginCheck, wayAddress, wayOf } from "../components/check/ways.js";
+import { Ways } from "../components/check/Ways.jsx";
 
 /** The five samples need no check: their names lead straight to the report. */
 function checkCompany(company, replace = false) {
   const sample = sampleByName(company);
-  const first = runUnderWay();
   if (sample) {
     setDraft({ company: "" });
     navigate(sample.path, { replace, state: { from: "/check" } });
-  } else if (!first) {
-    startRun(company, { type: "company" });
-  } else if (first.company !== company) {
-    notice(`One check at a time. ${first.company} is still being checked.`);
+  } else {
+    beginCheck(company, { type: "company" });
   }
 }
 
@@ -91,20 +78,12 @@ function WaysToStart({ way }) {
     <>
       <section className="page-head wrap">
         <h1>Check a company</h1>
-        <nav className="ways" aria-label="Ways to start">
-          <ul role="list">
-            {WAYS.map(({ type, to, label }) => (
-              <li key={type}>
-                <Link to={to} replace aria-current={type === way.type ? "page" : undefined}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <Ways page="/check" way={way} />
       </section>
       <div className="check wrap">
         {way.type === "company" && <CompanyForm onCheck={checkCompany} />}
-        {way.type === "claim" && <ClaimForm onCheck={startRun} />}
-        {way.type === "pdf" && <PdfForm onCheck={startRun} onPaste={pasteInstead} />}
+        {way.type === "claim" && <ClaimForm onCheck={beginCheck} />}
+        {way.type === "pdf" && <PdfForm onCheck={beginCheck} onPaste={pasteInstead} />}
       </div>
     </>
   );
@@ -115,7 +94,7 @@ function LiveCheck() {
   const run = useRun();
   const view = viewOf(run);
   const focusOn = useFocusOnChange(view);
-  useTitle(`${titleOf(view, run)} | GreenCheck`);
+  useTitle(`${titleOf(view, run)} | Greenwashing Detector`);
 
   // Home, and "Check again" in Reports, send people here to start at once. That
   // is taken out of the history entry, so Back or a reload can't start it again.
@@ -134,7 +113,7 @@ function LiveCheck() {
   function show(type, field = null) {
     focusOn(field);
     forgetRun();
-    navigate(WAYS.find(way => way.type === type).to, { replace: true });
+    navigate(wayAddress("/check", type), { replace: true });
   }
 
   function cancel() {
@@ -163,7 +142,7 @@ function LiveCheck() {
 
 /** Without live checks this address still has the field and the five samples, as Home does. */
 function ChecksAreOff() {
-  useTitle("Check a company | GreenCheck");
+  useTitle("Check a company | Greenwashing Detector");
   return (
     <Page>
       <section className="page-head wrap">

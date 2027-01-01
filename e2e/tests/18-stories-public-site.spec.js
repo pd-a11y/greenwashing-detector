@@ -10,6 +10,7 @@ test.use({ baseURL: "http://127.0.0.1:5174" }); // the site without a server: VI
 
 const [bp, patagonia, shell, tesla] = ["BP", "Patagonia", "Shell", "Tesla"].map(sample);
 const field = page => page.getByLabel("Company name");
+const toTry = (page, company) => page.getByRole("list", { name: "Try:" }).getByRole("link", { name: company });
 const tile = (page, company) => page.locator("#samples").getByRole("link", { name: company });
 const heading = page => page.getByRole("heading", { level: 1 });
 const menu = (page, name) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name });
@@ -43,10 +44,10 @@ test("I have never heard of BP. I type the name and see who it is, how big the r
 test("I don't know what to type. I pick a company, and then I look at another one", async ({ page }) => {
   await page.goto("/");
   for (const company of [bp, patagonia, shell, tesla]) {
-    await expect(tile(page, company.company)).toBeInViewport();
+    await expect(toTry(page, company.company)).toBeInViewport();
     await expect(tile(page, company.company)).toContainText(String(company.score));
   }
-  await tile(page, "Tesla").click();
+  await toTry(page, "Tesla").click();
   await expectReport(page, tesla);
   await says(page, "Tesla is a US company that makes electric cars.");
 
@@ -55,7 +56,7 @@ test("I don't know what to type. I pick a company, and then I look at another on
   await lookUp(page, "Patagonia, Inc.");
   await expectReport(page, patagonia);
   await page.getByRole("link", { name: /^Back/ }).click();
-  await expect(heading(page)).toHaveText("Is this company as green as it says?");
+  await expect(heading(page)).toHaveText("Greenwashing Detector");
 });
 
 test("My company is not there. The site says so, helps with a wrong letter, and leaves me a way on", async ({ page }) => {
@@ -64,7 +65,7 @@ test("My company is not there. The site says so, helps with a wrong letter, and 
   const answer = page.getByRole("alert");
   await expect(answer).toHaveText("We have no report on IKEA. This demo has five companies. Pick one below.");
   await expect(page).toHaveURL("/");
-  await expect(tile(page, "Patagonia")).toBeInViewport();
+  await expect(toTry(page, "Patagonia")).toBeInViewport();
 
   // Typing takes the old answer away. A near miss is asked about, never opened by itself.
   await field(page).fill("Telsa");
@@ -104,7 +105,7 @@ test("I don't believe it. I open the proof, and get back to where I was", async 
   await expect(source).toBeInViewport();
 
   // The number can be followed too, down to the last source.
-  await show(page, `How we got ${shell.score}`);
+  await expect(page.getByRole("heading", { name: `How we got ${shell.score}` })).toBeVisible();
   const points = await page.locator("#adds-up .part .p-score b").allTextContents();
   expect(points.reduce((sum, value) => sum + Number(value), 0)).toBe(shell.score);
   await show(page, `All ${shell.evidence.length} sources`);
@@ -257,6 +258,10 @@ test("I use only the keyboard", async ({ page }) => {
   await expectReport(page, shell);
   await expect(heading(page)).toBeFocused();
 
+  await tabTo(page.getByRole("button", { name: /^Why \d+\? Unclear goals$/ }));
+  await page.keyboard.press("Space");
+  await expect(page.locator("#part-specificity .mine")).toBeVisible();
+
   await tabTo(page.getByRole("button", { name: /of finding 1$/ }));
   await page.keyboard.press("Enter");
   const source = page.locator("#finding-1 .srcs a").first();
@@ -265,10 +270,6 @@ test("I use only the keyboard", async ({ page }) => {
   await expect(page.getByRole("dialog").getByRole("button", { name: "Close" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(source).toBeFocused();
-
-  await tabTo(page.getByRole("button", { name: `How we got ${shell.score}` }));
-  await page.keyboard.press("Space");
-  await expect(page.locator("#adds-up .part").first()).toBeVisible();
 });
 
 test.describe("on a phone", () => {
@@ -279,14 +280,14 @@ test.describe("on a phone", () => {
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.goto("/");
     await expect(field(page)).toBeInViewport();
-    await expect(tile(page, "Patagonia")).toBeInViewport();
+    await expect(toTry(page, "Patagonia")).toBeInViewport();
     await fits();
 
     // The answer takes the focus out of the field, so the phone puts its keyboard away.
     await lookUp(page, "IKEA");
     await says(page, "We have no report on IKEA.");
     await expect(field(page)).not.toBeFocused();
-    await tile(page, "Patagonia").tap();
+    await toTry(page, "Patagonia").tap();
     await expectReport(page, patagonia);
     await fits();
 

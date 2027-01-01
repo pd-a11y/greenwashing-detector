@@ -61,7 +61,7 @@ export function ComparePage() {
   const groups = groupsOf(here, same ? [first.report] : [first.report, second.report]);
   const others = pairs.filter(({ ids }) => !samePair(ids, [a, b]));
   const title = comparison?.title ?? "Compare two companies";
-  useTitle(`${title} | GreenCheck`);
+  useTitle(`${title} | Greenwashing Detector`);
 
   // An address without two ids gets them, so it can be shared as it stands.
   useEffect(() => {
@@ -92,8 +92,9 @@ export function ComparePage() {
   return (
     <Page>
       <section className="page-head wrap">
+        <p className="label">Side by side</p>
         <h1 tabIndex={-1} ref={heading}>{title}</h1>
-        <p className="verdict vs-say" role="status">{same ? "Pick two different ones." : comparison?.conclusion}</p>
+        <p className="lead vs-say" role="status">{same ? "Pick two different ones." : comparison?.conclusion}</p>
       </section>
       <PickSides
         ids={comparison ? comparison.sides.map(side => side.report.id) : [a, b]}
@@ -104,11 +105,9 @@ export function ComparePage() {
       {!same && <ScoreFields sides={sides} from={address} />}
       {comparison?.parts.length > 0 && <PartBars comparison={comparison} />}
       {comparison?.sides.every(side => side.report.score !== null) && (
-        <section className="more wrap" aria-labelledby="more-title">
+        <section className="block wrap" aria-labelledby="more-title">
           <h2 id="more-title">More details</h2>
-          <div className="folds">
-            <Fold id="findings" title="What we found on both"><BothFindings sides={comparison.sides} /></Fold>
-          </div>
+          <Fold id="findings" title="What we found on both"><BothFindings sides={comparison.sides} /></Fold>
         </section>
       )}
       {others.length > 0 && <ComparedBefore pairs={others} onClear={clear} />}

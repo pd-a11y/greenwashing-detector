@@ -32,13 +32,14 @@ const LEFT_OUT = [
 const CHECKED_ON = [...new Set(SAMPLES.map(sample => sample.date))].join(" and ");
 
 export function HowItWorksPage() {
-  useTitle("How it works | GreenCheck");
+  useTitle("How it works | Greenwashing Detector");
   return (
     <Page>
       <section className="page-head wrap">
+        <p className="label">In plain words</p>
         <h1>How it works</h1>
         <p className="lead">
-          Greenwashing means looking greener than you are. GreenCheck gives every company a number
+          Greenwashing means looking greener than you are. We give every company a number
           for that risk. 0 is best, 100 is worst.
         </p>
       </section>
@@ -63,58 +64,56 @@ export function HowItWorksPage() {
         <ul className="body lines" role="list">{KEEP_IN_MIND.map(line => <li key={line}>{line}</li>)}</ul>
       </section>
 
-      <section className="more wrap" aria-labelledby="more-title">
+      <section className="block wrap" aria-labelledby="more-title">
         <h2 id="more-title">More details</h2>
-        <div className="folds">
-          <Fold id="points" title="How the points are given">
-            <p className="say">
-              Each question gets 0 to {PART_MAX} points. 0 to {PART_LIMITS.low} is low, {PART_LIMITS.low + 1} to{" "}
-              {PART_LIMITS.medium} is medium, {PART_LIMITS.medium + 1} to {PART_MAX} is high.
-            </p>
-            <PartLevels />
-          </Fold>
-          <Fold id="weight" title="How strong a source is"><SourceWeight /></Fold>
-          <Fold id="no-score" title="When there is no number">
-            <p className="say">
-              There is no number when we can’t read any page of the company, when the text says too
-              little about the environment, or when the AI gives no answer. We never show 0 instead.
-            </p>
-          </Fold>
-          <Fold id="left-out" title="What it does not read">
-            <ul className="lines" role="list">{LEFT_OUT.map(line => <li key={line}>{line}</li>)}</ul>
-          </Fold>
-          <Fold id="samples" title="How the five examples were made">
-            <p className="say">
-              They are not live checks. On {CHECKED_ON} an AI collected the facts and checked them
-              against the linked sources. It then gave the points three times, each time without seeing
-              the others. Each part shows the middle one.
-            </p>
-            <p><Link className="tap" to="/reports">See the examples</Link></p>
-          </Fold>
-          <Fold id="rules" title="Laws and standards"><RelatedRules /></Fold>
-          <Fold id="hood" title="For developers">
-            <ul className="lines" role="list">
-              <li>
-                <b>Several language models in a chain</b>, tried one after the other. If every one
-                fails, there is no score at all.
-              </li>
-              <li>
-                <b>{FACTS.testCases} test cases</b>: {FACTS.scoringCases} for the scoring,{" "}
-                {FACTS.trickCases} of them tricks with hidden instructions, and {FACTS.refusalCases}{" "}
-                for text it should turn away.
-              </li>
-              <li>
-                <b>{FACTS.browserTests} browser tests</b> that start all three services together, with
-                stand-ins for the AI, the search and the database.
-              </li>
-              <li>
-                The scale, the weights and the vocabulary live <b>outside the engine</b>. A small
-                second set, for privacy policies, already runs through the same code in the tests.
-              </li>
-            </ul>
-            <p><a className="tap" href={REPO_URL}>Read the code on GitHub</a></p>
-          </Fold>
-        </div>
+        <Fold id="points" title="How the points are given">
+          <p className="say">
+            Each question gets 0 to {PART_MAX} points. 0 to {PART_LIMITS.low} is low, {PART_LIMITS.low + 1} to{" "}
+            {PART_LIMITS.medium} is medium, {PART_LIMITS.medium + 1} to {PART_MAX} is high.
+          </p>
+          <PartLevels />
+        </Fold>
+        <Fold id="weight" title="How strong a source is"><SourceWeight /></Fold>
+        <Fold id="no-score" title="When there is no number">
+          <p className="say">
+            There is no number when we can’t read any page of the company, when the text says too
+            little about the environment, or when the AI gives no answer. We never show 0 instead.
+          </p>
+        </Fold>
+        <Fold id="left-out" title="What it does not read">
+          <ul className="lines" role="list">{LEFT_OUT.map(line => <li key={line}>{line}</li>)}</ul>
+        </Fold>
+        <Fold id="samples" title="How the five examples were made">
+          <p className="say">
+            They are not live checks. On {CHECKED_ON} an AI collected the facts and checked them
+            against the linked sources. It then gave the points three times, each time without seeing
+            the others. Each part shows the middle one.
+          </p>
+          <p><Link className="tap" to="/reports">See the examples</Link></p>
+        </Fold>
+        <Fold id="rules" title="Laws and standards"><RelatedRules /></Fold>
+        <Fold id="hood" title="For developers">
+          <ul className="lines" role="list">
+            <li>
+              <b>Several language models in a chain</b>, tried one after the other. If every one
+              fails, there is no score at all.
+            </li>
+            <li>
+              <b>{FACTS.testCases} test cases</b>: {FACTS.scoringCases} for the scoring,{" "}
+              {FACTS.trickCases} of them tricks with hidden instructions, and {FACTS.refusalCases}{" "}
+              for text it should turn away.
+            </li>
+            <li>
+              <b>{FACTS.browserTests} browser tests</b> that start all three services together, with
+              stand-ins for the AI, the search and the database.
+            </li>
+            <li>
+              The scale, the weights and the vocabulary live <b>outside the engine</b>. A small
+              second set, for privacy policies, already runs through the same code in the tests.
+            </li>
+          </ul>
+          <p><a className="tap" href={REPO_URL}>Read the code on GitHub</a></p>
+        </Fold>
       </section>
     </Page>
   );

@@ -4,7 +4,7 @@ import { StateMessage } from "../components/StateMessage.jsx";
 import { useTitle } from "../lib/useTitle.js";
 
 export function NotFoundPage() {
-  useTitle("Page not found | GreenCheck");
+  useTitle("Page not found | Greenwashing Detector");
   return (
     <Page>
       <section className="page-head wrap">

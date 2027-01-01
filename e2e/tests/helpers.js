@@ -53,7 +53,7 @@ export async function lookUp(page, company) {
   await page.getByRole("button", { name: "Check", exact: true }).click();
 }
 
-/** Open one of the closed lines, such as "How we got 50". */
+/** Open one of the closed lines, such as "Laws and standards". */
 export async function show(page, title) {
   const line = page.getByRole("button", { name: title });
   await expect(line).toHaveAttribute("aria-expanded", "false");
@@ -68,7 +68,7 @@ export const showDetails = (page, number) =>
 /** Paste what a company said, and start the check. */
 export async function checkClaim(page, company, text = claimOf(company)) {
   await page.goto("/");
-  await page.getByRole("link", { name: "Paste a text instead" }).click();
+  await page.getByRole("link", { name: "Paste a text" }).click();
   await page.getByLabel("Which company said this?").fill(company);
   await page.getByLabel("What did they say?").fill(text);
   await page.getByRole("button", { name: "Check this text" }).click();
