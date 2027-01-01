@@ -1,6 +1,6 @@
 // e2e/playwright.config.js
 //
-// Browser-level end-to-end tests for GreenCheck.
+// Browser-level end-to-end tests for the whole project.
 //
 // `webServer` starts what also runs in production — no mocked fetch, no
 // TestClient shortcuts:

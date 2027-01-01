@@ -1,5 +1,6 @@
-// The findings: what the company says next to what we found. Each one starts
-// with a short sentence. The whole text and its sources open on demand.
+// The findings, one card each: what the company says next to what we found.
+// Every card starts with a short sentence. The whole text and its sources open
+// on demand.
 import { useId } from "react";
 import { useOpen } from "../../router.jsx";
 import { opening } from "../../lib/limits.js";
@@ -62,7 +63,7 @@ function More({ finding, report, numbers, pages = [], rules = [], children }) {
   ].filter(Boolean));
   return (
     <>
-      <button className="quiet-btn tap more-btn" type="button" aria-expanded={open} aria-controls={id} onClick={toggle}>
+      <button className="quiet-btn more-btn" type="button" aria-expanded={open} aria-controls={id} onClick={toggle}>
         {open ? `Hide ${what.toLowerCase()}` : what}<span className="vh"> of finding {finding.n}</span>
       </button>
       <div className="more-body" id={id} hidden={!open}>
@@ -74,12 +75,17 @@ function More({ finding, report, numbers, pages = [], rules = [], children }) {
   );
 }
 
-function Strip({ as: Heading, tone, word, n, of }) {
+/** A card with the colour of the result on its edge. `level` is how serious an AI found it. */
+function Card({ as: Heading, tone, word, level, n, of, children }) {
   return (
-    <Heading className={`call ${tone}`}>
-      <span>{word}</span>
-      <span className="no"><span className="vh">Finding </span>{n} of {of}</span>
-    </Heading>
+    <div className={`card ${tone}`}>
+      <Heading className="card-head">
+        <span className="no"><span className="vh">Finding </span>{n} of {of}<span className="vh">: </span></span>
+        <span className="card-word">{word}</span>
+        {level && <><span className="vh">, </span><span className="tag">{level}</span></>}
+      </Heading>
+      {children}
+    </div>
   );
 }
 
@@ -89,8 +95,7 @@ function PairFinding({ finding, report, words, explain, as }) {
   const { word, tone } = VERDICTS[finding.verdict];
   const numbers = [...new Set([...claim.sources, ...record.sources])].sort((a, b) => a - b);
   return (
-    <>
-      <Strip as={as} tone={tone} word={word} n={finding.n} of={report.findings.length} />
+    <Card as={as} tone={tone} word={word} n={finding.n} of={report.findings.length}>
       <div className="cols">
         <div className="side claim">
           <p className="when">{claim.when}</p>
@@ -106,16 +111,15 @@ function PairFinding({ finding, report, words, explain, as }) {
           </More>
         </div>
       </div>
-    </>
+    </Card>
   );
 }
 
 /** A finding from a live check: the model's own sentence, and where it can be checked. */
 function NoteFinding({ finding, report, words, as }) {
-  const word = finding.level ? `${finding.title}, ${finding.level}` : finding.title;
+  const { title, level, n } = finding;
   return (
-    <>
-      <Strip as={as} tone={finding.level ? TONES[finding.level] : "bare"} word={word} n={finding.n} of={report.findings.length} />
+    <Card as={as} tone={level ? TONES[level] : "bare"} word={title} level={level} n={n} of={report.findings.length}>
       <div className="cols one">
         <div className="side">
           <p className="words">{finding.text}</p>
@@ -126,14 +130,14 @@ function NoteFinding({ finding, report, words, as }) {
           <More finding={finding} report={report} numbers={finding.sources} pages={finding.pages} />
         </div>
       </div>
-    </>
+    </Card>
   );
 }
 
 /**
  * @param words   the hard words that come up here first, see explainOnce()
  * @param explain gives the hard words of the text behind "Details", see newWords()
- * @param as      the heading element of the coloured strip
+ * @param as      the heading element of the card
  */
 export function Finding({ words = [], explain = () => [], as = "h3", ...rest }) {
   const Kind = rest.finding.type === "pair" ? PairFinding : NoteFinding;
@@ -150,11 +154,11 @@ function Pasted({ text }) {
   const [open, toggle] = useOpen("pasted");
   const isLong = text.length > FOLDED;
   return (
-    <div className={isLong ? "pasted long" : "pasted"}>
+    <div className="pasted">
       <p className="when">You pasted this</p>
       <blockquote className="words">{quoted(open ? text : opening(text, FOLDED))}</blockquote>
       {isLong && (
-        <button className="quiet-btn tap" type="button" aria-expanded={open} onClick={toggle}>
+        <button className="quiet-btn more-btn" type="button" aria-expanded={open} onClick={toggle}>
           {open ? "Show less" : "Show all of it"}
         </button>
       )}
@@ -164,25 +168,23 @@ function Pasted({ text }) {
 
 /** @param words for each finding, the hard words that come up there first */
 export function Findings({ report, words, explain }) {
-  const paired = report.kind === "sample";
-  if (report.findings.length === 0 && !report.pasted) {
+  const { findings, sources, pasted } = report;
+  if (findings.length === 0 && !pasted) {
     return (
-      <section className="findings wrap" id="findings">
-        <h2>What we found</h2>
+      <>
         <p className="say findings-none">
           We found nothing to question in what we read. That doesn’t prove the claims are true.
         </p>
-        {report.sources.length > 0 && <p><a className="tap" href="#sources">See the sources</a></p>}
-      </section>
+        {sources.length > 0 && <p><a className="tap" href="#sources">See the sources</a></p>}
+      </>
     );
   }
   return (
-    <section className="findings wrap" id="findings">
-      <h2>{paired ? `What ${report.company} says, and what we found` : "What we found"}</h2>
-      {report.pasted && <Pasted text={report.pasted} />}
-      {report.findings.length > 0 ? (
+    <>
+      {pasted && <Pasted text={pasted} />}
+      {findings.length > 0 ? (
         <ol className="pairs" role="list">
-          {report.findings.map((finding, index) => (
+          {findings.map((finding, index) => (
             <li className="pair" id={`finding-${finding.n}`} key={finding.n}>
               <Finding finding={finding} report={report} words={words[index]} explain={explain} />
             </li>
@@ -193,6 +195,6 @@ export function Findings({ report, words, explain }) {
           We found nothing to question in this text. That doesn’t prove the claim is true.
         </p>
       )}
-    </section>
+    </>
   );
 }

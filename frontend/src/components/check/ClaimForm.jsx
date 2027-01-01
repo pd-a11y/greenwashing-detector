@@ -26,7 +26,7 @@ export function ClaimForm({ onCheck }) {
       <TextField
         id="claim"
         label="What did they say?"
-        lines={8}
+        lines={5}
         value={text}
         onText={value => setDraft({ text: value })}
         error={isMissing("claim") && "Paste the text you want to check."}

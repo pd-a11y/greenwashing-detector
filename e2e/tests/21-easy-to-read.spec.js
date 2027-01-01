@@ -1,24 +1,29 @@
-// 21: Everything can be read: white on the dark green of the first screen, black
-// on white, and on paper. Whoever uses the keyboard always sees where they are.
+// 21: Everything can be read: white on the dark green of the first screen, dark
+// on light, and on paper. Whoever uses the keyboard always sees where they are.
 //
 // The limits are those of WCAG 2.2, level AA: a contrast of 4.5 for words, and
-// of 3 for the line around what has the focus.
+// of 3 for big ones and for the line around what has the focus.
 import { test, expect } from "@playwright/test";
 import { lookUp } from "./helpers.js";
 
 test.use({ baseURL: "http://127.0.0.1:5174" }); // the site without a server: VITE_LIVE_CHECKS=false
 
-const GREEN = "rgb(18, 56, 43)";
+const GREEN = "rgb(31, 45, 36)";
+const WHITE = "rgb(255, 255, 255)";
+const BIG = 24;   // pixels
 const header = page => page.getByRole("banner");
 
-/** Every word on screen, and the line around what has the focus: { what, colour, ground }. */
+/** Every word on screen with its size, and the line around what has the focus: { what, colour, ground }. */
 const drawn = page => page.evaluate(() => {
   const groundOf = element => {
     const { backgroundColor } = getComputedStyle(element);
     if (backgroundColor !== "rgba(0, 0, 0, 0)") return backgroundColor;
     return element.parentElement ? groundOf(element.parentElement) : "rgb(255, 255, 255)";
   };
-  const word = (what, element) => ({ what, colour: getComputedStyle(element).color, ground: groundOf(element) });
+  const word = (what, element) => {
+    const { color, fill, fontSize } = getComputedStyle(element);
+    return { what, colour: element instanceof SVGElement ? fill : color, size: parseFloat(fontSize), ground: groundOf(element) };
+  };
 
   const words = [...document.querySelectorAll("input")].map(field => word(field.value, field));
   const texts = document.createTreeWalker(document.getElementById("root"), NodeFilter.SHOW_TEXT);
@@ -52,7 +57,7 @@ const contrast = ({ colour, ground }) => {
 async function expectReadable(page) {
   const { words } = await drawn(page);
   expect(words.length).toBeGreaterThan(20);
-  expect(words.filter(word => contrast(word) < 4.5)).toEqual([]);
+  expect(words.filter(word => contrast(word) < (word.size >= BIG ? 3 : 4.5))).toEqual([]);
 }
 
 test("The first screen is dark green. I can read all of it, also what I type and what it answers", async ({ page }) => {
@@ -71,9 +76,9 @@ test("The first screen is dark green. I can read all of it, also what I type and
   await expect(page.getByRole("alert")).toHaveText("Enter a company name.");
   await expectReadable(page);
 
-  // Paper leaves the green out, so the words have to be black there.
+  // Paper leaves the green out, so the words have to be dark there.
   await page.emulateMedia({ media: "print" });
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(17, 17, 17)");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", "rgb(15, 26, 20)");
   await expect(first).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expectReadable(page);
 });
@@ -87,26 +92,29 @@ test("On a tablet one of the five samples needs an extra line, and all are still
   expect(new Set(heights).size).toBe(1);
 });
 
-test("Only Home is green. The other pages stay white, and so does the bar of a phone's browser", async ({ page }) => {
+test("Only Home is green. The other pages are light, and so is the bar of a phone's browser", async ({ page }) => {
   const bar = page.locator('meta[name="theme-color"]');
   await page.goto("/");
-  await expect(bar).toHaveAttribute("content", "#12382b");
+  await expect(bar).toHaveAttribute("content", "#1f2d24");
   for (const name of ["Reports", "Compare", "How it works"]) {
     await header(page).getByRole("link", { name }).click();
-    await expect(header(page)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(header(page)).toHaveCSS("background-color", WHITE);
     await expect(bar).toHaveAttribute("content", "#ffffff");
     await expectReadable(page);
   }
-  await header(page).getByRole("link", { name: "GreenCheck" }).click();
+  await page.goto("/reports/tesla");
+  await expect(bar).toHaveAttribute("content", "#ffffff");
+  await expectReadable(page);
+  await header(page).getByRole("link", { name: "Greenwashing Detector" }).click();
   await expect(header(page)).toHaveCSS("background-color", GREEN);
-  await expect(bar).toHaveAttribute("content", "#12382b");
+  await expect(bar).toHaveAttribute("content", "#1f2d24");
 });
 
 test("I use the keyboard, and see at every stop where I am", async ({ page }) => {
   await page.goto("/");
   const last = page.locator("#samples").getByRole("link", { name: "Tesla" });
   const stops = [];
-  while (stops.length < 20 && !(await last.evaluate(element => element === document.activeElement))) {
+  while (stops.length < 30 && !(await last.evaluate(element => element === document.activeElement))) {
     await page.keyboard.press("Tab");
     stops.push((await drawn(page)).line);
   }

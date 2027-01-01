@@ -28,7 +28,7 @@ export function RunFailed({ run, can }) {
         action={next === "later"
           ? <Link className="btn" to="/reports">See the examples</Link>
           : button("btn", steps[next])}
-        other={<>{alsoAgain && button("quiet-btn tap", steps.again)}{button("quiet-btn tap", ["Start over", can.startOver])}</>}
+        other={<>{alsoAgain && button("quiet-btn", steps.again)}{button("quiet-btn", ["Start over", can.startOver])}</>}
       >
         <p>{text}</p>
         {site && (

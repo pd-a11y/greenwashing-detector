@@ -72,10 +72,10 @@ function NoReport({ status, reason, company, inputType, details, again }) {
 }
 
 const titleOf = ({ status, report }) => {
-  if (status !== "ready") return "Report | GreenCheck";
+  if (status !== "ready") return "Report | Greenwashing Detector";
   return report.score === null
-    ? `${report.company}, not scored | GreenCheck`
-    : `${report.company}, ${report.score}, ${report.level} risk | GreenCheck`;
+    ? `${report.company}, not scored | Greenwashing Detector`
+    : `${report.company}, ${report.score}, ${report.level} risk | Greenwashing Detector`;
 };
 
 export function ReportPage({ id }) {

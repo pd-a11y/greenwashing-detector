@@ -9,7 +9,7 @@ test.use({ baseURL: "http://127.0.0.1:5174" }); // the same site with VITE_LIVE_
 test("nothing asks the server, and no page offers what only a server can do", async ({ page }) => {
   const calls = watchServer(page);
 
-  for (const address of ["/", "/check", "/check?with=claim", "/check?with=pdf"]) {
+  for (const address of ["/", "/?with=claim", "/?with=pdf", "/check", "/check?with=claim", "/check?with=pdf"]) {
     await page.goto(address);
     await expect(page.getByRole("textbox"), address).toHaveCount(1);
     await expect(page.locator('input[type="file"]'), address).toHaveCount(0);

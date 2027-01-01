@@ -20,7 +20,7 @@ describe("vercel.json", () => {
   });
 
   it("leaves files and the server alone", () => {
-    ["/assets/index-abc.js", "/fonts/SchibstedGrotesk.woff2", "/api/history"]
+    ["/assets/index-abc.js", "/fonts/Newsreader.woff2", "/api/history"]
       .forEach(path => expect(answersWithThePage(path)).toBe(false));
   });
 
@@ -38,9 +38,12 @@ describe("index.html", () => {
     local.forEach(path => expect(existsSync(file(`public${path}`)), path).toBe(true));
   });
 
-  it("has an icon on the same green as Home's first screen", () => {
-    const [, green] = readFileSync(file("src/styles/tokens.css"), "utf8").match(/--green: (#\w+);/);
-    expect(readFileSync(file("public/favicon.svg"), "utf8")).toContain(`fill="${green}"`);
+  it("has the mark of the header as its icon, on the same green", () => {
+    const icon = readFileSync(file("public/favicon.svg"), "utf8");
+    const [, green] = readFileSync(file("src/styles/tokens.css"), "utf8").match(/--accent: (#\w+);/);
+    const [, drawing] = readFileSync(file("src/components/Shell.jsx"), "utf8").match(/<path d="([^"]+)"/);
+    expect(icon).toContain(`fill="${green}"`);
+    expect(icon).toContain(`d="${drawing}"`);
   });
 
   it("has a title, a description and a picture for shared links", () => {

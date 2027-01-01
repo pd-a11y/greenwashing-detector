@@ -346,7 +346,7 @@ export function liveReport(payload, input = null) {
 /** A citation that is ready to copy. */
 export function citationOf(report) {
   const level = report.level ? `${report.level} risk of greenwashing` : "not scored";
-  const what = report.kind === "sample" ? "GreenCheck example report" : "GreenCheck live report";
+  const what = report.kind === "sample" ? "Greenwashing Detector, example report" : "Greenwashing Detector, live report";
   const score = report.score === null ? "" : ` ${report.score} of 100,`;
   const basis = report.provisional ? " Provisional, no outside sources found." : "";
   const scale = report.rubricVersion ? ` Scale v${report.rubricVersion}.` : "";

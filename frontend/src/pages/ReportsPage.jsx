@@ -26,7 +26,7 @@ const focusOn = id => document.getElementById(id)?.focus({ preventScroll: true }
 const focusSoon = id => requestAnimationFrame(() => focusOn(id));
 
 export function ReportsPage() {
-  useTitle("Reports | GreenCheck");
+  useTitle("Reports | Greenwashing Detector");
   const { search, state } = useLocation();
   const history = useStored(loadLocalHistory, onLocalHistoryChange);
   const watchlist = useStored(loadWatchlist, onWatchlistChange);
@@ -89,6 +89,7 @@ export function ReportsPage() {
     <>
       <Page>
         <section className="page-head wrap">
+          <p className="label">{LIVE_CHECKS ? "Examples and your own checks" : "Five companies"}</p>
           <h1>Reports</h1>
           <p className="lead">{LEAD}</p>
         </section>

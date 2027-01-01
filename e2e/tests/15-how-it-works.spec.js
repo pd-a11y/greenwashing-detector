@@ -5,9 +5,8 @@ import { sample, show } from "./helpers.js";
 test("a report shows the scale behind a part and how a source was weighed", async ({ page }) => {
   const bp = sample("BP");
   await page.goto("/reports/bp");
-  await show(page, `How we got ${bp.score}`);
   const part = page.locator("#part-specificity");
-  await part.getByRole("button", { name: /^Show the scale/ }).click();
+  await part.getByRole("button", { name: /^Why \d+\?/ }).click();
   await expect(part.getByText("Slogans only.")).toBeVisible();
   await expect(part.locator(".mine")).toContainText(String(bp.parts.specificity.score));
 

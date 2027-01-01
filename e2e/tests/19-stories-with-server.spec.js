@@ -7,7 +7,7 @@
 // pages in the answer. All that comes after it is real: the check, its
 // progress, the report and where it is kept.
 import { test, expect } from "@playwright/test";
-import { MOCK, claimOf, expectReport, lookUp, main, sample, show, showDetails } from "./helpers.js";
+import { MOCK, claimOf, expectReport, lookUp, main, sample, showDetails } from "./helpers.js";
 
 const COMPANY = "Fjordlight Power";
 const PAGES = ["https://www.fjordlight.example/planet", "https://www.fjordlight.example/targets"];
@@ -41,7 +41,7 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await expect(main(page).getByText(/^Live check, /)).toBeVisible();
   await expect(main(page).getByText("0 is best, 100 is worst.")).toBeVisible();
   await expect(secondPage).toHaveAttribute("href", PAGES[1]);
-  await show(page, `How we got ${MOCK.score}`);
+  await expect(page.getByRole("heading", { name: `How we got ${MOCK.score}` })).toBeVisible();
   await expect(page.locator("#adds-up .part:visible")).toHaveCount(5);
   // One finding is about all that the company says, so it leads to both pages
   await showDetails(page, 3);
@@ -53,7 +53,9 @@ test("I check a company nobody has checked, keep the report, compare it, and del
   await expect(heading(page)).toHaveText(`${COMPANY} and BP`);
   await expect(page.getByText(`BP has the lower risk: ${sample("BP").score} against ${MOCK.score}.`)).toBeVisible();
 
-  // The report is kept. It is there after a reload, and opens from the list.
+  // The report is kept. Home shows it, it is there after a reload, and opens from the list.
+  await menu(page, "Search").click();
+  await expect(page.getByRole("link", { name: `${COMPANY} ${MOCK.score} High risk` })).toBeVisible();
   await menu(page, "Reports").click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Saved in this browser" })).toBeVisible();

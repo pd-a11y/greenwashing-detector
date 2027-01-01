@@ -1,6 +1,6 @@
-// The first thing on Home: type the name of a company. The five samples open
-// at once, and any other name starts a check. A site without live checks says
-// so when it has no report, and the samples stand right below to choose from.
+// Type the name of a company. The five samples open at once, and any other name
+// starts a check. A site without live checks says so when it has no report, and
+// the samples stand right below to choose from.
 import { useEffect, useRef, useState } from "react";
 import { wakeServer } from "../../api/client.js";
 import { LIVE_CHECKS, SETUP_URL } from "../../config.js";
@@ -56,12 +56,6 @@ export function LookUp({ from }) {
   return (
     <div className="look-up">
       <CompanyForm onCheck={check} />
-      {LIVE_CHECKS && (
-        <p className="look-up-other">
-          <Link className="tap" to="/check?with=claim">Paste a text instead</Link>
-          <Link className="tap" to="/check?with=pdf">Upload a PDF instead</Link>
-        </p>
-      )}
       {isAnswered && <NotHere company={unknown} from={from} key={unknown} />}
     </div>
   );

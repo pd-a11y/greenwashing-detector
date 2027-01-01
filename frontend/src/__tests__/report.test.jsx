@@ -190,7 +190,7 @@ describe("matchNamedSources", () => {
 describe("citations", () => {
   it("cites a live report with its score, scale and date", () => {
     expect(citationOf(liveReport(answer)))
-      .toBe("GreenCheck live report: Example Energy, 52 of 100, medium risk of greenwashing. Scale v3.3. Checked 22 December 2026.");
+      .toBe("Greenwashing Detector, live report: Example Energy, 52 of 100, medium risk of greenwashing. Scale v3.3. Checked 22 December 2026.");
   });
 
   it("cites a source with everything that is known about it", () => {

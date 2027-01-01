@@ -6,36 +6,46 @@
 /* PrintReport adds what its margins say. */
 @page {
   margin: 20mm 16mm 17mm;
-  @top-left { font: 700 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; white-space: nowrap; vertical-align: bottom; padding: 0 6mm 6.5mm 0; }
-  @top-right { font: 400 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; vertical-align: bottom; padding-bottom: 6.5mm; }
-  @bottom-left { font: 400 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; vertical-align: top; padding-top: 6mm; }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 9.5pt/1.2 "Schibsted Grotesk", Arial, sans-serif; white-space: nowrap; vertical-align: top; padding-top: 6mm; }
+  @top-left { font: 600 11pt/1.2 "Newsreader", Georgia, serif; white-space: nowrap; vertical-align: bottom; padding: 0 6mm 6.5mm 0; }
+  @top-right { font: 400 9pt/1.2 "Geist", Arial, sans-serif; vertical-align: bottom; padding-bottom: 7.2mm; }
+  @bottom-left { font: 400 9pt/1.2 "Geist", Arial, sans-serif; vertical-align: top; padding-top: 6mm; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 9pt/1.2 "Geist", Arial, sans-serif; white-space: nowrap; vertical-align: top; padding-top: 6mm; }
 }
 
 @media print {
   /* ---------- every page but a report: its words, without the controls ---------- */
   :root { --gutter: 0px; --gap: 28pt; font-size: 10pt; }
+  body { background: none; }
   .page { padding-bottom: 0; }
   .skip, .run-line, .top nav, .foot-links, .notice, .tray, button, .btn, .field, .field-label, .r-pick,
-  .look-up, .next, .vs-before, .on-screen { display: none !important; }
+  .search, .try, .first-more, .next, .vs-before, .on-screen { display: none !important; }
   /* Paper has nothing to press, so everything stands open. */
   .fold h3 button { display: block !important; }
   .fold-do { display: none; }
   .fold-body[hidden], .more-body[hidden] { display: block !important; }
   h2, h3, h4 { break-after: avoid; }
   li, tr, figure { break-inside: avoid; }
-  .r-row { grid-template-columns: 0 minmax(0, 1fr) auto; }
-  /* Browsers leave out fills, so words that stood in one line up with the text. */
-  .tag { margin-left: -7px; }
-  .call { margin-left: -14px; padding-right: 0; }
-  .strip { margin-left: -16px; }
-  .total-scale li { min-height: 0; margin-left: -16px; padding-right: 0; }
+  .example .lead { break-after: avoid; }
+  .top { padding-inline: 0; }
+  .first-screen { padding-block: 18pt 0; }
+  /* Browsers leave out fills. So a marked phrase gets a real line, and what
+     stood in a field of its own lines up with the text. */
+  .stroke { background: none; margin-inline: 0; padding-inline: 0; text-decoration: underline 1.25pt var(--c); text-underline-offset: 0.2em; }
+  .tag { padding: 0; }
+  .tag::before, .dot::before { content: none; }
+  .formula { padding: 0; }
+  .formula span { display: inline; }
+  .total-scale { gap: 10pt; }
+  .total-scale li, .rows .three li { padding-inline: 0; }
+  .rows .three { grid-template-columns: repeat(3, 1fr); gap: 14pt; }
+  .r-row, .r-row.mine { grid-template-columns: 0 minmax(0, 1fr) auto; }
+  .r-head { padding-left: 11px; }
   /* Compare: a bar is only a fill, so its number stands alone. No link needs room for a thumb. */
   .vs-track { display: none; }
   .vs-fields { margin-top: 18pt; }
-  .vs-field { min-height: 0; padding-block: 9pt; }
+  .vs-bars { padding: 0; border: 0; }
   .vs-part { row-gap: 3pt; padding-block: 8pt; }
-  .pairs { gap: 26pt; }
+  .vs-findings .pairs { gap: 8pt; }
   .srcs { margin-top: 4pt; }
   .srcs a { min-height: 0; padding-block: 2pt; }
 
@@ -43,8 +53,8 @@
   html.with-panel { overflow: visible; }
   #root:has(> .print-report) > :not(.print-report) { display: none !important; }
 
-  .print-report { display: block; color: #000; font-size: 9.5pt; line-height: 1.32; }
-  .print-report h2 { margin: 14pt 0 6pt; font-size: 13pt; line-height: 1.2; font-weight: 750; break-after: avoid; }
+  .print-report { display: block; color: #000; font-size: 8.5pt; line-height: 1.34; }
+  .print-report h2 { margin: 12pt 0 6pt; font: 500 14pt/1.2 var(--serif); letter-spacing: -0.01em; break-after: avoid; }
   .print-report li, .pr-top, .pr-bar, .pr-intro, .pr-lines, .pr-citation { break-inside: avoid; }
 
   /* The first part fills its page, so the sources start on the next one. When
@@ -54,35 +64,33 @@
   /* Three lines everything hangs from: numbers, names, text. */
   .pr-top, .pr-rows > li { display: grid; column-gap: 8pt; }
   .pr-top { grid-template-columns: 122pt 1fr; }
-  .pr-rows > li { grid-template-columns: 24pt 90pt 1fr; padding-block: 4.5pt; border-top: 0.5pt solid #000; }
+  .pr-rows > li { grid-template-columns: 24pt 90pt 1fr; padding-block: 4pt; border-top: 0.5pt solid #000; }
 
-  .pr-score { font-size: 62pt; line-height: 0.76; font-weight: 850; letter-spacing: -0.055em; }
-  .pr-score span { display: block; margin-top: 6pt; font-size: 9.5pt; line-height: 1.32; font-weight: 400; letter-spacing: 0; }
-  .pr-score.none { font-size: 21pt; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; margin-top: -2pt; }
-  /* Browsers darken white text when they leave out backgrounds. Not here. */
-  .pr-score.outline { color: #fff; print-color-adjust: exact; -webkit-text-stroke: 2pt #000; paint-order: stroke fill; }
-  .pr-score.outline span { color: #000; -webkit-text-stroke: 0; }
-  .pr-title { font-size: 21pt; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; margin-top: -2pt; text-wrap: balance; }
-  .pr-verdict { margin-top: 5pt; font-size: 12pt; line-height: 1.32; font-weight: 500; }
-  .pr-summary { margin-top: 5pt; font-size: 10pt; line-height: 1.36; }
+  .pr-score { font: 500 60pt/1 var(--serif); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+  .pr-score span { display: block; margin-top: -4pt; font: 400 8.5pt/1.34 var(--sans); letter-spacing: 0; }
+  .pr-score.none { margin-top: 0; font-size: 23pt; line-height: 1.08; letter-spacing: -0.02em; }
+  .pr-score.outline { color: var(--grey); }    /* only a first impression */
+  .pr-score.outline span { color: #000; }
+  .pr-title { font: 500 23pt/1.08 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
+  .pr-verdict { margin-top: 5pt; font-size: 11pt; line-height: 1.36; }
+  .pr-summary { margin-top: 5pt; font-size: 9.25pt; line-height: 1.4; }
   .pr-label { margin-top: 6pt; }
   .pr-even { text-wrap: balance; }
 
   .pr-track { display: flex; border: 0.75pt solid #000; height: 23pt; }
-  .pr-track b { flex: none; border-right: 0.75pt solid #000; background: var(--c); font-size: 11pt; line-height: 21.5pt; text-align: center; }
+  .pr-track b { flex: none; border-right: 0.75pt solid #000; background: var(--pale); font-size: 10.5pt; line-height: 21.5pt; text-align: center; }
   .pr-limits { display: flex; }
   .pr-limits p { padding-top: 3pt; }
   .pr-limits p + p { border-left: 0.75pt solid #000; padding-left: 4pt; }
 
   .pr-parts { margin-top: 9pt; }
-  .pr-parts .pr-n { font-size: 17pt; line-height: 1.1; font-weight: 850; letter-spacing: -0.03em; }
+  .pr-parts .pr-n { font: 500 18pt/1.1 var(--serif); font-variant-numeric: lining-nums; }
 
   .pr-findings > li { grid-template-columns: 24pt 90pt 1fr 1fr; }
   .pr-note { grid-column: 3 / -1; }
-  .pr-words { font-size: 10pt; font-weight: 500; }
-  .pr-words mark { font-weight: 800; }
-  .pr-origin { display: inline-block; font-size: 9.5pt; font-weight: 400; }
-  .pr-tag { margin-left: -3pt; padding-inline: 3pt; background: var(--c); }
+  .pr-words { font-size: 9pt; }
+  .pr-origin { display: inline-block; font-size: 8.5pt; }
+  .pr-tag { color: var(--word); }
   .pr-pasted { margin-bottom: 9pt; }
   .pr-pasted > p { break-after: avoid; }
   .pr-pasted .pr-words { white-space: pre-line; }

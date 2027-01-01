@@ -18,7 +18,7 @@ test("a sample report opens by name, without asking the server", async ({ page }
 
   // A whole report, not only a number.
   await expect(page.locator("#findings .pair")).toHaveCount(bp.findings.length);
-  await show(page, `How we got ${bp.score}`);
+  await expect(page.getByRole("heading", { name: `How we got ${bp.score}` })).toBeVisible();
   await expect(page.locator("#adds-up .part:visible")).toHaveCount(5);
   await show(page, `All ${bp.evidence.length} sources`);
   await expect(page.locator("#sources li:visible")).toHaveCount(bp.evidence.length);

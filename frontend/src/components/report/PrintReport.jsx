@@ -33,7 +33,7 @@ function Margins({ report }) {
   return (
     <style>
       {`@page {
-        @top-left { content: "GreenCheck risk report"; }
+        @top-left { content: "Greenwashing Detector"; }
         @top-right { content: ${cssString(about)}; }
         @bottom-left { content: "Automated screening to support a human review. Not legal advice."; }
       }`}
@@ -96,23 +96,26 @@ function Bar({ parts }) {
 }
 
 function Parts({ report }) {
+  const { score, addsUp, parts } = report;
   return (
     <section>
-      <h2>{report.addsUp ? `How we got ${report.score}` : "The five parts of the score"}</h2>
-      <Bar parts={report.parts} />
-      {report.score !== null && !report.addsUp && <p className="pr-label">{sumNote(report)}</p>}
-      <ol className="pr-rows pr-parts" role="list">
-        {report.parts.map(part => (
-          <li key={part.key}>
-            <b className="pr-n">{part.score}</b>
-            <p>
-              <b>{part.name}</b><br />
-              {part.score === null ? "not scored" : `of ${PART_MAX}, ${part.level}`}
-            </p>
-            <p>{part.reason || part.question}<Origin>{sourceNumbers(part.sources)}</Origin></p>
-          </li>
-        ))}
-      </ol>
+      <h2>{addsUp ? `How we got ${score}` : "The five parts of the score"}</h2>
+      <Bar parts={parts} />
+      {!addsUp && <p className="pr-label">{sumNote(report)}</p>}
+      {parts.some(part => part.score !== null) && (
+        <ol className="pr-rows pr-parts" role="list">
+          {parts.map(part => (
+            <li key={part.key}>
+              <b className="pr-n">{part.score}</b>
+              <p>
+                <b>{part.name}</b><br />
+                {part.score === null ? "not scored" : `of ${PART_MAX}, ${part.level}`}
+              </p>
+              <p>{part.reason || part.question}<Origin>{sourceNumbers(part.sources)}</Origin></p>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

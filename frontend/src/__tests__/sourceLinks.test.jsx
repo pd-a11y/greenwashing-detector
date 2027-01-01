@@ -150,12 +150,12 @@ describe("a source in a report", () => {
 
 describe("Words", () => {
   it("marks the phrase and keeps every other word", () => {
-    const html = renderToStaticMarkup(<Words text="Net zero by 2050 or sooner." mark="Net zero" tone="yellow" />);
-    expect(html).toBe('<mark class="stroke yellow">Net zero</mark> by 2050 or sooner.');
+    const html = renderToStaticMarkup(<Words text="Net zero by 2050 or sooner." mark="Net zero" tone="warn" />);
+    expect(html).toBe('<mark class="stroke warn">Net zero</mark> by 2050 or sooner.');
   });
 
   it("shows the plain sentence when the phrase isn't in it", () => {
-    expect(renderToStaticMarkup(<Words text="Net zero." mark="gone" tone="coral" />)).toBe("Net zero.");
+    expect(renderToStaticMarkup(<Words text="Net zero." mark="gone" tone="bad" />)).toBe("Net zero.");
   });
 
   it("adds quotation marks only to real quotes", () => {

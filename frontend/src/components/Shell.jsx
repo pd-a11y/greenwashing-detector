@@ -5,6 +5,7 @@ import { OWNER, REPO_URL } from "../config.js";
 import { onNotice } from "../notice.js";
 
 const NAV = [
+  { to: "/", label: "Search" },
   { to: "/reports", label: "Reports" },
   { to: "/compare", label: "Compare" },
   { to: "/how-it-works", label: "How it works" },
@@ -20,19 +21,34 @@ export function SkipLink() {
   return <a className="skip" href="#main" onClick={skip}>Skip to content</a>;
 }
 
+/** An F, for fact, and a full stop. The icon of the site is the same drawing. */
+const Mark = () => (
+  <svg className="mark" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
+    <rect x="1" y="1" width="26" height="26" rx="5" />
+    <path d="M9 18V10H19V13H13V14.5H17V17.5H13V18Z" />
+    <circle cx="21" cy="20" r="2" />
+  </svg>
+);
+
 export function SiteHeader() {
   const { path } = useLocation();
   return (
-    <header className="top wrap">
-      <Link className="brand" to="/">GreenCheck</Link>
+    <header className="top">
+      <Link className="brand" to="/">
+        <Mark />
+        <span>
+          <span className="brand-name">Greenwashing Detector</span>{" "}
+          <span className="brand-what">ESG fact-checking</span>
+        </span>
+      </Link>
       <nav aria-label="Main">
         <ul role="list">
           {NAV.map(item => (
             <li key={item.to}>
-              <Link to={item.to} aria-current={path === item.to ? "page" : undefined}>{item.label}</Link>
+              <Link to={item.to} aria-current={path === item.to ? "page" : undefined}><span>{item.label}</span></Link>
             </li>
           ))}
-          <li><a href={REPO_URL}>GitHub</a></li>
+          <li><a href={REPO_URL}><span>GitHub</span></a></li>
         </ul>
       </nav>
     </header>
