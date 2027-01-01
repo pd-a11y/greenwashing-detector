@@ -16,7 +16,7 @@ If your address is not `greenwashing-detector.vercel.app`, change it in `fronten
 
 The `Dockerfile` puts both services into one container, so any host that runs Docker will do. `render.yaml` describes the free plan of [Render](https://render.com/docs/free). As of December 2026, free means:
 
-- **It sleeps** after 15 minutes without a visitor and needs up to a minute to wake up. The site wakes it as soon as someone opens Home or the Check page, and says so when they have to wait.
+- **It sleeps** after 15 minutes without a visitor and needs up to a minute to wake up. The site wakes it as soon as someone opens Home or the Check page, and says so when they have to wait. It gives up after three minutes.
 - **It forgets.** Reports are kept in memory and are gone when it sleeps. Every visitor's browser keeps its own.
 - **It costs nothing.** 750 hours a month are enough for one service that never stops. Without a payment method, Render stops a service that goes over a limit and charges nothing.
 
@@ -49,12 +49,15 @@ From then on, Render builds every change on `main` by itself once its checks are
    | `VITE_LIVE_CHECKS` | `true` |
    | `VITE_SERVER_URL` | `https://YOUR-SERVICE.onrender.com` |
 
-2. Deploy again. The settings are read when the site is built.
-3. Open the site at its main address and check a company.
+2. In `frontend/vercel.json`, put your server's address in the two lines that name `onrender.com`.
+3. Deploy again. Both are read when the site is built.
+4. Open the site and check a company.
 
-If it says "We couldn’t reach the service", there are two usual reasons. The first build of the server takes a few minutes, and nobody answers until it is done: wait until `/health` says `ok`. And the server answers only the address in `ALLOWED_ORIGINS`: at any other address of the site, such as the one Vercel gives to each deployment, every check ends with the same words.
+If it says "We couldn’t reach the service", the server is probably not ready yet. Its first build takes a few minutes, and nobody answers until it is done: wait until `/health` says `ok`.
 
-To switch live checks off again, remove both and deploy.
+**Two ways to the server.** The site asks the server at its own address, and the server lets in only the site in `ALLOWED_ORIGINS`. Where that fails, the site's own address passes everything on: that is what the two lines in `vercel.json` are for. So a check also works at the addresses Vercel gives to each deployment, and in a network that blocks `onrender.com`. Visitors who come that way share one limit of checks an hour, because the server sees Vercel's address and not theirs.
+
+To switch live checks off again, remove both settings in Vercel and deploy.
 
 ### What protects an open server
 
@@ -84,7 +87,7 @@ docker run -p 8000:8000 --env-file .env -e ALLOWED_ORIGINS=https://YOUR-SITE gre
 
 The other three settings in the table under "What protects an open server" are built into the image with the same values.
 
-Then set `VITE_SERVER_URL` to the new address and deploy the site again. The host has to serve the server over https, because browsers don't let an https page call an http address.
+Then put the new address in `VITE_SERVER_URL` and in `frontend/vercel.json`, and deploy the site again. The host has to serve the server over https, because browsers don't let an https page call an http address.
 
 ## Is it running?
 

@@ -83,6 +83,7 @@ describe("with live checks on", () => {
 describe("with a server at an address of its own", () => {
   const SERVER = "https://server.example";
   const json = (body, init) => new Response(JSON.stringify(body), init);
+  const asked = fetch => fetch.mock.calls.map(([url]) => url);
 
   afterEach(() => { vi.useRealTimers(); });
 
@@ -99,6 +100,8 @@ describe("with a server at an address of its own", () => {
     const answers = [
       () => { throw new TypeError("Failed to fetch"); },
       () => new Response("<html>Starting…</html>", { status: 503 }),
+      () => new Response("<html>Starting…</html>", { status: 503 }),
+      () => { throw new TypeError("Failed to fetch"); },
       () => json({ status: "ok" }),
       () => json({ job_id: "1", status: "processing" }),
     ];
@@ -109,15 +112,16 @@ describe("with a server at an address of its own", () => {
     const started = startCheck({ company: "Example Energy" }, new AbortController().signal);
     await vi.advanceTimersByTimeAsync(5_000);
     expect(await started).toMatchObject({ job_id: "1" });
-    expect(fetch.mock.calls.map(([url]) => url.replace(SERVER, "")))
-      .toEqual(["/health", "/health", "/health", "/api/analyze"]);
+    expect(asked(fetch)).toEqual([
+      `${SERVER}/health`, "/health", `${SERVER}/health`, "/health", `${SERVER}/health`, `${SERVER}/api/analyze`,
+    ]);
   });
 
-  it("doesn't wait for the server without a connection", async () => {
+  it.each(["", SERVER])("doesn't wait for it without a connection, and says that there is none (server %j)", async url => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
     vi.stubGlobal("navigator", { onLine: false });
-    const { startCheck } = await clientWith("true", SERVER);
-    await expect(startCheck({ company: "Example Energy" })).rejects.toMatchObject({ kind: "unreachable" });
+    const { startCheck } = await clientWith("true", url);
+    await expect(startCheck({ company: "Example Energy" })).rejects.toMatchObject({ kind: "offline" });
   });
 
   it("wakes it once, not at every key", async () => {
@@ -126,7 +130,7 @@ describe("with a server at an address of its own", () => {
     const { wakeServer } = await clientWith("true", SERVER);
     wakeServer();
     wakeServer();
-    expect(fetch.mock.calls).toEqual([[`${SERVER}/health`]]);
+    expect(asked(fetch)).toEqual([`${SERVER}/health`]);
   });
 
   it.each([["true", ""], ["", SERVER]])("has nothing to wake with live checks %j and server %j", async (setting, url) => {
@@ -141,5 +145,85 @@ describe("with a server at an address of its own", () => {
     vi.stubGlobal("fetch", answering({ error: "limit_reached" }, { status: 429 }));
     const { getReport } = await clientWith("true", SERVER);
     await expect(getReport("1")).rejects.toMatchObject({ kind: "limit_reached", status: 429 });
+  });
+
+  // The server lets in only the site's main address, and some networks block the server's own.
+  describe("that can't be asked there", () => {
+    const refuse = () => { throw new TypeError("Failed to fetch"); };
+    const never = () => new Promise(() => {});
+    const answers = {
+      "/health": () => json({ status: "ok" }),
+      "/api/analyze": () => json({ job_id: "1", status: "processing" }),
+      "/api/report/1": () => json({ id: "1", status: "processing" }),
+    };
+    /** What the server does at its own address, and what this site does with what is meant for the server. */
+    const reach = (atItsOwn, throughThisSite = answers) => {
+      const fetch = vi.fn(async url => (url.startsWith(SERVER) ? atItsOwn(url.replace(SERVER, "")) : throughThisSite[url]()));
+      vi.stubGlobal("fetch", fetch);
+      vi.stubGlobal("navigator", { onLine: true });
+      return fetch;
+    };
+
+    it("is asked through this site, and from then on only there", async () => {
+      const fetch = reach(refuse);
+      const { startCheck, getReport } = await clientWith("true", SERVER);
+      expect(await startCheck({ company: "Example Energy" })).toMatchObject({ job_id: "1" });
+      await getReport("1");
+      await startCheck({ company: "Example Energy" });
+      expect(asked(fetch)).toEqual([
+        `${SERVER}/health`, "/health", "/api/analyze", "/api/report/1", "/health", "/api/analyze",
+      ]);
+    });
+
+    it("is found again after a reload, when a check is under way", async () => {
+      const fetch = reach(refuse);
+      const { getReport } = await clientWith("true", SERVER);
+      expect(await getReport("1")).toMatchObject({ status: "processing" });
+      expect(asked(fetch)).toEqual([`${SERVER}/api/report/1`, `${SERVER}/health`, "/health", "/api/report/1"]);
+    });
+
+    it("gets a check once, even when its answer is lost", async () => {
+      const fetch = reach(path => (path === "/health" ? answers[path]() : refuse()));
+      const { startCheck } = await clientWith("true", SERVER);
+      await expect(startCheck({ company: "Example Energy" })).rejects.toMatchObject({ kind: "unreachable" });
+      expect(asked(fetch)).toEqual([`${SERVER}/health`, `${SERVER}/api/analyze`]);
+    });
+
+    it("is not mistaken for a site that answers everything with its page", async () => {
+      vi.useFakeTimers();
+      const fetch = reach(refuse, { "/health": () => new Response("<!doctype html>") });
+      const { startCheck } = await clientWith("true", SERVER);
+      const giveUp = new AbortController();
+      const end = expect(startCheck({ company: "Example Energy" }, giveUp.signal)).rejects.toMatchObject({ kind: "unreachable" });
+      await vi.advanceTimersByTimeAsync(10_000);
+      giveUp.abort();
+      await vi.advanceTimersByTimeAsync(2_000);
+      await end;
+      expect(asked(fetch)).not.toContain("/api/analyze");
+    });
+
+    it("is asked through this site when its own address stays silent", async () => {
+      vi.useFakeTimers();
+      const fetch = reach(never);
+      const { startCheck } = await clientWith("true", SERVER);
+      const started = startCheck({ company: "Example Energy" });
+      await vi.advanceTimersByTimeAsync(25_000);
+      expect(await started).toMatchObject({ job_id: "1" });
+      expect(asked(fetch)).toEqual([`${SERVER}/health`, "/health", "/api/analyze"]);
+    });
+  });
+
+  it("is asked at its own address after a sleep: there it counts each visitor's checks", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn(async url => {
+      if (url.endsWith("/health")) await new Promise(done => { setTimeout(done, 13_000); });
+      return json(url.endsWith("/health") ? { status: "ok" } : { job_id: "1", status: "processing" });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const { startCheck } = await clientWith("true", SERVER);
+    const started = startCheck({ company: "Example Energy" });
+    await vi.advanceTimersByTimeAsync(14_000);
+    expect(await started).toMatchObject({ job_id: "1" });
+    expect(asked(fetch)).toEqual([`${SERVER}/health`, `${SERVER}/api/analyze`]);
   });
 });

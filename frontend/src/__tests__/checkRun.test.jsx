@@ -65,9 +65,20 @@ describe("starting", () => {
     expect(server.startCheck).toHaveBeenCalledTimes(2);
   });
 
-  it("says that the server can't be reached when it doesn't answer", async () => {
-    server.startCheck.mockRejectedValue(Object.assign(new Error("offline"), { kind: "unreachable" }));
+  it.each(["unreachable", "offline", "limit_reached"])("says why it didn't work: %s", async kind => {
+    server.startCheck.mockRejectedValue(Object.assign(new Error("No."), { kind }));
     await start();
+    expect(shown().end).toEqual({ reason: kind });
+  });
+
+  it("gives a server that is waking up three minutes", async () => {
+    server.startCheck.mockImplementation((given, signal) => new Promise((done, fail) => {
+      signal.addEventListener("abort", () => fail(new DOMException("Too long.", "AbortError")));
+    }));
+    await start();
+    await seconds(170);
+    expect(shown().end).toBeNull();
+    await seconds(15);
     expect(shown().end).toEqual({ reason: "unreachable" });
   });
 });

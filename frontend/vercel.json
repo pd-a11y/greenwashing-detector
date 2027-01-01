@@ -4,6 +4,8 @@
   "installCommand": "npm ci",
   "framework": "vite",
   "rewrites": [
+    { "source": "/health", "destination": "https://greencheck-z5ac.onrender.com/health" },
+    { "source": "/api/:path*", "destination": "https://greencheck-z5ac.onrender.com/api/:path*" },
     { "source": "/((?!api/|assets/|fonts/).*)", "destination": "/index.html" }
   ],
   "headers": [

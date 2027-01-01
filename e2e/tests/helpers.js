@@ -66,12 +66,16 @@ export const showDetails = (page, number) =>
   page.getByRole("button", { name: new RegExp(`of finding ${number}$`) }).click();
 
 /** Paste what a company said, and start the check. */
-export async function checkClaim(page, company, text = claimOf(company)) {
+export async function checkClaim(page, company, text) {
+  await fillInClaim(page, company, text);
+  await page.getByRole("button", { name: "Check this text" }).click();
+}
+
+export async function fillInClaim(page, company, text = claimOf(company)) {
   await page.goto("/");
   await page.getByRole("link", { name: "Paste a text" }).click();
   await page.getByLabel("Which company said this?").fill(company);
   await page.getByLabel("What did they say?").fill(text);
-  await page.getByRole("button", { name: "Check this text" }).click();
 }
 
 /** Run a check through the server's public address, without the site. Resolves to its id. */

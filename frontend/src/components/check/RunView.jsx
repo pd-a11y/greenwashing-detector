@@ -6,9 +6,10 @@ import { workLog } from "./steps.js";
 
 const SLOW_START = 3;
 const LONG_RUN = 60;
-const WAITING = PUBLIC_SERVER
-  ? "Waking the server. It sleeps when nobody uses it, so this can take a minute."
-  : "Waiting for the service to answer.";
+const [WAITING, STILL_WAITING] = PUBLIC_SERVER
+  ? ["Waking the server. It sleeps when nobody uses it, so this can take a minute.",
+    "Still waking the server. This time it takes longer than usual."]
+  : ["Waiting for the service to answer.", "Still waiting for the service to answer."];
 
 const secondsSince = start => Math.max(0, Math.floor((Date.now() - start) / 1000));
 
@@ -31,7 +32,7 @@ const Clock = ({ seconds }) => (
 /** What there is to say about the waiting itself. A screen reader hears it once, without the count. */
 function noteOn({ id, lost }, seconds) {
   if (lost) return "Connection lost. Trying again.";
-  if (!id) return seconds >= SLOW_START && WAITING;
+  if (!id) return seconds >= LONG_RUN ? STILL_WAITING : seconds >= SLOW_START && WAITING;
   return seconds >= LONG_RUN && <>Still working<span aria-hidden="true">, {seconds} seconds so far</span>.</>;
 }
 
