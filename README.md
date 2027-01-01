@@ -10,7 +10,7 @@ This is a greenwashing detector. You give it a company name, it reads what the c
 
 **Demo:** https://greenwashing-detector.vercel.app
 
-![The home page: a field for a company name, and below it five companies with their scores](docs/Screenshots/home.png)
+![The home page on deep green: a field for a company name, and below it five companies to try](docs/Screenshots/home.png)
 
 A one-person portfolio project. The demo has five companies built in and checks any other one live, up to five an hour for each visitor. Its free server sleeps when nobody uses it, so the first check can take up to a minute longer. To run it yourself with your own API keys: [Setup](#setup).
 
@@ -24,7 +24,7 @@ A one-person portfolio project. The demo has five companies built in and checks 
 
 | A report | Two companies compared |
 |---|---|
-| ![The report on BP: 50 of 100, medium risk, and the first finding with the claim on the left and what we found on the right](docs/Screenshots/report.png) | ![BP and Patagonia compared: both scores, and five pairs of bars](docs/Screenshots/compare.png) |
+| ![The report on BP: a dial at 50 of 100, medium risk, the points of the five parts, and the summary](docs/Screenshots/report.png) | ![BP and Patagonia compared: a dial for each, and a pair of bars for every part](docs/Screenshots/compare.png) |
 
 ## Setup
 
