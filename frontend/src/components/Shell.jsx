@@ -62,10 +62,6 @@ export function SiteFooter() {
       <ul className="foot-links" role="list">
         {OWNER.links.map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}
       </ul>
-      <p className="legal">
-        A portfolio project, not affiliated with the companies shown. Automated screening to
-        support a human review. Not legal advice.
-      </p>
     </footer>
   );
 }
