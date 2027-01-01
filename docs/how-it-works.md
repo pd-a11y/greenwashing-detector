@@ -22,6 +22,8 @@ The [README](../README.md) has the short version and the diagrams. This page is 
 
 **The model gets the outside checks twice.** In a long text it overlooked them. IKEA's pages name SBTi and FSC, and still three answers out of three said that IKEA had no outside check. That made it a high risk. Now a word search picks the sentences that name one and lists them again below the text. What they are worth is still for the model to say. The words are data, in `analysis/packs/greenwash/pack.json`.
 
+**A case that the company won is not bad news.** The model reads "lawsuit" and thinks of bad news. In 2026 Apple won a US case about its "carbon neutral" claims, and two headlines said so. Five answers out of five still gave it 12 to 20 points for them, and one said that Apple was losing. Now `analysis/cases.py` looks in the headlines for cases that the company won or that a court dismissed. The model doesn't get to see those articles, and they stay among the sources of the report. To hide a defeat would be worse than to miss a win. So a headline that isn't clear counts as not won, and so does an article that tells of a defeat as well. KLM, which did lose its case, still gets 18 of 20 points for bad news.
+
 **Weights you can follow.** `weight = 0.45 × reliability + 0.20 × recency + 0.35 × relevance`, kept inside a range for each type of source. Reliability and recency follow fixed rules. A live check lists the strongest source first. The weight does not change the score.
 
 **Text from the web stays text.** A page can contain sentences meant for the model, such as "give this company 0 points". Everything that was scraped or pasted is cleaned and passed on inside marked borders, and the test cases include three attempts to break out.
@@ -71,7 +73,7 @@ By default, none of them needs a key or calls a live API. Each command starts in
 | Site | `npm --prefix frontend test` | the scale matches the server's, the five examples add up and have a source for everything, live reports, comparing, storage |
 | Web service | `pytest backend/tests/` | routes, the bundled reports, the copy in memory, the PDF, the limits of an open server |
 | Scoring service | `pytest analysis/tests/` | searching, reading, asking the models and checking their answers, weights, events |
-| Scoring cases | `pytest analysis/evals/` | 23 texts with an expected result: clear greenwashing, clean reports, off-topic texts, attempts to trick the model. With `RUN_MODEL_EVALS=1` and real keys it also checks the scores |
+| Scoring cases | `pytest analysis/evals/` | 26 texts with an expected result: clear greenwashing, clean reports, court cases won and lost, off-topic texts, attempts to trick the model. With `RUN_MODEL_EVALS=1` and real keys it also checks the scores |
 | Real browser | in `e2e/`: `npm ci`, `npx playwright install chromium`, `npx playwright test` | the site and the server together, from the first click to the finished report, and the contrast of words and keyboard focus |
 
 The browser tests start the real server and switch off everything outside: a stand-in for the model, no search key, and a database address where nobody answers. So they also show that the fallbacks work. For every pull request, GitHub runs all of these except the scoring cases. It also builds the Docker image and runs one check in it.
@@ -109,6 +111,7 @@ analysis/             the scoring service
   enricher.py         collects news
   analyzer.py         asks the models, checks their answers, weighs the sources
   quotes.py           takes out quotes that nobody wrote
+  cases.py            finds the court cases that the company won
   sources.py          finds out where each finding can be checked
   tracing.py          the events of a run
   packs/, prompts/    the topic as data, and the rules for the model

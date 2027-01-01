@@ -1,16 +1,16 @@
 # GreenCheck
 
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)]()
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)]()
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)]()
-[![Vercel](https://img.shields.io/badge/Vercel-deployed-black?logo=vercel)]()
-[![License](https://img.shields.io/badge/License-MIT-green)]()
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](analysis)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](frontend)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](backend)
+[![Vercel](https://img.shields.io/badge/Vercel-deployed-black?logo=vercel)](https://greenwashing-detector.vercel.app)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 This is a greenwashing detector. You give it a company name, it reads what the company says about sustainability, pulls news coverage, and scores what it finds from 0 to 100. The output is a report that tells you, with evidence, how much of what a company says about the environment actually holds up. The scoring engine itself is domain-agnostic; greenwashing is just the current config, [more on that below](#swap-the-topic).
 
 **Demo:** https://greenwashing-detector.vercel.app
 
-![The home page on deep green: a field for a company name, and below it five companies to try](docs/Screenshots/home.png)
+[![The home page on deep green: a field for a company name, and below it five companies to try](docs/Screenshots/home.png)](https://greenwashing-detector.vercel.app)
 
 A one-person portfolio project. The demo has five companies built in and checks any other one live, up to five an hour for each visitor. Its free server sleeps when nobody uses it, so the first check can take up to a minute longer. To run it yourself with your own API keys: [Setup](#setup).
 
@@ -104,7 +104,7 @@ None of these needs a key or calls a live API. Each command starts in the main f
 | The site | `npm --prefix frontend test` |
 | The web service | `pytest backend/tests/` |
 | The scoring service | `pytest analysis/tests/` |
-| 23 texts with an expected result | `pytest analysis/evals/` |
+| 26 texts with an expected result | `pytest analysis/evals/` |
 
 Two tests of the web service draw a PDF and need [system libraries](docs/how-it-works.md#tests) that pip doesn't install.
 

@@ -44,10 +44,8 @@
 .foot .by { font-weight: 500; }
 .foot-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.legal { margin-top: 6px; color: var(--grey); max-width: 52em; }
 @container page (min-width: 860px) {
   .foot { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 32px; }
-  .legal { grid-column: 1 / -1; }
 }
 
 /* ---------- a message that goes away by itself ---------- */

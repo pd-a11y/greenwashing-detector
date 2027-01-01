@@ -10,7 +10,7 @@ import { getReport, startCheck } from "../api/client.js";
 import { firstPart } from "./limits.js";
 
 const KEY = "gc.check.run";
-const START_WITHIN = 90_000;    // a server that was asleep needs a while to wake up
+const START_WITHIN = 180_000;   // a server that was asleep mostly needs less than a minute to wake up
 const ANSWER_WITHIN = 10_000;
 const PAGE_IS_LEAVING = 1_000;
 const ASK_EVERY = 2_000;
@@ -96,16 +96,23 @@ function takeOver() {
   return request.signal;
 }
 
-/** A request that also ends when it takes too long. */
+/**
+ * A request that also ends when it takes too long. It counts the seconds in
+ * which the page runs: a phone stops a page while its owner is in another app.
+ */
 async function within(limit, signal, send) {
   const own = new AbortController();
   const end = () => own.abort();
-  const timer = setTimeout(end, limit);
+  let left = limit;
+  const timer = setInterval(() => {
+    left -= 1_000;
+    if (left <= 0) end();
+  }, 1_000);
   signal.addEventListener("abort", end);
   try {
     return await send(own.signal);
   } finally {
-    clearTimeout(timer);
+    clearInterval(timer);
     signal.removeEventListener("abort", end);
   }
 }
@@ -174,7 +181,7 @@ export async function startRun(company, given) {
   change({ id: null, company, input, startedAt: Date.now(), events: [], lost: false, end: null, seen: false });
   const answer = await within(START_WITHIN, signal, own => startCheck({ company, text: input.text }, own))
     .catch(async error => {
-      if (error.kind === "limit_reached") return { error: error.kind };
+      if (error.kind === "limit_reached" || error.kind === "offline") return { error: error.kind };
       // An answer that makes no sense is explained under "Technical details".
       if (error.kind === "bad_answer") return { error: error.message };
       // No answer at all: the server can't be reached. Or the page is being

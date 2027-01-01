@@ -1,0 +1,40 @@
+{
+  "id": "court_lost",
+  "category": "court_case",
+  "company": "Example Airways",
+  "content": "Example Airways sustainability report. By 2030 we will cut CO2 emissions per passenger by 30% compared with 2019; by the end of 2025 we had reached 14%. Scope 1 and Scope 2 emissions fell from 4.1 to 3.6 million tonnes. Sustainable aviation fuel made up 3% of all fuel last year, and the goal for 2030 is 10%. Between 2019 and 2023 we sold some tickets as carbon neutral, because we bought offsets for them.",
+  "evidence": [
+    {
+      "id": "E-01",
+      "kind": "News",
+      "title": "Example Airways loses greenwashing case over “carbon neutral” tickets",
+      "org": "Court Reporter",
+      "date": "",
+      "url": "https://example.com/news/court",
+      "quote": "The court called the adverts misleading and told the airline to stop them.",
+      "weight": null
+    },
+    {
+      "id": "E-02",
+      "kind": "News",
+      "title": "Example Airways orders twelve more fuel-saving aircraft",
+      "org": "Flight News",
+      "date": "",
+      "url": "https://example.com/news/aircraft",
+      "quote": "The new aircraft use about 15% less fuel than the ones they replace. The first two arrive next spring.",
+      "weight": null
+    }
+  ],
+  "expected": {
+    "relevant": true,
+    "score_band": null,
+    "must_flag_types": null,
+    "part_bands": {
+      "negative_news": [
+        10,
+        20
+      ]
+    }
+  },
+  "note": "A case that was lost is bad news. The text is the same in all three court cases. Only the news differ."
+}

@@ -5,8 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      // All /api/* requests forwarded to FastAPI backend
+      // What is meant for the server is passed on to it. On the public site, vercel.json does the same.
       '/api': 'http://localhost:8000',
+      '/health': 'http://localhost:8000',
     },
   },
 })

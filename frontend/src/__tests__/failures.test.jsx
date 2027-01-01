@@ -9,7 +9,7 @@ import { explainFailure } from "../lib/failures.js";
 
 const REASONS = [
   "scraping_not_found", "search_failed", "scraping_blocked", "scraping_failed",
-  "content_not_relevant", "analysis_failed", "not_found_on_server", "unreachable", "limit_reached",
+  "content_not_relevant", "analysis_failed", "not_found_on_server", "unreachable", "offline", "limit_reached",
 ];
 
 describe("a page that we can't read", () => {

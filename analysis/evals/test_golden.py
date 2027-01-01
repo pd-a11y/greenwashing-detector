@@ -57,7 +57,7 @@ def test_relevance_gate(case):
 def test_result_properties(case, monkeypatch):
     if not REAL:
         monkeypatch.setenv("USE_MOCK", "true")
-    result = analyze(case["company"], case["content"], [])
+    result = analyze(case["company"], case["content"], case.get("evidence", []))
     assert result, f"{case['id']}: pipeline returned nothing"
     _props(result, case["company"])
     if REAL:
@@ -65,6 +65,9 @@ def test_result_properties(case, monkeypatch):
         if band:
             assert band[0] <= result["score"] <= band[1], (
                 f"{case['id']}: score {result['score']} outside {band}")
+        for part, (low, high) in (case["expected"].get("part_bands") or {}).items():
+            points = result["dimension_scores"][part]
+            assert low <= points <= high, f"{case['id']}: {points} points for {part}"
         for ft in case["expected"].get("must_flag_types") or []:
             assert any(f["type"] == ft for f in result.get("flags") or []), (
                 f"{case['id']}: missing expected flag type {ft}")

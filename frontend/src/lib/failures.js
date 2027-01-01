@@ -61,7 +61,14 @@ const FAILURES = {
   },
   unreachable: {
     title: "We couldn’t reach the service",
-    text: company => `The service didn’t answer. ${company} was not scored.`,
+    text: company => (PUBLIC_SERVER
+      ? `The service didn’t answer. It may still be waking up, so please try again in a minute. ${company} was not scored.`
+      : `The service didn’t answer. ${company} was not scored.`),
+    next: "again",
+  },
+  offline: {
+    title: "You are offline",
+    text: company => `Your device has no internet connection right now. ${company} was not scored.`,
     next: "again",
   },
   limit_reached: {

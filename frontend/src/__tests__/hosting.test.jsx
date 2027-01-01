@@ -10,19 +10,28 @@ const html = readFileSync(file("index.html"), "utf8");
 const tokens = readFileSync(file("src/styles/tokens.css"), "utf8");
 
 describe("vercel.json", () => {
-  const [fallback] = vercel.rewrites;
-  const answersWithThePage = path => new RegExp(`^${fallback.source}$`).test(path);
+  /** Where an address leads. As on Vercel, the first rule that fits decides. */
+  const leadsTo = path => {
+    for (const { source, destination } of vercel.rewrites) {
+      const match = path.match(new RegExp(`^${source.replace(":path*", "(.*)")}$`));
+      if (match) return destination.replace(":path*", match[1]);
+    }
+    return null;
+  };
 
   it("answers every address of the site with the page", () => {
-    expect(vercel.rewrites).toHaveLength(1);
-    expect(fallback.destination).toBe("/index.html");
     ["/", "/reports", "/reports/bp", "/compare", "/how-it-works", "/check", "/no-such-page"]
-      .forEach(path => expect(answersWithThePage(path)).toBe(true));
+      .forEach(path => expect(leadsTo(path)).toBe("/index.html"));
   });
 
-  it("leaves files and the server alone", () => {
-    ["/assets/index-abc.js", "/fonts/Newsreader.woff2", "/api/history"]
-      .forEach(path => expect(answersWithThePage(path)).toBe(false));
+  it("leaves files alone", () => {
+    ["/assets/index-abc.js", "/fonts/Newsreader.woff2"].forEach(path => expect(leadsTo(path)).toBe(null));
+  });
+
+  it("passes on what is meant for the server, for everyone who can't ask it at its own address", () => {
+    const server = new URL(leadsTo("/health")).origin;
+    expect(server).toMatch(/^https:\/\//);
+    ["/health", "/api/analyze", "/api/report/1a2b3c4d"].forEach(path => expect(leadsTo(path)).toBe(server + path));
   });
 
   it("keeps the security headers", () => {
