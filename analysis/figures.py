@@ -10,7 +10,7 @@ from collections import defaultdict
 from collections.abc import Collection
 from typing import NamedTuple
 
-from quotes import sentences, tidy
+from quotes import rejoin, sentences, tidy
 
 _SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12,
            "万": 1e4, "萬": 1e4, "亿": 1e8, "億": 1e8}
@@ -157,7 +157,6 @@ def only_true_figures(text: str, given: str, points: Collection[int] = ()) -> st
         if is_wrong(sentence):
             print(f"It has a number that is not in the text, so taken out: {sentence}")
             sentence = _ASIDE.sub(checked, sentence)
-        if not is_wrong(sentence):
-            kept.append(sentence)
-    left = " ".join(kept)
+        kept.append(None if is_wrong(sentence) else sentence)
+    left = rejoin(kept)
     return text if left == tidy(text) else left
