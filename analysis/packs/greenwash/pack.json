@@ -81,6 +81,13 @@
     "independently", "zertifi", "verifizier", "validier", "geprüft", "unabhängig"
   ],
 
+  "base_years": [
+    "baseline", "base year", "base-year", "compared with", "compared to",
+    "relative to", "versus", "vs", "level",
+    "basisjahr", "referenzjahr", "im vergleich", "verglichen mit", "gegenüber",
+    "bezogen auf", "niveau"
+  ],
+
   "search": {
     "scrape_query": "{company} sustainability",
     "enrich_query_primary": "{company} greenwashing OR sustainability OR ESG",
