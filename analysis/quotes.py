@@ -8,6 +8,7 @@ up in what the model was given to read, and what isn't there is taken out.
 """
 import re
 import unicodedata
+from collections.abc import Iterable
 
 # The last two are not the apostrophes in "the company's" and "suppliers' data"
 _QUOTE = r"""(?:"[^"]+"|“[^”]+”|„[^“”]+[“”]|«[^»]+»|(?<!\w)'\S.*?'(?!\w)|‘[^‘]+?’(?!\w))"""
@@ -27,6 +28,9 @@ _NO_SUCH = re.compile(r"\bno(?:\s[\w-]+){1,2}$", re.IGNORECASE)
 _SENTENCE_END = re.compile(r"""(?<=[.!?])\s+|(?<=[.!?]["”'’)])\s+(?=["“'‘(]?[A-Z0-9])""")
 _ABBREVIATION = re.compile(r"(?:\b(?:(?:[a-z]\.)*[a-z]|approx|co|corp|etc|inc|incl|ltd|no|vs)|\.\.)\.$", re.IGNORECASE)
 _GONE, _SPACE = "\0", "\1"     # where a quote was, and a space in one that stays
+# How a sentence answers to the one before it
+_LINK = re.compile(r"(?:(?:However|Nevertheless|Nonetheless|Still|In contrast|Also|In addition|Additionally|Moreover|"
+                   r"Furthermore|Therefore|Thus|Consequently|As a result),|But|Yet)\s+")
 
 
 def words(text: str) -> str:
@@ -65,6 +69,22 @@ def sentences(text: str) -> list[str]:
     return found[1:]
 
 
+def rejoin(parts: Iterable[str | None]) -> str:
+    """
+    What is left of a text. None stands for a sentence that was taken out. When
+    the next one begins with "However", nothing is left that it answers to.
+    """
+    left, gap = [], False
+    for part in parts:
+        if part is not None:
+            link = _LINK.match(part) if gap else None
+            if link:
+                part = part[link.end()].upper() + part[link.end() + 1:]
+            left.append(part)
+        gap = part is None
+    return " ".join(left)
+
+
 def only_true_quotes(text: str, given: str) -> str:
     """
     The text without the quotes that don't stand in what was given. Of several
@@ -100,4 +120,4 @@ def only_true_quotes(text: str, given: str) -> str:
     checked = _QUOTES.sub(check, line)
     if checked.replace(_SPACE, " ") == line:
         return text
-    return " ".join(sentence for sentence in sentences(checked) if _GONE not in sentence).replace(_SPACE, " ")
+    return rejoin(None if _GONE in sentence else sentence for sentence in sentences(checked)).replace(_SPACE, " ")

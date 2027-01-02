@@ -196,9 +196,10 @@ def test_a_text_that_is_too_long_for_the_plan_is_cut_for_the_same_model(groq, ch
 
 
 def test_one_cut_is_enough_when_sentences_come_twice(groq):
-    """Those about outside checks stand below the text once more. That part gets no shorter when the text is cut."""
+    """What stands below the text once more gets no shorter when the text is cut."""
     checks = "".join(f"In factory {i} an auditor {'looked at every machine and ' * 10}found it ISO 14001 certified.\n"
                      for i in range(6))
+    goals = "".join(f"Goal {i} is to emit less {'in every shop and ' * 14}from a 2019 baseline.\n" for i in range(3))
     needed = []
     for characters_per_token in (3.1, 3, 2.9, 2.8, 2.7, 2.6, 2.5):
         def plan(body):
@@ -207,7 +208,7 @@ def test_one_cut_is_enough_when_sentences_come_twice(groq):
 
         calls, _ = groq(plan)
         calls.clear()
-        _run((checks + "Net zero by 2045. " * 500)[:8000])
+        _run((checks + goals + "Net zero by 2045. " * 500)[:8000])
         needed.append(len(calls))
     assert max(needed) == 2
 

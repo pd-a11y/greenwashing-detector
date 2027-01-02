@@ -56,6 +56,12 @@ def test_quotes_from_the_text_stay_as_they_are(text):
     ('Slogans such as "eco", etc. are common. Targets exist.', "Targets exist."),
     ('It wavers between "big ambitions" and "small steps". Targets exist.', "Targets exist."),
     ('Both "eco" and "big ambitions" lack data. Targets exist.', "Targets exist."),
+    # Nothing is left that "However" answers to
+    ('It sees itself as an "eco hero". However, no goal has a date.', "No goal has a date."),
+    ('Targets exist. It is "eco". In addition, data is thin.', "Targets exist. Data is thin."),
+    ('It is "eco". But "big ambitions" has no date.', '"big ambitions" has no date.'),
+    ('It is "eco". Targets exist. However, data is thin.', "Targets exist. However, data is thin."),
+    ('It is "eco". Also known as Acme, it has targets.', "Also known as Acme, it has targets."),
     # Where a sentence ends
     ('It says "eco hero". adidas has targets.', "adidas has targets."),
     ('In the U.S. Reuters reported "eco hero" ads. Targets exist.', "Targets exist."),

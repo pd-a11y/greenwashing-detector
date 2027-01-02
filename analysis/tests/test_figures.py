@@ -44,11 +44,14 @@ def test_numbers_from_the_text_stay_as_they_are(text):
     ("It names no label, but promises net zero by 2045. It has targets.", "It has targets."),
     ("It promises net zero by 2045, but the steps are not given. It has targets.", "It has targets."),
     ("It has 300 shops.", ""),
+    ("It names 38 MWh. However, it has targets.", "It has targets."),
+    ("It names 38 MWh in 2025. It wants a 57% cut. Still, it has targets.", "It has targets."),
     # An aside goes alone
     ("It mixes figures (e.g., 75% by 2030, 38 MWh in 2025) with slogans.", "It mixes figures with slogans."),
     ("It mixes figures—such as 38 MWh in 2025—with slogans.", "It mixes figures with slogans."),
     ("It has figures (38 MWh) and a date (2030).", "It has figures and a date (2030)."),
     ("It names 38 MWh (in 2025). It has targets.", "It has targets."),
+    ("It has figures (38 MWh). However, it has no dates.", "It has figures. However, it has no dates."),
 ])
 def test_wrong_numbers_are_taken_out(text, left):
     assert only_true_figures(text, PAGE) == left
